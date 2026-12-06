@@ -38,6 +38,6 @@ terraform/*.tfplan
 *.key
 github-actions-ec2
 github-actions-ec2.pub
-# Photos and signatures used only to generate the README handover protocol sample: they are meant to be visible only inside the sample PDF (and page 2 of it as an image)
+# Photos and signatures used only to generate the README handover protocol sample (they appear on the protocol, not in other screenshots)
 frontend/scripts/fixtures/*.jpg
 frontend/scripts/fixtures/signature-*.png
