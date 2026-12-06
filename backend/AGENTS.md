@@ -148,6 +148,10 @@ Backend only: `./gradlew :backend:bootRun` (H2), or with `--args='--spring.profi
 - `@ElementCollection` for `photoPaths` and `metadata`.
 - Derived `deleteByApartment(Apartment)` on repositories. Apartment delete cascades manually in `ApartmentService.delete()` (tickets, billing documents, apartment documents, tenants unassigned, contacts and photos cleared), not via JPA cascade.
 
+## Inspections and the protocol PDF
+
+Four classes in `service/`, split by job: `InspectionService` (sections, rows, saving, and storing the generated protocol), `InspectionPdfService` (draws the PDF: page flow, tables, text), `InspectionImageService` (row photos: upload, delete, zip; and the pictures inside the PDF: signatures above their lines, the photo index two per row) and `PdfLayout` (page geometry, fonts, text measuring shared by the two PDF classes). Layout is covered by `InspectionTest`, which reads where PDFBox actually draws the pictures.
+
 ## Known quirks
 
 1. `TicketStatus` is `NEW`, `IN_PROGRESS`, `DONE`, `REJECTED` (no `RESOLVED`).
