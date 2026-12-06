@@ -96,6 +96,10 @@ Backend internals (auth flow, authorization patterns, full API surface, file sto
 | `/apartment-manager/EMAIL_FETCH_ADDRESS` | Gmail address |
 | `/apartment-manager/EMAIL_FETCH_PASSWORD` | Gmail App Password |
 
+## Running locally
+
+`scripts/start-local.sh` starts backend + frontend (flags `--postgres`, `--fresh`, `--profile`, `-h`). Details in `backend/AGENTS.md`, "Running locally".
+
 ## Deployment
 
 - **CI/CD:** GitHub Actions on push to `main`

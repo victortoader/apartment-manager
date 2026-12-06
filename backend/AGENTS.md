@@ -112,7 +112,16 @@ Mutating endpoints are annotated with `@Audited(action = "...", message = "...")
 
 ## Running locally
 
-From the repo root: `./gradlew :backend:bootRun` (H2), or with `--args='--spring.profiles.active=postgres'` after `docker compose up db`. `docker compose up --build` runs the full stack behind nginx (:80/:443).
+`scripts/start-local.sh` starts backend + frontend (Git Bash on Windows, macOS, Linux); Ctrl+C stops both. It loads the root `.env`, waits for the backend before starting the frontend, and runs `bootRun` with `--no-daemon` so the stop can kill the whole process tree.
+
+| Flag | Effect |
+|---|---|
+| (none) | Backend on H2 + frontend |
+| `--postgres` | Starts the `db` service (Docker), waits for `pg_isready`, runs the `postgres` profile. Data is kept across restarts |
+| `--fresh` | With `--postgres` only: `docker compose down -v` first, wiping the local database |
+| `--profile` | Java Flight Recorder on the app JVM (`bootRun -Pjfr`); `backend-recording.jfr` is saved in the repo root on stop |
+
+Backend only: `./gradlew :backend:bootRun` (H2), or with `--args='--spring.profiles.active=postgres'` after `docker compose up db`. `docker compose up --build` runs the full stack behind nginx (:80/:443).
 
 ## Testing
 
