@@ -99,6 +99,18 @@ Backend internals (auth flow, authorization patterns, full API surface, file sto
 | `/apartment-manager/EMAIL_FETCH_ADDRESS` | Gmail address |
 | `/apartment-manager/EMAIL_FETCH_PASSWORD` | Gmail App Password |
 
+### Optional (Bill extraction, Bedrock)
+
+Read by `scripts/deploy.sh` / `deploy-test.sh`; when missing the app defaults apply.
+
+| SSM Parameter | Description |
+|---------------|-------------|
+| `/apartment-manager/BEDROCK_ENABLED` | `false` turns extraction off (default `true`) |
+| `/apartment-manager/BEDROCK_MODEL_ID` | Inference profile (default `eu.amazon.nova-2-lite-v1:0`); the instance role's Bedrock policy (`terraform/main.tf`, `bedrock_inference_profile`) must allow it |
+| `/apartment-manager/BEDROCK_REGION` | Region to call (default: the instance's region) |
+
+The backend runs in Docker, so the EC2 instance metadata hop limit must be 2 (set in `terraform/main.tf`), otherwise the container cannot read the instance role's credentials.
+
 ## Running locally
 
 `scripts/start-local.sh` starts backend + frontend (flags `--postgres`, `--fresh`, `--profile`, `-h`). Details in `backend/AGENTS.md`, "Running locally".

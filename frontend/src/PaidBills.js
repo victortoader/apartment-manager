@@ -320,7 +320,7 @@ function PaidBills({ apartmentId, showAll = false }) {
   );
 
   return (
-    <div className={`paid-bills-section${showAll ? ' full' : ''}`}>
+    <div className="paid-bills-section">
       <div className="paid-bills-header">
         <h3>{showAll ? t('paidBills.historyTitle') : t('paidBills.title')}</h3>
         {canUpload && !showForm && (

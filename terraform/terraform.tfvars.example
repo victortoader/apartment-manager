@@ -7,6 +7,9 @@ instance_type    = "t3.micro"
 volume_size      = 15
 branch           = "main"
 
+# Email for cost alerts when the app makes unusually many Bedrock calls in a day (optional)
+# alert_email = "you@example.com"
+
 # SSH public key (optional - leave empty or omit for HTTP-only)
 # To generate: ssh-keygen -t ed25519 -C "apartment-manager"
 # ssh_public_key = "ssh-ed25519 AAAA..."

@@ -40,6 +40,42 @@ variable "email_notify_enabled" {
   default     = "true"
 }
 
+variable "bedrock_inference_profile" {
+  description = "Bedrock inference profile the backend calls (the app default is the EU profile, see BEDROCK_MODEL_ID)"
+  type        = string
+  default     = "eu.amazon.nova-2-lite-v1:0"
+}
+
+variable "bedrock_model_id" {
+  description = "Bedrock foundation model behind the inference profile"
+  type        = string
+  default     = "amazon.nova-2-lite-v1:0"
+}
+
+variable "bedrock_destination_regions" {
+  description = "Region pattern the inference profile may route to (eu-* for the EU profile)"
+  type        = string
+  default     = "eu-*"
+}
+
+variable "backup_noncurrent_version_days" {
+  description = "Days after which old versions of backed up objects are deleted"
+  type        = number
+  default     = 90
+}
+
+variable "alert_email" {
+  description = "Email for cost alerts (Bedrock call volume). Leave empty to skip the alarm"
+  type        = string
+  default     = ""
+}
+
+variable "bedrock_daily_invocation_alarm" {
+  description = "Alarm when the app makes more than this many Bedrock calls in one day"
+  type        = number
+  default     = 500
+}
+
 variable "ssh_public_key" {
   description = "SSH public key for the deployer key pair (leave empty to skip)"
   type        = string

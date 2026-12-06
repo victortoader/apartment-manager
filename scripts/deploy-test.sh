@@ -28,6 +28,11 @@ EMAIL_FETCH_ENABLED=$(aws ssm get-parameter --name "$SSM_PREFIX/EMAIL_FETCH_ENAB
 EMAIL_FETCH_ADDRESS=$(aws ssm get-parameter --name "$SSM_PREFIX/EMAIL_FETCH_ADDRESS" --with-decryption --query "Parameter.Value" --output text 2>/dev/null || echo "")
 EMAIL_FETCH_PASSWORD=$(aws ssm get-parameter --name "$SSM_PREFIX/EMAIL_FETCH_PASSWORD" --with-decryption --query "Parameter.Value" --output text 2>/dev/null || echo "")
 
+# Optional overrides for bill extraction (Bedrock); the defaults match the app's.
+BEDROCK_ENABLED=$(aws ssm get-parameter --name "$SSM_PREFIX/BEDROCK_ENABLED" --with-decryption --query "Parameter.Value" --output text 2>/dev/null || echo "true")
+BEDROCK_MODEL_ID=$(aws ssm get-parameter --name "$SSM_PREFIX/BEDROCK_MODEL_ID" --with-decryption --query "Parameter.Value" --output text 2>/dev/null || echo "eu.amazon.nova-2-lite-v1:0")
+BEDROCK_REGION=$(aws ssm get-parameter --name "$SSM_PREFIX/BEDROCK_REGION" --with-decryption --query "Parameter.Value" --output text 2>/dev/null || echo "")
+
 cat > .env <<EOF
 DB_USERNAME=$DB_USERNAME
 DB_PASSWORD=$DB_PASSWORD
@@ -36,6 +41,9 @@ DEFAULT_PASSWORD=$DEFAULT_PASSWORD
 EMAIL_FETCH_ENABLED=$EMAIL_FETCH_ENABLED
 EMAIL_FETCH_ADDRESS=$EMAIL_FETCH_ADDRESS
 EMAIL_FETCH_PASSWORD=$EMAIL_FETCH_PASSWORD
+BEDROCK_ENABLED=$BEDROCK_ENABLED
+BEDROCK_MODEL_ID=$BEDROCK_MODEL_ID
+BEDROCK_REGION=$BEDROCK_REGION
 EOF
 chmod 600 .env
 

@@ -29,6 +29,9 @@ services:
       - EMAIL_NOTIFY_ENABLED=${EMAIL_NOTIFY_ENABLED:-false}
       - EMAIL_NOTIFY_FROM=${EMAIL_NOTIFY_FROM:-}
       - APP_BASE_URL=${APP_BASE_URL:-}
+      - BEDROCK_ENABLED=${BEDROCK_ENABLED:-true}
+      - BEDROCK_MODEL_ID=${BEDROCK_MODEL_ID:-eu.amazon.nova-2-lite-v1:0}
+      - BEDROCK_REGION=${BEDROCK_REGION:-}
     expose:
       - "8080"
     volumes:

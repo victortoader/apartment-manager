@@ -32,6 +32,7 @@ terraform/*.tfstate
 terraform/*.tfstate.*
 terraform/*.tfvars
 terraform/*.tfplan
+terraform/console.log
 
 # Keys
 *.pem
