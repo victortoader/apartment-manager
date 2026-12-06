@@ -50,14 +50,14 @@ public class SeedDataService {
         }
 
         Apartment ap1 = apartmentRepository.save(
-                new Apartment("Sunny Studio", "Bright and cozy studio apartment in the city center", "123 Main St, Berlin", 850.0, 1, 35.0));
+                new Apartment("Sunny Studio", "Bright and cozy studio apartment in the city center", "Langstrasse 123, 8004 Zürich", 1650.0, 1, 35.0));
         Apartment ap2 = apartmentRepository.save(
-                new Apartment("Garden Flat", "Spacious flat with a private garden", "456 Park Ave, Berlin", 1200.0, 3, 75.0));
+                new Apartment("Garden Flat", "Spacious flat with a private garden", "Gartenstrasse 45, 4052 Basel", 2450.0, 3, 75.0));
         ap2.setStatus(ApartmentStatus.AVAILABLE_IMMEDIATELY);
         apartmentRepository.save(ap2);
 
         Apartment ap3 = apartmentRepository.save(
-                new Apartment("City Loft", "Modern loft in a renovated factory building", "789 Industrial Way, Berlin", 1500.0, 2, 65.0));
+                new Apartment("City Loft", "Modern loft in a renovated factory building", "Industriestrasse 78, 8005 Zürich", 2900.0, 2, 65.0));
         ap3.setStatus(ApartmentStatus.AVAILABLE_FROM);
         ap3.setAvailableFrom(java.time.LocalDate.now().plusDays(14));
         apartmentRepository.save(ap3);
@@ -115,13 +115,13 @@ public class SeedDataService {
             ticketRepository.save(ticket);
         }
 
-        contactRepository.save(new Contact("Building Administration", "admin@berlin-housing.de", ap1));
-        contactRepository.save(new Contact("Emergency Plumber", "+49 30 12345678", ap1));
-        contactRepository.save(new Contact("Electrician", "electric@berlin-housing.de", ap1));
+        contactRepository.save(new Contact("Building Administration", "verwaltung@example.com", ap1));
+        contactRepository.save(new Contact("Emergency Plumber", "+41 44 555 01 23", ap1));
+        contactRepository.save(new Contact("Electrician", "elektro@example.com", ap1));
 
-        contactRepository.save(new Contact("Building Administration", "admin@berlin-housing.de", ap2));
-        contactRepository.save(new Contact("Garden Maintenance", "+49 30 87654321", ap2));
-        contactRepository.save(new Contact("Locksmith", "locks@berlin-housing.de", ap2));
+        contactRepository.save(new Contact("Building Administration", "verwaltung@example.com", ap2));
+        contactRepository.save(new Contact("Garden Maintenance", "+41 61 555 04 56", ap2));
+        contactRepository.save(new Contact("Locksmith", "schluesseldienst@example.com", ap2));
 
         int[][] ap1Gradients = {
             {0x667eea, 0x764ba2}, {0xf093fb, 0xf5576c}, {0x4facfe, 0x00f2fe},
@@ -157,15 +157,15 @@ public class SeedDataService {
         }
         apartmentService.save(ap2);
 
-        noteRepository.save(new Note("Rent increased to 850 EUR as of January 2025. Previous tenant had a cat — check for scratches.", ap1));
+        noteRepository.save(new Note("Rent increased to CHF 1650 as of January 2025. Previous tenant had a cat — check for scratches.", ap1));
         noteRepository.save(new Note("Appliance warranty expires March 2026. Keep receipts for any repairs.", ap1));
         noteRepository.save(new Note("Garden maintenance included in rent. Tenant responsible for watering plants.", ap2));
         noteRepository.save(new Note("Key safe code changed on 15.06.2025. New code shared with tenant2.", ap2));
 
-        ap1.setPresentation("Bright and spacious 2-bedroom apartment in the heart of Berlin-Mitte, just steps away from Unter den Linden. The apartment features high ceilings, original parquet flooring, and large windows flooding every room with natural light.\n\nThe open-plan kitchen is fully equipped with modern appliances including dishwasher and washing machine. The bathroom has been recently renovated with a walk-in shower.\n\nPublic transport: U5 Museumsinsel (3 min walk), S-Bahn Hackescher Markt (8 min walk). Grocery stores, restaurants, and parks are all within walking distance.\n\nAvailable immediately. Long-term lease preferred. Deposit: 2 months' rent.");
+        ap1.setPresentation("Bright and spacious 2-bedroom apartment in Zürich Kreis 4, a few minutes from Helvetiaplatz. The apartment features high ceilings, original parquet flooring, and large windows flooding every room with natural light.\n\nThe open-plan kitchen is fully equipped with modern appliances including dishwasher and washing machine. The bathroom has been recently renovated with a walk-in shower.\n\nPublic transport: tram 2 and 3 at Helvetiaplatz (3 min walk), S-Bahn Zürich HB (10 min). Grocery stores, restaurants, and parks are all within walking distance.\n\nAvailable immediately. Long-term lease preferred. Deposit: 3 months' rent in a rental deposit account.");
         ap1 = apartmentService.save(ap1);
 
-        ap2.setPresentation("Charming garden apartment on the ground floor of a quiet residential building in Berlin-Charlottenburg. This 3-room apartment offers a private garden terrace, perfect for families or anyone who loves outdoor space.\n\nThe apartment has been tastefully renovated while preserving its original character. Features include a modern open kitchen, spacious living room with garden access, two bright bedrooms, and a separate dining area.\n\nThe building has a shared courtyard with children's play area and bike storage. Street parking is available with a resident permit.\n\nNearest transit: U3 Wilmersdorfer Straße (5 min walk), bus 109 direct to Kurfürstendamm. Close to Savignyplatz, Charlottenburg Palace, and KaDeWe.\n\nPets are welcome upon discussion.");
+        ap2.setPresentation("Charming garden apartment on the ground floor of a quiet residential building in Basel-Bachletten. This 3-room apartment offers a private garden terrace, perfect for families or anyone who loves outdoor space.\n\nThe apartment has been tastefully renovated while preserving its original character. Features include a modern open kitchen, spacious living room with garden access, two bright bedrooms, and a separate dining area.\n\nThe building has a shared courtyard with children's play area and bike storage. Street parking is available with a resident permit.\n\nNearest transit: tram 1 and 2 at Bachletten (4 min walk), bus 33 direct to Basel SBB. Close to the Zoo Basel, Wettsteinplatz, and the Rhine promenade.\n\nPets are welcome upon discussion.");
         ap2 = apartmentService.save(ap2);
 
         int[][] ap3Gradients = {
@@ -183,10 +183,10 @@ public class SeedDataService {
             } catch (IOException e) { continue; }
             ap3.getPhotoPaths().add(fileName);
         }
-        ap3.setPresentation("Stunning industrial loft in the heart of Berlin-Friedrichshain, converted from a historic factory building. The apartment features exposed brick walls, polished concrete floors, floor-to-ceiling windows, and 4-meter ceilings creating an incredible sense of space.\n\nThe open-plan living area includes a state-of-the-art kitchen with island, a dining area for 8, and a spacious lounge. The master bedroom features a walk-in closet and en-suite bathroom with rainfall shower. A second bedroom/office provides flexibility.\n\nBuilding amenities include a rooftop terrace with panoramic views, fitness room, bicycle storage, and secure underground parking (available for rent).\n\nWalking distance to Boxhagener Platz, East Side Gallery, and Warschauer Straße. S-Bahn Warschauer Straße (2 min), U5 Frankfurter Tor (5 min).\n\nAvailable from 14 days. Ideal for professionals or couples.");
+        ap3.setPresentation("Stunning industrial loft in the heart of Zürich-Industriequartier, converted from a historic factory building. The apartment features exposed brick walls, polished concrete floors, floor-to-ceiling windows, and 4-meter ceilings creating an incredible sense of space.\n\nThe open-plan living area includes a state-of-the-art kitchen with island, a dining area for 8, and a spacious lounge. The master bedroom features a walk-in closet and en-suite bathroom with rainfall shower. A second bedroom/office provides flexibility.\n\nBuilding amenities include a rooftop terrace with panoramic views, fitness room, bicycle storage, and secure underground parking (available for rent).\n\nWalking distance to Zürich Hardbrücke, Frau Gerolds Garten, and the Limmat. S-Bahn Hardbrücke (2 min), tram 4 and 13 (4 min).\n\nAvailable from 14 days. Ideal for professionals or couples.");
         apartmentService.save(ap3);
 
-        contactRepository.save(new Contact("Building Management", "loft@city-management.de", ap3));
+        contactRepository.save(new Contact("Building Management", "loft-verwaltung@example.com", ap3));
 
     }
 

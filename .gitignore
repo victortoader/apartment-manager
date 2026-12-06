@@ -32,10 +32,12 @@ terraform/*.tfstate
 terraform/*.tfstate.*
 terraform/*.tfvars
 terraform/*.tfplan
-terraform/console.log
 
 # Keys
 *.pem
 *.key
 github-actions-ec2
 github-actions-ec2.pub
+# Photos and signatures used only to generate the README handover protocol sample: they are meant to be visible only inside the sample PDF (and page 2 of it as an image)
+frontend/scripts/fixtures/*-scratches.jpg
+frontend/scripts/fixtures/signature-*.png

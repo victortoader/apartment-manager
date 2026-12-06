@@ -4,7 +4,7 @@ A full-stack apartment management portal with JWT-based role-based access contro
 
 ## Screenshots
 
-All data below is the demo seed data and fake bills. Bills and proofs of payment are paired by amount, and balances in RON also show their EUR value at the official BNR rate.
+All data below is the demo seed data (Swiss addresses, rents in CHF) and fake bills and people. Bills and proofs of payment are paired by amount, and balances in CHF also show their EUR value at the official BNR rate.
 
 **Dashboard**
 
@@ -25,19 +25,15 @@ All data below is the demo seed data and fake bills. Bills and proofs of payment
   <img src="docs/screenshots/05-mobile-apartment.jpg" alt="Apartment page on a phone" width="28%">
 </p>
 
-**Handover protocol** - the owner or admin fills in the inspection room by room (status, cost share, photos from the camera or gallery) and both parties sign on screen:
+**Handover protocol** - the owner or admin fills in the inspection room by room (status, cost share, photos from the camera or gallery) and both parties sign on screen (the signatures are shown only in the PDF below):
 
 ![Inspection sections with status, cost share and photos](docs/screenshots/06-inspection-sections.jpg)
 
-![On-screen signatures](docs/screenshots/07-inspection-signatures.jpg)
-
-"Generate PDF" turns it into the signed protocol, stored with the apartment's documents ([open the sample PDF](docs/screenshots/handover-protocol.pdf)). The photos and the room names go into a photo index. The dining table and refrigerator photos and the two signatures are real pictures; the other photos are drawings marked "DEMO PHOTO".
+"Generate PDF" turns it into the signed protocol, stored with the apartment's documents ([open the sample PDF](docs/screenshots/handover-protocol.pdf)). The photos of the defects go into a photo index at the end of the PDF (page 2 below shows the first one; the second is on the next page of the PDF), and the two signatures are printed at the bottom of page 1 (cut off in the picture below; open the PDF to see them).
 
 <p>
-  <img src="docs/screenshots/08-protocol-page-1.jpg" alt="Handover protocol, page 1: parties, rooms, confirmations and signatures" width="24%">
-  <img src="docs/screenshots/08-protocol-page-2.jpg" alt="Handover protocol, page 2: photo index with the scratched dining table" width="24%">
-  <img src="docs/screenshots/08-protocol-page-3.jpg" alt="Handover protocol, page 3: photo index" width="24%">
-  <img src="docs/screenshots/08-protocol-page-4.jpg" alt="Handover protocol, page 4: photo index" width="24%">
+  <img src="docs/screenshots/08-protocol-page-1.jpg" alt="Handover protocol, page 1: parties, rooms and confirmations" width="42%">
+  <img src="docs/screenshots/08-protocol-page-2.jpg" alt="Handover protocol, page 2: photo index" width="42%">
 </p>
 
 <details>
@@ -50,7 +46,7 @@ DEFAULT_PASSWORD=... npm run screenshots          # app on http://localhost:3000
 DEFAULT_PASSWORD=... BASE_URL=http://localhost:8080 npm run screenshots   # another address
 ```
 
-The script (`frontend/scripts/capture-screenshots.cjs`) logs in as the seeded `owner`, replaces the bill list and the exchange rate with fake documents, so no Bedrock or BNR call is made, and writes JPEGs to `docs/screenshots/`. It also fills in a handover protocol with room photos and signatures (drawn on the fly or taken from `frontend/scripts/fixtures/`), and saves the generated `handover-protocol.pdf`; the `08-protocol-page-*.jpg` pictures are its pages, rendered with e.g. `pdftoppm -jpeg -r 90 handover-protocol.pdf 08-protocol-page`.
+The script (`frontend/scripts/capture-screenshots.cjs`) logs in as the seeded `owner`, replaces the bill list and the exchange rate with fake documents, so no Bedrock or BNR call is made, and writes JPEGs to `docs/screenshots/`. It also fills in a handover protocol and saves the generated `handover-protocol.pdf`. The two defect photos and the two signature pictures come from `frontend/scripts/fixtures/` and are git-ignored: put two JPEGs named `dining-table-scratches.jpg` and `fridge-door-scratches.jpg` and two PNGs named `signature-1.png` and `signature-2.png` there to get them in the protocol; without them the protocol has no photos and the pads get a plain scribble. The photos and signatures are meant to be visible only inside the PDF (and the photo on `08-protocol-page-2.jpg`), so the form screenshots leave the signature pads out, and `08-protocol-page-1.jpg` is page 1 cut off above the signatures, e.g. rendered with `pdftoppm -jpeg -r 90 -f 1 -l 2 handover-protocol.pdf 08-protocol-page` and cropped.
 </details>
 
 ## Tech Stack
