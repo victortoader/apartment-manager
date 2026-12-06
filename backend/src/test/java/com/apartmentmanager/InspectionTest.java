@@ -419,4 +419,34 @@ class InspectionTest extends AbstractIntegrationTest {
             assertTrue(third[1] < Math.min(first[1] - first[3], second[1] - second[3]), "photo 3 starts a new row below");
         }
     }
+
+    @Test
+    void generatePdf_signaturesAreDrawnLargeEnoughToRead() throws Exception {
+        Apartment apt = createApartment("Signature Size Apt");
+        String body = jsonResource("inspections/full-inspection.json")
+                .formatted(jsonResource("inspections/confirmations.json"), jsonResource("inspections/signatures.json"));
+        String json = mockMvc.perform(post("/api/apartments/" + apt.getId() + "/inspections")
+                        .header("Authorization", bearer("owner"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        Long inspectionId = objectMapper.readTree(json).get("id").asLong();
+        mockMvc.perform(post("/api/inspections/" + inspectionId + "/generate").header("Authorization", bearer("owner")))
+                .andExpect(status().isOk());
+
+        HandoverProtocol protocol = protocolRepository.findByApartmentId(apt.getId()).get(0);
+        byte[] pdfBytes = mockMvc.perform(get("/api/apartments/protocols/" + protocol.getFileName())
+                        .header("Authorization", bearer("owner")))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsByteArray();
+
+        try (PDDocument doc = Loader.loadPDF(pdfBytes)) {
+            List<float[]> boxes = imageBoxes(doc.getPage(0));
+            assertEquals(1, boxes.size(), "the signature of the fixture is embedded as a picture on the protocol page");
+            for (float[] box : boxes) {
+                assertTrue(box[3] >= 65f, "a signature is at least 65 pt tall, not a tiny stamp");
+            }
+        }
+    }
 }
