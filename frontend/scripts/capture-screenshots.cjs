@@ -36,7 +36,7 @@ let nextId = 9000;
 const doc = (name, documentType, billType, amount, uploadDate, uploader = 'tenant') => ({
   id: nextId++, originalFileName: name, storedFileName: name, contentType: 'application/pdf',
   billType, documentType, documentTypeUncertain: false,
-  extractedAmount: amount, extractedCurrency: 'RON', ocrConfidence: 0.97, ocrFailed: false,
+  extractedAmount: amount, extractedCurrency: 'CHF', ocrConfidence: 0.97, ocrFailed: false,
   uploadDate, uploadedBy: { username: uploader },
 });
 const MAINT = 'Monthly Maintenance Fee';
@@ -44,18 +44,18 @@ const ELEC = 'Electricity Bill';
 const NET = 'Internet Subscription';
 const OTHER = 'Other Payments';
 const BILLS = [
-  doc('Intretinere_asociatie.pdf', 'bill', MAINT, 540.2, monthsAgo(0, 3), 'owner'),
-  doc('Transfer_540-20_RON.pdf', 'proof', MAINT, 540.2, monthsAgo(0, 5)),
-  doc('Factura_electrica.pdf', 'bill', ELEC, 212.75, monthsAgo(0, 8), 'owner'),
-  doc('Abonament_TV_Internet.pdf', 'bill', NET, 69.99, monthsAgo(0, 9), 'owner'),
-  doc('Transfer_69-99_RON.pdf', 'proof', NET, 69.99, monthsAgo(0, 10)),
-  doc('Intretinere_luna_trecuta.pdf', 'bill', MAINT, 515, monthsAgo(1, 3), 'owner'),
-  doc('Transfer_515_RON.pdf', 'proof', MAINT, 515, monthsAgo(1, 6)),
-  doc('Factura_electrica_luna_trecuta.pdf', 'bill', ELEC, 198.4, monthsAgo(1, 9), 'owner'),
-  doc('Transfer_198-40_RON.pdf', 'proof', ELEC, 198.4, monthsAgo(1, 12)),
-  doc('Intretinere_acum_2_luni.pdf', 'bill', MAINT, 515, monthsAgo(2, 3), 'owner'),
-  doc('Transfer_515_RON_2.pdf', 'proof', MAINT, 515, monthsAgo(2, 7)),
-  doc('Factura_gaz.pdf', 'bill', OTHER, 143.1, monthsAgo(2, 11), 'owner'),
+  doc('Nebenkosten_Hausverwaltung.pdf', 'bill', MAINT, 285, monthsAgo(0, 3), 'owner'),
+  doc('Zahlung_Nebenkosten_285-00_CHF.pdf', 'proof', MAINT, 285, monthsAgo(0, 5)),
+  doc('Stromrechnung_EWZ.pdf', 'bill', ELEC, 126.4, monthsAgo(0, 8), 'owner'),
+  doc('Abo_TV_Internet_Swisscom.pdf', 'bill', NET, 69.9, monthsAgo(0, 9), 'owner'),
+  doc('Zahlung_Internet_69-90_CHF.pdf', 'proof', NET, 69.9, monthsAgo(0, 10)),
+  doc('Nebenkosten_Vormonat.pdf', 'bill', MAINT, 285, monthsAgo(1, 3), 'owner'),
+  doc('Zahlung_Nebenkosten_285-00_CHF_Vormonat.pdf', 'proof', MAINT, 285, monthsAgo(1, 6)),
+  doc('Stromrechnung_EWZ_Vormonat.pdf', 'bill', ELEC, 118.75, monthsAgo(1, 9), 'owner'),
+  doc('Zahlung_Strom_118-75_CHF.pdf', 'proof', ELEC, 118.75, monthsAgo(1, 12)),
+  doc('Nebenkosten_vor_2_Monaten.pdf', 'bill', MAINT, 285, monthsAgo(2, 3), 'owner'),
+  doc('Zahlung_Nebenkosten_285-00_CHF_2.pdf', 'proof', MAINT, 285, monthsAgo(2, 7)),
+  doc('Gasrechnung_Energie_360.pdf', 'bill', OTHER, 96.3, monthsAgo(2, 11), 'owner'),
 ];
 const RATES = {
   base: 'EUR', date: new Date().toISOString().slice(0, 10), source: 'BNR',
@@ -115,73 +115,6 @@ async function newContext(browser, viewport) {
 
 // ---- handover protocol (inspection) with made-up room photos and signatures ----
 
-// Runs in the browser: draws a simple illustrated "photo" of a room and returns it as a JPEG data URL.
-function drawRoom(kind) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 800;
-  canvas.height = 600;
-  const g = canvas.getContext('2d');
-  const rect = (x, y, w, h, color) => { g.fillStyle = color; g.fillRect(x, y, w, h); };
-  const line = (x1, y1, x2, y2, color, width = 1) => {
-    g.strokeStyle = color; g.lineWidth = width; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
-  };
-
-  if (kind === 'living') {
-    rect(0, 0, 800, 600, '#e9e1d2');
-    rect(0, 390, 800, 210, '#b98a5b');
-    for (let x = 0; x < 800; x += 70) line(x, 390, x - 40, 600, '#9a7248', 2);
-    for (let y = 430; y < 600; y += 45) line(0, y, 800, y, '#a77c50', 1);
-    rect(520, 60, 210, 230, '#ffffff');
-    rect(532, 72, 186, 206, '#a9d3ee');
-    line(625, 72, 625, 278, '#ffffff', 6);
-    line(532, 175, 718, 175, '#ffffff', 6);
-    rect(70, 300, 330, 120, '#59616b');
-    rect(70, 260, 330, 60, '#6a727d');
-    for (let i = 0; i < 6; i++) line(430 + i * 25, 470 + i * 8, 520 + i * 25, 455 + i * 8, '#d9b48a', 3); // scratches
-  } else if (kind === 'bathroom') {
-    rect(0, 0, 800, 600, '#f4f6f7');
-    for (let x = 0; x < 800; x += 60) line(x, 0, x, 600, '#d3dade', 2);
-    for (let y = 0; y < 600; y += 60) line(0, y, 800, y, '#d3dade', 2);
-    rect(260, 80, 280, 200, '#cfe3ef');
-    rect(250, 70, 300, 10, '#8c98a1'); rect(250, 280, 300, 10, '#8c98a1');
-    rect(220, 340, 360, 70, '#ffffff');
-    rect(250, 410, 300, 190, '#e6eaed');
-    rect(380, 300, 40, 40, '#aeb8bf');
-  } else if (kind === 'kitchen') {
-    rect(0, 0, 800, 600, '#eef0f2');
-    rect(0, 380, 800, 220, '#c9ced3');
-    rect(40, 90, 720, 130, '#8a5a3c');
-    for (let x = 40; x < 760; x += 120) { line(x, 90, x, 220, '#6e4630', 3); rect(x + 50, 150, 20, 8, '#d8c9a0'); }
-    rect(40, 300, 720, 30, '#d9d9d9');
-    rect(80, 330, 260, 270, '#2c2f33');
-    rect(100, 370, 220, 150, '#16181a');
-    rect(110, 345, 20, 12, '#cfcfcf'); rect(150, 345, 20, 12, '#cfcfcf'); rect(190, 345, 20, 12, '#cfcfcf');
-    rect(450, 300, 200, 30, '#bfc6cc');
-  } else {
-    rect(0, 0, 800, 600, '#dfe6ea');
-    rect(120, 400, 560, 200, '#f8f9fa');
-    g.fillStyle = '#e1e6e9'; g.beginPath(); g.ellipse(400, 470, 250, 60, 0, 0, Math.PI * 2); g.fill();
-    rect(380, 120, 40, 200, '#aab3ba');
-    g.strokeStyle = '#aab3ba'; g.lineWidth = 28; g.beginPath(); g.moveTo(400, 130); g.quadraticCurveTo(400, 70, 520, 90); g.stroke();
-    g.fillStyle = '#4a9bd6';
-    [[520, 200], [521, 250], [519, 300], [520, 350]].forEach(([x, y]) => { g.beginPath(); g.ellipse(x, y, 8, 12, 0, 0, Math.PI * 2); g.fill(); });
-  }
-
-  g.fillStyle = 'rgba(0,0,0,0.45)';
-  g.fillRect(560, 556, 232, 36);
-  g.fillStyle = '#ffffff';
-  g.font = 'bold 18px sans-serif';
-  g.fillText('DEMO PHOTO', 612, 580);
-  return canvas.toDataURL('image/jpeg', 0.85);
-}
-
-async function makePhoto(browser, kind) {
-  const page = await browser.newPage();
-  const dataUrl = await page.evaluate(drawRoom, kind);
-  await page.close();
-  return Buffer.from(dataUrl.split(',')[1], 'base64');
-}
-
 async function addSection(page, browser, title, rows) {
   await page.getByRole('button', { name: /add section/i }).click();
   const card = page.locator('.insp-card').last();
@@ -193,11 +126,12 @@ async function addSection(page, browser, title, rows) {
     await row.locator('textarea').fill(r.text);
     await row.locator('select').selectOption(r.status);
     if (r.cost) await row.getByPlaceholder('Cost share').fill(r.cost);
-    if (r.photo || r.photoFile) {
-      // photoFile: a real photo from scripts/fixtures; photo: a drawn "DEMO PHOTO" of that kind of room
-      const buffer = r.photoFile ? fs.readFileSync(path.join(__dirname, 'fixtures', r.photoFile)) : await makePhoto(browser, r.photo);
-      const name = r.photoFile || `${r.photo}-${r.detail.toLowerCase().replace(/\W+/g, '-')}.jpg`;
-      await row.locator('input[type="file"]').last().setInputFiles({ name, mimeType: 'image/jpeg', buffer });
+    // photoFile: a photo from scripts/fixtures. Those pictures are git-ignored (see the README), so on a clone
+    // without them the row simply has no photo.
+    const photo = r.photoFile && path.join(__dirname, 'fixtures', r.photoFile);
+    if (photo && fs.existsSync(photo)) {
+      await row.locator('input[type="file"]').last()
+        .setInputFiles({ name: r.photoFile, mimeType: 'image/jpeg', buffer: fs.readFileSync(photo) });
       await row.locator('.insp-photo-chip').first().waitFor({ timeout: 30000 });
     }
   }
@@ -206,7 +140,17 @@ async function addSection(page, browser, title, rows) {
 // Puts a signature picture (scripts/fixtures) on a signature pad. The picture is drawn onto the pad's canvas, then a
 // click makes the pad report its canvas, the same way it does after someone signs with the mouse or a finger.
 async function signWithImage(page, pad, fixture) {
-  const src = `data:image/png;base64,${fs.readFileSync(path.join(__dirname, 'fixtures', fixture)).toString('base64')}`;
+  const file = path.join(__dirname, 'fixtures', fixture);
+  if (!fs.existsSync(file)) { // the signature pictures are git-ignored (see the README): fall back to a scribble
+    await pad.scrollIntoViewIfNeeded();
+    const b = await pad.boundingBox();
+    await page.mouse.move(b.x + 30, b.y + b.height / 2);
+    await page.mouse.down();
+    for (let i = 0; i <= 40; i++) await page.mouse.move(b.x + 30 + i * 6, b.y + b.height / 2 + Math.sin(i / 3) * 25);
+    await page.mouse.up();
+    return;
+  }
+  const src = `data:image/png;base64,${fs.readFileSync(file).toString('base64')}`;
   await pad.scrollIntoViewIfNeeded();
   await pad.evaluate(async (canvas, dataUrl) => {
     const img = new Image();
@@ -235,28 +179,28 @@ async function captureInspection(page, browser, apartmentId) {
     for (const [label, value] of Object.entries(values)) await section.getByLabel(label, { exact: true }).fill(value);
   };
   await fill(/moving out tenant/i, {
-    'First Name': 'Daniel', Name: 'Weber', Address: 'Industrial Way 789', 'Postal Code': '10243',
-    City: 'Berlin', Phone: '+49 30 5550 1234', Email: 'daniel.weber@example.com',
+    'First Name': 'Lukas', Name: 'Meier', Address: 'Limmatstrasse 210', 'Postal Code': '8005',
+    City: 'Zürich', Phone: '+41 44 555 01 23', Email: 'lukas.meier@example.com',
   });
   await fill(/moving in tenant/i, {
-    'First Name': 'Mara', Name: 'Ionescu', Address: 'Industrial Way 789', 'Postal Code': '10243',
-    City: 'Berlin', Phone: '+49 30 5550 9876', Email: 'mara.ionescu@example.com',
+    'First Name': 'Elena', Name: 'Keller', Address: 'Seestrasse 36', 'Postal Code': '8002',
+    City: 'Zürich', Phone: '+41 79 555 04 56', Email: 'elena.keller@example.com',
   });
   await page.getByLabel('Object Number').fill('LOFT-2B');
-  await page.getByLabel('Incoming Party').fill('Mara Ionescu');
+  await page.getByLabel('Incoming Party').fill('Elena Keller');
 
   await addSection(page, browser, 'Living room', [
-    { detail: 'Floor', text: 'Oak laminate, light scratches near the entrance', status: 'defect', cost: '50%', photo: 'living' },
+    { detail: 'Floor', text: 'Oak parquet, light scratches near the entrance', status: 'defect', cost: '50%' },
     { detail: 'Dining table', text: 'Surface scratched, water stains near the centre seam', status: 'defect', cost: '30%', photoFile: 'dining-table-scratches.jpg' },
     { detail: 'Walls', text: 'Freshly painted, no marks', status: 'new' },
     { detail: 'Window', text: 'Double glazed, opens and closes properly', status: 'normal' },
   ]);
   await addSection(page, browser, 'Bathroom', [
-    { detail: 'Tiles and mirror', text: 'Clean, no cracks', status: 'normal', photo: 'bathroom' },
-    { detail: 'Tap', text: 'Dripping when closed, needs a new seal', status: 'defect', cost: '100%', photo: 'tap' },
+    { detail: 'Tiles and mirror', text: 'Clean, no cracks', status: 'normal' },
+    { detail: 'Tap', text: 'Dripping when closed, needs a new seal', status: 'defect', cost: '100%' },
   ]);
   await addSection(page, browser, 'Kitchen', [
-    { detail: 'Oven and hob', text: 'Working, cleaned before handover', status: 'normal', photo: 'kitchen' },
+    { detail: 'Oven and hob', text: 'Working, cleaned before handover', status: 'normal' },
     { detail: 'Refrigerator', text: 'Stainless steel door scratched, visible on the lower half', status: 'defect', cost: '40%', photoFile: 'fridge-door-scratches.jpg' },
     { detail: 'Dishwasher', text: 'Not installed', status: 'missing' },
   ]);
@@ -266,8 +210,8 @@ async function captureInspection(page, browser, apartmentId) {
 
   const rows = page.locator('.insp-signature-row');
   const people = [
-    ['Mara Ionescu', 'Berlin', 'signature-1.png'],
-    ['Andrei Popescu', 'Berlin', 'signature-2.png'],
+    ['Elena Keller', 'Zürich', 'signature-1.png'],
+    ['Thomas Brunner', 'Zürich', 'signature-2.png'],
   ];
   for (let i = 0; i < people.length; i++) {
     await rows.nth(i).getByPlaceholder('Name').fill(people[i][0]);
@@ -285,13 +229,12 @@ async function captureInspection(page, browser, apartmentId) {
   const pdf = path.join(OUT, 'handover-protocol.pdf');
   await download.saveAs(pdf);
   console.log(`handover-protocol.pdf  ${(fs.statSync(pdf).size / 1024).toFixed(0)} KB` +
-    '  (render its pages for the README with e.g.: pdftoppm -jpeg -r 70 handover-protocol.pdf 08-protocol-page)');
+    '  (pages 1-2 for the README: pdftoppm -jpeg -r 90 -f 1 -l 2 handover-protocol.pdf 08-protocol-page)');
 
-  // The whole form is 3600 px tall; two focused pictures read better than one long one.
+  // The whole form is 3600 px tall, so only the sections are shown. The signature pads are deliberately not
+  // captured: the signatures should be visible only inside the generated PDF.
   await elementShot(page, page.locator('.insp-section').filter({ has: page.getByRole('heading', { name: /inspection sections/i }) }),
     '06-inspection-sections.jpg');
-  await elementShot(page, page.locator('.insp-section').filter({ has: page.getByRole('heading', { name: /^signatures$/i }) }),
-    '07-inspection-signatures.jpg');
 }
 
 (async () => {

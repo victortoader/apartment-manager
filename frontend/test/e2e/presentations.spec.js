@@ -30,8 +30,8 @@ test.describe('Presentation pages', () => {
     await page.waitForSelector('.pres-hero', { timeout: 15000 });
 
     await expect(page.locator('.pres-hero h1')).toHaveText('City Loft');
-    await expect(page.locator('.pres-location')).toContainText('789 Industrial Way');
-    await expect(page.locator('.pres-stat-value').first()).toContainText('1500');
+    await expect(page.locator('.pres-location')).toContainText('Industriestrasse 78');
+    await expect(page.locator('.pres-stat-value').first()).toContainText('CHF 2900');
     await expect(page.locator('.pres-body-text')).toContainText('Modern loft');
     await expect(page.locator('.pres-rich-text')).toContainText('industrial loft');
   });

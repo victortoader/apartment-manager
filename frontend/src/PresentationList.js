@@ -104,7 +104,7 @@ function PresentationList() {
                 </div>
                 <p className="pl-location">{apt.location}</p>
                 <div className="pl-details">
-                  {apt.price && <span className="pl-price">&euro;{apt.price} {t('presentation.perMonth')}</span>}
+                  {apt.price && <span className="pl-price">CHF&nbsp;{apt.price} {t('presentation.perMonth')}</span>}
                   <span className="pl-specs">{apt.rooms} {t('detail.rooms')} &middot; {apt.area} m&sup2;</span>
                 </div>
                 {apt.description && <p className="pl-desc">{apt.description}</p>}

@@ -86,7 +86,7 @@ function Presentation() {
             <h1>{apt.title}</h1>
             <p className="pres-location">{apt.location}</p>
             <div className="pres-stats">
-              {apt.price && <div className="pres-stat"><span className="pres-stat-value">&euro;{apt.price}</span><span className="pres-stat-label">{t('presentation.perMonth')}</span></div>}
+              {apt.price && <div className="pres-stat"><span className="pres-stat-value">CHF&nbsp;{apt.price}</span><span className="pres-stat-label">{t('presentation.perMonth')}</span></div>}
               {apt.rooms && <div className="pres-stat"><span className="pres-stat-value">{apt.rooms}</span><span className="pres-stat-label">{t('presentation.rooms')}</span></div>}
               {apt.area && <div className="pres-stat"><span className="pres-stat-value">{apt.area}</span><span className="pres-stat-label">m&sup2;</span></div>}
             </div>
