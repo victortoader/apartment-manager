@@ -1,6 +1,6 @@
 # 01 - Replace the PowerShell start scripts with one bash script
 
-Status: ready-for-agent
+Status: needs-info
 
 ## Problem
 
@@ -56,3 +56,15 @@ Run each mode in Git Bash on Windows:
 - `scripts/start-local.sh --postgres --fresh`: the data is gone.
 - `scripts/start-local.sh --profile`: `backend-recording.jfr` is written and `git status` doesn't show it.
 - `scripts/start-local.sh --fresh` without `--postgres`: a clear error, or ignored with a warning.
+
+## Comments
+
+- 2026-11-25: Implemented on branch `fix_startup_local_scripts`. Changes beyond the ticket:
+  - `--profile`: `GRADLE_OPTS` only reaches the Gradle launcher, so the old recording was of Gradle, not the app. Added a `bootRun` block in `backend/build.gradle` that adds the JFR flag with `-Pjfr`. Hard kills don't let the JVM write the file, so on stop the script runs `jcmd com.apartmentmanager.DemoApplication JFR.dump` first.
+  - `backend-recording.jfr` was tracked; untracked it with `git rm --cached`.
+  - `.gitattributes`: `*.sh text eol=lf` and `/gradlew text eol=lf` (checked-out `.sh` files had CRLF).
+  - Git Bash has no `setsid`: stop uses `taskkill //F //T` on `/proc/<pid>/winpid` (Windows) or recursive `pgrep -P` (macOS/Linux); `bootRun --no-daemon` keeps the app JVM inside the killed tree. Warns if 8080/3000 still listen.
+  - CRA's dev server exits when its stdin closes, which happens at once in the background, so the frontend runs with `CI=true`.
+  - Loads the root `.env` (literal values, existing env wins); `pg_isready -h 127.0.0.1` so first-time init's socket-only temp server doesn't count as ready; clear error when Docker isn't running.
+- Verified on Windows Git Bash: default mode starts both, backend readiness check works, the `:3000` proxy reaches the backend, stop (SIGTERM, same trap as Ctrl+C) kills both trees and frees 8080/3000; `--profile` saves a 1.6 MB recording of `DemoApplication`; `--fresh` alone and unknown flags give clear errors; Docker-down gives a clear error.
+- **Not verified:** `--postgres` persistence and `--postgres --fresh` (Docker Desktop wasn't running), an interactive Ctrl+C in a terminal (tested via SIGTERM), and macOS/Linux. Set to `needs-info` until those are checked by hand.

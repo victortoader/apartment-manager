@@ -17,6 +17,9 @@ uploads/
 # Logs
 *.log
 
+# Java Flight Recorder output (scripts/start-local.sh --profile)
+*.jfr
+
 # Environment and secrets
 .env
 .env.*
