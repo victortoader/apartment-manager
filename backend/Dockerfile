@@ -8,11 +8,6 @@ COPY backend/src backend/src
 RUN chmod +x gradlew && ./gradlew :backend:bootJar --no-daemon
 
 FROM eclipse-temurin:21-jre
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    tesseract-ocr \
-    tesseract-ocr-deu \
-    tesseract-ocr-eng \
-    && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build /app/backend/build/libs/apartment-manager-*.jar app.jar
 RUN mkdir -p /app/uploads
