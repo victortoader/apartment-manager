@@ -34,7 +34,9 @@ resolveDefaultPassword();
 // still falls back to booting the backend through Gradle.
 function backendWebServer() {
   const jar = process.env.E2E_BACKEND_JAR;
+  // The e2e suite must never call AWS: bill extraction is disabled for the backend it boots.
   const common = {
+    env: { ...process.env, BEDROCK_ENABLED: 'false' },
     url: 'http://localhost:8080/api/auth/login',
     reuseExistingServer: !process.env.CI,
     timeout: 300000,

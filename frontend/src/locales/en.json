@@ -66,14 +66,9 @@
     "addMetadataEntry": "+ Add Entry",
     "noMetadata": "No metadata entries yet.",
     "metadataPlaceholder": "e.g. tenant name, contract number, billing code...",
-    "ocrKeywords": "OCR Keywords",
     "seeApplications": "See Applications",
     "applicationsFor": "Applications for",
     "noApplications": "No applications yet.",
-    "ocrKeywordsHint": "Keywords used to recognize amounts and detect language in bills. Separate with | (pipe).",
-    "ocrAmountKeywords": "Amount Keywords",
-    "ocrLanguageKeywords": "Language Keywords",
-    "ocrDefaultCurrency": "Default Currency",
     "statusLabel": "Status",
     "status": {
       "RENTED": "Rented",
@@ -456,11 +451,17 @@
       "11": "December"
     },
     "billTypes": {
-      "maintenance": "Monthly Maintenance Fee",
+      "maintenance": "Monthly Maintenance Costs",
       "electricity": "Electricity Bill",
-      "internet": "Internet Subscription",
-      "other": "Other Payments"
+      "internet": "TV/Internet Subscription",
+      "other": "Other Costs"
     },
+    "historyTitle": "Payment history",
+    "allPayments": "View all payments →",
+    "rateTooltip": "Exchange rate: 1 EUR = {{rate}} {{currency}} ({{source}}, {{date}})",
+    "matchedPair": "Paid",
+    "checkType": "Detected automatically, please check. Click to change.",
+    "changeType": "Click to switch between Bill and Proof of Payment",
     "documentTypes": {
       "bill": "Bill",
       "proof": "Proof of Payment"

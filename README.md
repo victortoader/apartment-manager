@@ -8,7 +8,7 @@ A full-stack apartment management portal with JWT-based role-based access contro
 - **Frontend:** React 18, React Router
 - **Database:** H2 (local dev) / PostgreSQL 16 (Docker/production)
 - **Auth:** JWT (jjwt 0.12.x), BCrypt, Spring Security 7.1
-- **OCR:** Tess4J 5.11.0 + PDFBox 3.0.3 (bill text extraction)
+- **Bill extraction:** Amazon Bedrock Nova 2 Lite (reads the amount from uploaded bills and proofs of payment). PDFBox 3.0.3 for inspection PDFs
 - **Email:** Jakarta Mail IMAP (Gmail bill fetching)
 - **Deployment:** Docker Compose, nginx reverse proxy, GitHub Actions CI/CD
 

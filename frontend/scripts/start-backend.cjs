@@ -25,7 +25,11 @@ if (!fs.existsSync(jar)) {
 // from backend/ - same working directory the Gradle bootRun task used.
 const cwd = path.resolve(__dirname, '..', '..', 'backend');
 
-const backend = spawn(javaBin, ['-jar', jar], { cwd, stdio: 'inherit' });
+const backend = spawn(javaBin, ['-jar', jar], {
+  cwd,
+  stdio: 'inherit',
+  env: { ...process.env, BEDROCK_ENABLED: 'false' },
+});
 
 backend.on('error', (error) => {
   console.error(`Failed to start the backend with ${javaBin}: ${error.message}`);

@@ -4,7 +4,6 @@ import com.apartmentmanager.model.*;
 import com.apartmentmanager.repository.ApartmentRepository;
 import com.apartmentmanager.repository.ContactRepository;
 import com.apartmentmanager.repository.NoteRepository;
-import com.apartmentmanager.repository.OcrKeywordsRepository;
 import com.apartmentmanager.repository.TicketRepository;
 import com.apartmentmanager.repository.UserRepository;
 import jakarta.annotation.PostConstruct;
@@ -30,7 +29,6 @@ public class SeedDataService {
     private final TicketRepository ticketRepository;
     private final ContactRepository contactRepository;
     private final NoteRepository noteRepository;
-    private final OcrKeywordsRepository ocrKeywordsRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Value("${app.seed.enabled:false}")
@@ -190,33 +188,10 @@ public class SeedDataService {
 
         contactRepository.save(new Contact("Building Management", "loft@city-management.de", ap3));
 
-        seedOcrKeywords();
     }
 
     private static String requireDefaultPassword() {
         return com.apartmentmanager.util.DefaultPassword.require();
-    }
-
-    private void seedOcrKeywords() {
-        if (ocrKeywordsRepository.count() > 0) return;
-
-        ocrKeywordsRepository.save(new OcrKeywords("ro",
-            "total de achitat|suma de plată|total de plată|factură|sumă|valoare|plătit|contravaloare|ultima zi de plată|perioada facturată|factura seria",
-            "factură|factura|factura seria|perioada facturată|ultima zi de plată|emitere|scadență|plată|cont|client|furnizor|servicii|utilități|număr|adresă|adresa|numar|data",
-            "extras de cont|ordin de plată|transfer|virament|chitanță|bon fiscal|op|mandat de plată|confirmare plată|debit|credit",
-            "RON"));
-
-        ocrKeywordsRepository.save(new OcrKeywords("de",
-            "total|totalbetrag|betrag|gesamt|rechnungsbetrag|zahlbetrag|fälliger betrag|offener betrag|brutto|netto|jährlich zahlbar|monatlich zahlbar|totalbetrag|gesamtbetrag",
-            "rechnung|faktura|betrag fällig|zahlungsziel|lieferant|kunde|dienstleistung|verbrauch|gebühr|mahnung|kosten|preis|steuer|mwst|netto|brutto|datum|konto|vertrag|firma|adresse|referenz",
-            "zahlungsbeleg|überweisung|lastschrift|kontoauszug|belastung|gutschrift|quittung|beleg|mandat|bestätigung| debit| credit",
-            "CHF"));
-
-        ocrKeywordsRepository.save(new OcrKeywords("en",
-            "total|total amount|amount|sum due|payment amount|balance due|invoice total|total due|grand total|amount due|payable|outstanding balance|total payable|charge|fee",
-            "invoice|bill|statement|due date|amount due|supplier|provider|utility|consumption|meter|account number|customer|billing|address|date|reference|charge|fee|service|tariff|rate",
-            "debit note|bank statement|transfer|wire|receipt|paid|confirmation|mandate|payment slip|proof| credit| minus",
-            "EUR"));
     }
 
     private byte[] createGradientImage(int color1, int color2) {

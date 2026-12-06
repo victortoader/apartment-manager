@@ -65,11 +65,6 @@
     "addMetadataEntry": "+ Eintrag hinzufügen",
     "noMetadata": "Noch keine Metadaten-Einträge.",
     "metadataPlaceholder": "z.B. Mietername, Vertragsnummer, Abrechnungscode...",
-    "ocrKeywords": "OCR-Schlüsselwörter",
-    "ocrKeywordsHint": "Schlüsselwörter zur Erkennung von Beträgen und Sprache in Rechnungen. Mit | (Pipe) trennen.",
-    "ocrAmountKeywords": "Betrag-Schlüsselwörter",
-    "ocrLanguageKeywords": "Sprach-Schlüsselwörter",
-    "ocrDefaultCurrency": "Standardwährung",
     "statusLabel": "Status",
     "status": {
       "RENTED": "Vermietet",
@@ -306,11 +301,17 @@
       "11": "Dezember"
     },
     "billTypes": {
-      "maintenance": "Monatliche Wartungsgebühr",
+      "maintenance": "Monatliche Nebenkosten",
       "electricity": "Stromrechnung",
-      "internet": "Internet-Abonnement",
-      "other": "Sonstige Zahlungen"
+      "internet": "TV-/Internet-Abonnement",
+      "other": "Sonstige Kosten"
     },
+    "historyTitle": "Zahlungsverlauf",
+    "allPayments": "Alle Zahlungen anzeigen →",
+    "rateTooltip": "Wechselkurs: 1 EUR = {{rate}} {{currency}} ({{source}}, {{date}})",
+    "matchedPair": "Bezahlt",
+    "checkType": "Automatisch erkannt, bitte prüfen. Zum Ändern klicken.",
+    "changeType": "Klicken, um zwischen Rechnung und Zahlungsnachweis zu wechseln",
     "documentTypes": {
       "bill": "Rechnung",
       "proof": "Zahlungsnachweis"

@@ -2070,6 +2070,59 @@ h1 {
   border-bottom: none;
 }
 
+.paid-bills-section.full {
+  max-height: none;
+  overflow: visible;
+}
+
+.paid-bills-history-link {
+  display: inline-block;
+  margin: 10px 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1a73e8;
+  text-decoration: none;
+}
+
+.paid-bills-history-link:hover {
+  text-decoration: underline;
+}
+
+.paid-bills-eur {
+  font-weight: 500;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+
+/* A bill and the proof of payment for the same amount, boxed together. */
+.paid-bills-pair {
+  position: relative;
+  margin: 8px 0;
+  padding: 4px 10px;
+  border: 2px solid #28a745;
+  border-radius: 8px;
+  background: #f6fff8;
+}
+
+.paid-bills-pair-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.paid-bills-pair-badge {
+  position: absolute;
+  top: -10px;
+  right: 10px;
+  padding: 0 8px;
+  background: #28a745;
+  color: #fff;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
 .paid-bills-icon {
   display: inline-flex;
   align-items: center;
@@ -2201,6 +2254,16 @@ h1 {
   flex-shrink: 0;
 }
 
+button.paid-bills-doc-label {
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.paid-bills-doc-label.uncertain {
+  border: 1px dashed currentColor;
+}
+
 .paid-bills-doc-label.bill {
   background: #f8d7da;
   color: #dc3545;
@@ -2312,117 +2375,6 @@ h1 {
 
 .ocr-failed .ocr-no-amount {
   color: #dc3545;
-}
-
-.ocr-keywords-section {
-  margin-top: 24px;
-  padding: 16px;
-  background: #fff;
-  border-radius: 10px;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
-}
-
-.ocr-keywords-section h3 {
-  margin: 0 0 8px 0;
-  font-size: 16px;
-  color: #333;
-}
-
-.ocr-keywords-hint {
-  font-size: 12px;
-  color: #888;
-  margin: 0 0 12px 0;
-}
-
-.ocr-keyword-card {
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
-  padding: 12px;
-  margin-bottom: 8px;
-}
-
-.ocr-keyword-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.ocr-keyword-lang {
-  font-weight: 600;
-  font-size: 14px;
-  padding: 2px 8px;
-  background: #e8f4fd;
-  border-radius: 4px;
-  color: #2980b9;
-}
-
-.ocr-keyword-currency {
-  font-size: 12px;
-  color: #666;
-  padding: 2px 6px;
-  background: #f0f0f0;
-  border-radius: 4px;
-}
-
-.ocr-keyword-actions {
-  margin-left: auto;
-  display: flex;
-  gap: 4px;
-}
-
-.ocr-keyword-fields {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.ocr-keyword-fields label {
-  font-size: 12px;
-  font-weight: 600;
-  color: #555;
-}
-
-.ocr-keyword-fields textarea {
-  font-family: monospace;
-  font-size: 12px;
-  padding: 6px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  resize: vertical;
-  min-height: 40px;
-}
-
-.ocr-keyword-fields select {
-  padding: 4px 8px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  font-size: 12px;
-  width: fit-content;
-}
-
-.ocr-keyword-view {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.ocr-keyword-row {
-  display: flex;
-  gap: 8px;
-  font-size: 12px;
-}
-
-.ocr-kw-label {
-  font-weight: 600;
-  color: #555;
-  flex-shrink: 0;
-}
-
-.ocr-kw-value {
-  color: #333;
-  font-family: monospace;
-  word-break: break-all;
 }
 
 .btn-analyze.tiny {
