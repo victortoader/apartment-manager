@@ -44,6 +44,8 @@ public class InspectionService {
     private static final float PAGE_H = PDRectangle.A4.getHeight();
     private static final float MARGIN_TOP = 51f, MARGIN_RIGHT = 45f, MARGIN_BOTTOM = 51f, MARGIN_LEFT = 45f;
     private static final float CONTENT_WIDTH = PAGE_W - MARGIN_LEFT - MARGIN_RIGHT;
+    /** Height reserved for a signature above its line; big enough that a hairline signature stays readable. */
+    private static final float SIGNATURE_HEIGHT = 70f;
 
     private static final PDFont FONT = new PDType1Font(Standard14Fonts.FontName.HELVETICA);
     private static final PDFont FONT_BOLD = new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD);
@@ -617,7 +619,7 @@ public class InspectionService {
         }
 
         float halfContentWidth = CONTENT_WIDTH / 2;
-        float blockHeight = 74;
+        float blockHeight = 28 + SIGNATURE_HEIGHT + 12; // name line(s), the signature, and a gap before the next row
 
         PDPageContentStream contentStream = new PDPageContentStream(doc, pages.get(pages.size() - 1),
                 PDPageContentStream.AppendMode.APPEND, true, false);
@@ -641,10 +643,11 @@ public class InspectionService {
             contentStream.newLineAtOffset(signatureX, cursorY);
             for (String line : infoLines) { contentStream.showText(line); contentStream.newLine(); }
             contentStream.endText();
-            float signatureLineY = cursorY - infoLines.size() * 11 - 4;
+            // the signature sits on its line: room for it between the name and the line
+            float signatureLineY = cursorY - infoLines.size() * 11 - 4 - SIGNATURE_HEIGHT;
             contentStream.setStrokingColor(0.74f, 0.74f, 0.74f); contentStream.setLineWidth(0.5f);
             contentStream.moveTo(signatureX, signatureLineY); contentStream.lineTo(signatureX + halfContentWidth - 20, signatureLineY); contentStream.stroke();
-            drawSignatureImage(contentStream, doc, sig.get("signature"), signatureX, signatureLineY, halfContentWidth - 20, 30);
+            drawSignatureImage(contentStream, doc, sig.get("signature"), signatureX, signatureLineY, halfContentWidth - 20, SIGNATURE_HEIGHT);
             if (index % 2 == 1) cursorY -= blockHeight;
         }
         contentStream.close();
@@ -679,7 +682,7 @@ public class InspectionService {
             float scale = Math.min(maxWidth / img.getWidth(), maxHeight / img.getHeight());
             float imageWidth = img.getWidth() * scale;
             float imageHeight = img.getHeight() * scale;
-            contentStream.drawImage(img, cursorX + (maxWidth - imageWidth) / 2, baselineY - imageHeight, imageWidth, imageHeight);
+            contentStream.drawImage(img, cursorX + (maxWidth - imageWidth) / 2, baselineY + 1, imageWidth, imageHeight); // above the line
         } catch (Exception ignored) {}
     }
 
