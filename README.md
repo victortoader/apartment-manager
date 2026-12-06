@@ -2,6 +2,57 @@
 
 A full-stack apartment management portal with JWT-based role-based access control.
 
+## Screenshots
+
+All data below is the demo seed data and fake bills. Bills and proofs of payment are paired by amount, and balances in RON also show their EUR value at the official BNR rate.
+
+**Dashboard**
+
+![Dashboard with the apartments and their latest bills](docs/screenshots/01-dashboard.jpg)
+
+**Apartment page** - the latest month of bills and proofs of payment. A bill and the proof for the same amount sit in one green box.
+
+![Apartment page with the latest month of bills and proofs of payment](docs/screenshots/02-apartment.jpg)
+
+**Payment history** - every month, newest first.
+
+![Payment history with all months](docs/screenshots/03-payment-history.jpg)
+
+**Public presentation page** and the **phone layout**:
+
+<p>
+  <img src="docs/screenshots/04-presentation.jpg" alt="Public presentation page of an apartment" width="62%">
+  <img src="docs/screenshots/05-mobile-apartment.jpg" alt="Apartment page on a phone" width="28%">
+</p>
+
+**Handover protocol** - the owner or admin fills in the inspection room by room (status, cost share, photos from the camera or gallery) and both parties sign on screen:
+
+![Inspection sections with status, cost share and photos](docs/screenshots/06-inspection-sections.jpg)
+
+![On-screen signatures](docs/screenshots/07-inspection-signatures.jpg)
+
+"Generate PDF" turns it into the signed protocol, stored with the apartment's documents ([open the sample PDF](docs/screenshots/handover-protocol.pdf)). The photos and the room names go into a photo index. The dining table and refrigerator photos and the two signatures are real pictures; the other photos are drawings marked "DEMO PHOTO".
+
+<p>
+  <img src="docs/screenshots/08-protocol-page-1.jpg" alt="Handover protocol, page 1: parties, rooms, confirmations and signatures" width="24%">
+  <img src="docs/screenshots/08-protocol-page-2.jpg" alt="Handover protocol, page 2: photo index with the scratched dining table" width="24%">
+  <img src="docs/screenshots/08-protocol-page-3.jpg" alt="Handover protocol, page 3: photo index" width="24%">
+  <img src="docs/screenshots/08-protocol-page-4.jpg" alt="Handover protocol, page 4: photo index" width="24%">
+</p>
+
+<details>
+<summary>Updating the screenshots</summary>
+
+Start the app on a database with the demo seed data (never production: a screenshot stays in git history), then from `frontend/`:
+
+```bash
+DEFAULT_PASSWORD=... npm run screenshots          # app on http://localhost:3000
+DEFAULT_PASSWORD=... BASE_URL=http://localhost:8080 npm run screenshots   # another address
+```
+
+The script (`frontend/scripts/capture-screenshots.cjs`) logs in as the seeded `owner`, replaces the bill list and the exchange rate with fake documents, so no Bedrock or BNR call is made, and writes JPEGs to `docs/screenshots/`. It also fills in a handover protocol with room photos and signatures (drawn on the fly or taken from `frontend/scripts/fixtures/`), and saves the generated `handover-protocol.pdf`; the `08-protocol-page-*.jpg` pictures are its pages, rendered with e.g. `pdftoppm -jpeg -r 90 handover-protocol.pdf 08-protocol-page`.
+</details>
+
 ## Tech Stack
 
 - **Backend:** Spring Boot 4.1.0, Java 21, Gradle
@@ -128,7 +179,7 @@ aws ssm put-parameter --name "/apartment-manager/DEFAULT_PASSWORD" --type Secure
 
 Generate a JWT secret: `openssl rand -base64 48`
 
-**2. Attach an IAM role to the EC2 instance** with SSM read access:
+**2. Attach an IAM role to the EC2 instance** with SSM read access and permission to call Bedrock (bill extraction with Nova 2 Lite; without it every upload shows "Amount not recognized"). The Terraform in `terraform/` creates both (`bedrock_invoke` in `main.tf`); by hand:
 
 ```json
 {
@@ -138,6 +189,21 @@ Generate a JWT secret: `openssl rand -base64 48`
       "Effect": "Allow",
       "Action": "ssm:GetParameter",
       "Resource": "arn:aws:ssm:*:*:parameter/apartment-manager/*"
+    },
+    {
+      "Effect": "Allow",
+      "Action": "bedrock:InvokeModel",
+      "Resource": "arn:aws:bedrock:<region>:<account-id>:inference-profile/eu.amazon.nova-2-lite-v1:0"
+    },
+    {
+      "Effect": "Allow",
+      "Action": "bedrock:InvokeModel",
+      "Resource": "arn:aws:bedrock:eu-*::foundation-model/amazon.nova-2-lite-v1:0",
+      "Condition": {
+        "StringLike": {
+          "bedrock:InferenceProfileArn": "arn:aws:bedrock:<region>:<account-id>:inference-profile/eu.amazon.nova-2-lite-v1:0"
+        }
+      }
     }
   ]
 }

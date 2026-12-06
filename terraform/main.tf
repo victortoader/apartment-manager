@@ -127,6 +127,67 @@ resource "aws_iam_role_policy" "ssm_read" {
   })
 }
 
+data "aws_caller_identity" "current" {}
+
+# Bill extraction: the backend sends uploaded bills / proofs of payment to Amazon Nova 2 Lite on Bedrock.
+# The app calls the EU inference profile, which may run the request in any region of that geography, so the
+# model permission is needed in those regions too; the condition ties it to this one profile.
+resource "aws_iam_role_policy" "bedrock_invoke" {
+  name = "${var.project_name}-bedrock-invoke-${var.environment}"
+  role = aws_iam_role.ec2_role.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid      = "InvokeViaInferenceProfile"
+      Effect   = "Allow"
+      Action   = "bedrock:InvokeModel"
+      Resource = "arn:aws:bedrock:${var.aws_region}:${data.aws_caller_identity.current.account_id}:inference-profile/${var.bedrock_inference_profile}"
+      }, {
+      Sid      = "InvokeModelBehindTheProfile"
+      Effect   = "Allow"
+      Action   = "bedrock:InvokeModel"
+      Resource = "arn:aws:bedrock:${var.bedrock_destination_regions}::foundation-model/${var.bedrock_model_id}"
+      Condition = {
+        StringLike = {
+          "bedrock:InferenceProfileArn" = "arn:aws:bedrock:${var.aws_region}:${data.aws_caller_identity.current.account_id}:inference-profile/${var.bedrock_inference_profile}"
+        }
+      }
+    }]
+  })
+}
+
+# Cost guard for Bedrock: an email when the app makes unusually many calls in a day (an upload loop, abuse).
+# Only created when alert_email is set; the email subscription must be confirmed once from the AWS mail.
+resource "aws_sns_topic" "alerts" {
+  count = var.alert_email != "" ? 1 : 0
+  name  = "${var.project_name}-alerts-${var.environment}"
+}
+
+resource "aws_sns_topic_subscription" "alerts_email" {
+  count     = var.alert_email != "" ? 1 : 0
+  topic_arn = aws_sns_topic.alerts[0].arn
+  protocol  = "email"
+  endpoint  = var.alert_email
+}
+
+resource "aws_cloudwatch_metric_alarm" "bedrock_invocations" {
+  count = var.alert_email != "" ? 1 : 0
+
+  alarm_name          = "${var.project_name}-bedrock-invocations-${var.environment}"
+  alarm_description   = "Bedrock calls per day above ${var.bedrock_daily_invocation_alarm}"
+  namespace           = "AWS/Bedrock"
+  metric_name         = "Invocations"
+  dimensions          = { ModelId = var.bedrock_inference_profile }
+  statistic           = "Sum"
+  period              = 86400
+  evaluation_periods  = 1
+  threshold           = var.bedrock_daily_invocation_alarm
+  comparison_operator = "GreaterThanThreshold"
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = [aws_sns_topic.alerts[0].arn]
+}
+
 resource "aws_iam_instance_profile" "app" {
   name = "${var.project_name}-profile-${var.environment}"
   role = aws_iam_role.ec2_role.name
@@ -162,6 +223,63 @@ resource "aws_s3_bucket_versioning" "db_backup" {
   }
 }
 
+# The buckets hold uploaded documents (bills, bank transfers) and database dumps: never public, encrypted at rest,
+# and old object versions expire so versioned backups do not grow forever.
+locals {
+  backup_buckets = {
+    uploads = aws_s3_bucket.uploads_backup.id
+    db      = aws_s3_bucket.db_backup.id
+  }
+}
+
+resource "aws_s3_bucket_public_access_block" "backup" {
+  for_each = local.backup_buckets
+
+  bucket                  = each.value
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "backup" {
+  for_each = local.backup_buckets
+
+  bucket = each.value
+
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256"
+    }
+  }
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "backup" {
+  for_each = local.backup_buckets
+
+  bucket = each.value
+
+  rule {
+    id     = "expire-old-versions"
+    status = "Enabled"
+
+    filter {}
+
+    noncurrent_version_expiration {
+      noncurrent_days = var.backup_noncurrent_version_days
+    }
+
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
+  }
+
+  depends_on = [
+    aws_s3_bucket_versioning.uploads_backup,
+    aws_s3_bucket_versioning.db_backup,
+  ]
+}
+
 resource "aws_iam_role_policy" "backup_s3" {
   name = "${var.project_name}-backup-s3-${var.environment}"
   role = aws_iam_role.ec2_role.id
@@ -191,6 +309,15 @@ resource "aws_instance" "app" {
   vpc_security_group_ids      = [aws_security_group.app.id]
   iam_instance_profile        = aws_iam_instance_profile.app.name
   associate_public_ip_address = true
+
+  # The backend runs in a Docker container, one network hop behind the instance. With the default hop limit
+  # of 1 the container cannot reach the instance role's credentials (Bedrock calls then fail with
+  # "Unable to load credentials"). IMDSv2 stays required.
+  metadata_options {
+    http_endpoint               = "enabled"
+    http_tokens                 = "required"
+    http_put_response_hop_limit = 2
+  }
 
   root_block_device {
     volume_size = var.volume_size

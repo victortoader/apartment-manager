@@ -7,7 +7,7 @@ Frontend-specific context. Project-wide context (tech stack, roles, key files, i
 - Create React App (`react-scripts` 5.0.1), plain JavaScript. `typescript` is a devDependency but unused (no `.ts`/`.tsx`, no `tsconfig.json`).
 - No state library: React Context (`AuthContext`) + `useState`.
 - One global stylesheet, `src/App.css` (~3700 lines, no CSS modules).
-- Scripts: `start`, `build`, `test:e2e` (Playwright, `playwright.config.cjs`). No lint or unit-test script.
+- Scripts: `start`, `build`, `test:e2e` (Playwright, `playwright.config.cjs`), `screenshots` (regenerates `docs/screenshots/` for the README from a seeded app, with fake bills). No lint or unit-test script.
 
 ## Source layout
 

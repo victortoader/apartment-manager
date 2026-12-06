@@ -1936,8 +1936,6 @@ h1 {
   border-radius: 12px;
   padding: 20px;
   box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-  max-height: 600px;
-  overflow-y: auto;
 }
 
 .paid-bills-header {
@@ -2068,11 +2066,6 @@ h1 {
 
 .paid-bills-item:last-child {
   border-bottom: none;
-}
-
-.paid-bills-section.full {
-  max-height: none;
-  overflow: visible;
 }
 
 .paid-bills-history-link {
@@ -3620,5 +3613,23 @@ button.paid-bills-doc-label {
   .application-page-header {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+/* Phones: a bill row has many parts (label, format, type, file name, date, uploader, amount); let them wrap
+   instead of running out of the card. */
+@media (max-width: 600px) {
+  .paid-bills-item {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+
+  .paid-bills-link {
+    flex: 1 1 100%;
+    word-break: break-all;
+  }
+
+  .paid-bills-ocr {
+    margin-left: auto;
   }
 }
