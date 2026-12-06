@@ -1,6 +1,7 @@
 package com.apartmentmanager.controller;
 
 import com.apartmentmanager.model.*;
+import com.apartmentmanager.service.InspectionImageService;
 import com.apartmentmanager.service.InspectionService;
 import com.apartmentmanager.service.PdfLabels;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +20,7 @@ import java.util.Map;
 public class InspectionController {
 
     private final InspectionService inspectionService;
+    private final InspectionImageService inspectionImageService;
 
     @GetMapping("/apartments/{apartmentId}/inspections")
     @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
@@ -94,7 +96,7 @@ public class InspectionController {
     public ResponseEntity<InspectionRowPhoto> uploadPhoto(@PathVariable Long rowId,
                                                            @RequestParam("file") MultipartFile file) {
         try {
-            return ResponseEntity.ok(inspectionService.uploadPhoto(rowId, file));
+            return ResponseEntity.ok(inspectionImageService.uploadPhoto(rowId, file));
         } catch (IOException e) {
             return ResponseEntity.badRequest().build();
         }
@@ -103,7 +105,7 @@ public class InspectionController {
     @DeleteMapping("/inspections/photos/{photoId}")
     @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public ResponseEntity<Void> deletePhoto(@PathVariable Long photoId) {
-        inspectionService.deletePhoto(photoId);
+        inspectionImageService.deletePhoto(photoId);
         return ResponseEntity.noContent().build();
     }
 
@@ -129,7 +131,7 @@ public class InspectionController {
     @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public ResponseEntity<?> downloadPhotos(@PathVariable Long id) {
         try {
-            byte[] data = inspectionService.downloadPhotosZip(id);
+            byte[] data = inspectionImageService.downloadPhotosZip(id);
             return ResponseEntity.ok()
                     .contentType(org.springframework.http.MediaType.APPLICATION_OCTET_STREAM)
                     .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"Fotos_" + id + ".zip\"")
