@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from './AuthContext';
 import PaidBills from './PaidBills';
+import ApartmentHeader from './ApartmentHeader';
 import { downloadAuthFile } from './authFiles';
 
 const API = process.env.REACT_APP_API_URL || '';
@@ -217,16 +218,7 @@ function ApartmentDetail() {
 
   return (
     <div className="app">
-      <header>
-        <button className="btn-back" onClick={() => navigate('/')}>{t('detail.back')}</button>
-        <h1>{apartment.title}</h1>
-        {canDelete && (
-          <a href={`/presentations/apartments/${apartment.id}`} className="btn-back" target="_blank" rel="noreferrer">{t('apartmentList.presentation')}</a>
-        )}
-        {canUpload && (
-          <a href={`/apartments/${id}/inspections/new`} className="btn-primary">{t('inspection.createNew')}</a>
-        )}
-      </header>
+      <ApartmentHeader apartment={apartment} backTo="/" />
 
       <div className="detail-layout">
         <div className="detail-main">

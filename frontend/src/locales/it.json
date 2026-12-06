@@ -65,11 +65,6 @@
     "addMetadataEntry": "+ Aggiungi voce",
     "noMetadata": "Nessun metadato ancora.",
     "metadataPlaceholder": "es. nome inquilino, numero contratto, codice fatturazione...",
-    "ocrKeywords": "Parole chiave OCR",
-    "ocrKeywordsHint": "Parole chiave per riconoscere importi e rilevare la lingua nelle bollette. Separare con | (pipe).",
-    "ocrAmountKeywords": "Parole chiave Importo",
-    "ocrLanguageKeywords": "Parole chiave Lingua",
-    "ocrDefaultCurrency": "Valuta predefinita",
     "statusLabel": "Stato",
     "status": {
       "RENTED": "Affittato",
@@ -306,11 +301,17 @@
       "11": "Dicembre"
     },
     "billTypes": {
-      "maintenance": "Canone mensile di manutenzione",
+      "maintenance": "Spese di manutenzione mensili",
       "electricity": "Bolletta elettricità",
-      "internet": "Abbonamento Internet",
-      "other": "Altri pagamenti"
+      "internet": "Abbonamento TV/Internet",
+      "other": "Altre spese"
     },
+    "historyTitle": "Storico dei pagamenti",
+    "allPayments": "Mostra tutti i pagamenti →",
+    "rateTooltip": "Tasso di cambio: 1 EUR = {{rate}} {{currency}} ({{source}}, {{date}})",
+    "matchedPair": "Pagata",
+    "checkType": "Rilevato automaticamente, controlla. Clicca per cambiare.",
+    "changeType": "Clicca per passare tra Fattura e Prova di pagamento",
     "documentTypes": {
       "bill": "Fattura",
       "proof": "Prova di pagamento"

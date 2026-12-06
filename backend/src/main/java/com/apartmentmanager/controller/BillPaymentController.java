@@ -52,7 +52,7 @@ public class BillPaymentController {
     public ResponseEntity<BillPayment> uploadBill(@PathVariable Long id,
                                                     @RequestParam("file") MultipartFile file,
                                                     @RequestParam(value = "billType", defaultValue = "Other Payments") String billType,
-                                                    @RequestParam(value = "documentType", defaultValue = "bill") String documentType,
+                                                    @RequestParam(value = "documentType", required = false) String documentType,
                                                     Authentication auth) {
         User user = userRepository.findByUsername(auth.getName()).orElseThrow();
 
@@ -126,6 +126,27 @@ public class BillPaymentController {
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
+    }
+
+    @Audited(action = "BILL_TYPE_UPDATED", message = "Updated bill #{id} document type to: {body['documentType']}")
+    @PutMapping("/bills/{id}/type")
+    public ResponseEntity<?> updateBillType(@PathVariable Long id,
+                                            @RequestBody Map<String, String> body,
+                                            Authentication auth) {
+        User user = userRepository.findByUsername(auth.getName()).orElseThrow();
+
+        if (user.getRole() == com.apartmentmanager.model.Role.TENANT) {
+            Long billingDocumentApartmentId = billPaymentService.findById(id).getApartment().getId();
+            if (user.getApartment() == null || !user.getApartment().getId().equals(billingDocumentApartmentId)) {
+                return ResponseEntity.status(403).build();
+            }
+        }
+
+        String documentType = body.get("documentType");
+        if (!"bill".equals(documentType) && !"proof".equals(documentType)) {
+            return ResponseEntity.badRequest().body(Map.of("error", "documentType must be 'bill' or 'proof'"));
+        }
+        return ResponseEntity.ok(billPaymentService.updateDocumentType(id, documentType));
     }
 
     @Audited(action = "BILL_AMOUNT_UPDATED", message = "Updated bill #{id} amount to: {body['amount']} {body['currency']}")

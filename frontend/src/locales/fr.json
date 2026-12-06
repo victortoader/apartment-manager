@@ -65,11 +65,6 @@
     "addMetadataEntry": "+ Ajouter une entrée",
     "noMetadata": "Aucune métadonnée pour le moment.",
     "metadataPlaceholder": "ex. nom du locataire, numéro de contrat, code de facturation...",
-    "ocrKeywords": "Mots-clés OCR",
-    "ocrKeywordsHint": "Mots-clés pour reconnaître les montants et détecter la langue dans les factures. Séparer avec | (pipe).",
-    "ocrAmountKeywords": "Mots-clés Montant",
-    "ocrLanguageKeywords": "Mots-clés Langue",
-    "ocrDefaultCurrency": "Devise par défaut",
     "statusLabel": "Statut",
     "status": {
       "RENTED": "Loué",
@@ -306,11 +301,17 @@
       "11": "Décembre"
     },
     "billTypes": {
-      "maintenance": "Frais de maintenance mensuels",
+      "maintenance": "Charges d'entretien mensuelles",
       "electricity": "Facture d'électricité",
-      "internet": "Abonnement Internet",
-      "other": "Autres paiements"
+      "internet": "Abonnement TV/Internet",
+      "other": "Autres frais"
     },
+    "historyTitle": "Historique des paiements",
+    "allPayments": "Voir tous les paiements →",
+    "rateTooltip": "Taux de change : 1 EUR = {{rate}} {{currency}} ({{source}}, {{date}})",
+    "matchedPair": "Payée",
+    "checkType": "Détecté automatiquement, veuillez vérifier. Cliquez pour modifier.",
+    "changeType": "Cliquez pour passer de Facture à Preuve de paiement",
     "documentTypes": {
       "bill": "Facture",
       "proof": "Preuve de paiement"

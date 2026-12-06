@@ -10,7 +10,7 @@ Full-stack apartment management portal with JWT-based role-based access control.
 - **Frontend:** React 18, React Router, 5 languages (EN/DE/FR/IT/RO)
 - **Database:** H2 (local dev) / PostgreSQL 16 (Docker/production)
 - **Auth:** JWT (jjwt 0.12.6), BCrypt, stateless sessions
-- **Bill extraction:** Amazon Bedrock Nova 2 Lite via the Converse API (AWS SDK v2), async. Sends the PDF/image and reads back the amount due (bill) or amount paid (proof). Config: `app.bedrock.*` (`BEDROCK_ENABLED`, `BEDROCK_MODEL_ID`, `AWS_REGION`); credentials from the default AWS chain (EC2 instance role needs `bedrock:InvokeModel`). Files over 4.5 MB fail extraction (`ocrFailed`). PDFBox 3.0.3 is still used for inspection PDFs
+- **Bill extraction:** Amazon Bedrock Nova 2 Lite via the Converse API (AWS SDK v2), async. Sends the PDF/image and reads back the document type (bill or proof), plus the amount due (bill) or amount paid (proof). Config: `app.bedrock.*` (`BEDROCK_ENABLED`, `BEDROCK_MODEL_ID` = EU inference profile `eu.amazon.nova-2-lite-v1:0` so documents are processed inside the EU, `BEDROCK_REGION`, default: the AWS profile region); credentials from the default AWS chain (EC2 instance role needs `bedrock:InvokeModel`). Files over 4.5 MB fail extraction (`ocrFailed`). PDFBox 3.0.3 is still used for inspection PDFs
 - **Email:** Jakarta Mail IMAP (Gmail bill fetching, polling every 5 min)
 - **Deployment:** Docker Compose, nginx reverse proxy, GitHub Actions CI/CD to EC2
 
@@ -40,20 +40,19 @@ Backend internals (auth flow, authorization patterns, full API surface, file sto
 ### Models
 - `backend/src/main/java/com/apartmentmanager/model/Apartment.java` - Apartment entity with title, description, location, price, rooms, area, photoPaths, metadata, presentation
 - `backend/src/main/java/com/apartmentmanager/model/BillPayment.java` - Bill entity with originalFileName, storedFileName, contentType, billType, documentType, extractedAmount, extractedCurrency, ocrConfidence, ocrFailed
-- `backend/src/main/java/com/apartmentmanager/model/OcrKeywords.java` - OCR keywords entity with language, amountKeywords, languageKeywords, paymentKeywords, defaultCurrency
 - `backend/src/main/java/com/apartmentmanager/model/User.java` - User entity with username, password, role, email, apartment reference
 
 ### Services
 - `backend/src/main/java/com/apartmentmanager/service/BillPaymentService.java` - Bill upload, OCR analysis, amount extraction. All uploads go through `uploadFromBytes()` (byte[]); the controller passes `file.getBytes()`, and `EmailFetchService` passes attachment bytes
-- `backend/src/main/java/com/apartmentmanager/service/BillExtractionService.java` - Sends the file to Bedrock Nova 2 Lite and parses the JSON answer (amount, currency, self-reported confidence). The prompt depends on the uploader's document type (see Key Patterns). The `ocr_keywords` table/UI is now unused by extraction
+- `backend/src/main/java/com/apartmentmanager/service/BillExtractionService.java` - Sends the file to Bedrock Nova 2 Lite and parses the JSON answer (amount, currency, self-reported confidence). One prompt classifies the document (bill/proof, plus the kind of bill from its content: monthly maintenance, electricity, TV/internet subscription or other costs) and extracts the amount (see Key Patterns).
+- `backend/src/main/java/com/apartmentmanager/service/ExchangeRateService.java` - BNR daily rates as "1 EUR = x currency", cached
 - `backend/src/main/java/com/apartmentmanager/service/EmailFetchService.java` - IMAP polling for Gmail, downloads attachments, saves as bills to first apartment
 - `backend/src/main/java/com/apartmentmanager/service/UserService.java` - User CRUD, `@PostConstruct` creates default users only when DB is empty
-- `backend/src/main/java/com/apartmentmanager/service/SeedDataService.java` - Seeds OCR keywords (amount, language, payment) for RO/DE/EN
+- `backend/src/main/java/com/apartmentmanager/service/SeedDataService.java` - Seeds demo apartments, tenant2, tickets, contacts and notes (only when `app.seed.enabled=true`)
 - `backend/src/main/java/com/apartmentmanager/service/AuditService.java` - Audit logging
 
 ### Controllers
-- `backend/src/main/java/com/apartmentmanager/controller/BillPaymentController.java` - Bill CRUD, upload with documentType param, OCR analyze, update amount
-- `backend/src/main/java/com/apartmentmanager/controller/OcrKeywordsController.java` - GET/PUT/POST OCR keywords
+- `backend/src/main/java/com/apartmentmanager/controller/BillPaymentController.java` - Bill CRUD, upload (documentType param optional), analyze, update amount, update document type
 - `backend/src/main/java/com/apartmentmanager/controller/AuthController.java` - Login, /me, verify-password
 
 ### Security
@@ -72,8 +71,11 @@ Backend internals (auth flow, authorization patterns, full API surface, file sto
 - Backend uses `Map<String, String>` request bodies for most endpoints, not typed DTOs
 - OCR runs async on upload via `CompletableFuture.orTimeout(3, MINUTES)`; on failure → `ocrFailed=true`
 - OWNER and ADMIN can see and edit OCR-extracted amounts on any billing document; a TENANT only on billing documents of their assigned apartment
-- Document types: "bill" (red label) and "proof" (blue label). The uploader picks it in the `PaidBills.js` selector and it's sent as the `documentType` upload param (default "bill"); documents fetched by email are always "bill"
+- Document types: "bill" (red label) and "proof" (blue label). Nova detects it on upload (also for documents fetched by email); there is no selector. A document starts as an unconfirmed "bill" (`documentTypeUncertain=true`) and takes the detected type when extraction finishes, staying flagged (dashed label with "?") when the model is unsure (type unknown or confidence < 0.7). Clicking the label calls `PUT /bills/{id}/type`, flips it and confirms it; re-analysis then no longer changes the type. An explicit `documentType` upload param is still honored and counts as confirmed
 - File access: only apartment photos are public. Every other file needs a login, a TENANT reaches only files of their assigned apartment (ticket photos only on tickets they created; no applicant documents), and denials return 403. Each route serves only its own kind of file. The frontend loads protected files through `frontend/src/authFiles.js`. Details are in `backend/AGENTS.md`.
+- A bill and a proof of payment with the same amount and currency are matched in the UI (`frontend/src/billMatching.js`, computed client-side, not stored) and shown together in a green box with a "Paid" badge, in the bill's month. Equal amounts pair by closest upload time; each document is in at most one pair
+- Balances in another currency also show their value in EUR in parentheses, at the official BNR (National Bank of Romania) reference rate. `ExchangeRateService` reads `https://curs.bnr.ro/nbrfxrates.xml` (the old www.bnr.ro address redirects to the home page), caches it for 4 hours and keeps the last rates if a refresh fails; `GET /api/exchange-rates` serves it. Config: `app.exchange-rates.enabled` (`EXCHANGE_RATES_ENABLED`), off in tests
+- The apartment page shows only the newest month of billing documents with a link to `/apartments/:id/payments`, the payment history page (same header bar via `ApartmentHeader`, every month). The summary below covers all months
 - Bill list shows per-month balance (green=overpaid, red=unpaid)
 - Summary section below bill list: Total Bills, Total Paid, Balance
 - Photos are downscaled client-side (max 1920px longest side, JPEG q0.85) before upload via `frontend/src/imageUtils.js` (`prepareImage`); HEIC/HEIF from iPhones are converted in-browser via `heic2any`. Applied to apartment, inspection-row, and ticket photo uploads. PDF/protocol/bill document uploads are NOT resized.
@@ -106,7 +108,6 @@ Backend internals (auth flow, authorization patterns, full API surface, file sto
 - **CI/CD:** GitHub Actions on push to `main`
 - **deploy.sh:** Fetches secrets from SSM, writes `.env`, runs `docker compose up -d --build`, truncates `users` table, restarts backend
 - **User reset:** Every deployment truncates the users table and re-creates default users with current `DEFAULT_PASSWORD`
-- **Docker:** `backend/Dockerfile` installs tesseract-ocr + lang packs (deu, eng)
 
 ## API Endpoints
 
@@ -132,8 +133,6 @@ The full endpoint list with who can call each one is in `backend/AGENTS.md` ("AP
 
 - Never commit hardcoded passwords in source code
 - Never commit/push without explicit user approval
-- OCR keywords are stored in `ocr_keywords` table, editable by OWNER via Manage section
-- `OcrKeywords` entity has 5 fields: language, amountKeywords, languageKeywords, paymentKeywords, defaultCurrency
 
 ## Agent skills
 

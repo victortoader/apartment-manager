@@ -65,11 +65,6 @@
     "addMetadataEntry": "+ Adaugă intrare",
     "noMetadata": "Încă nicio intrare de metadate.",
     "metadataPlaceholder": "ex. nume chiriaș, număr contract, cod facturare...",
-    "ocrKeywords": "Cuvinte cheie OCR",
-    "ocrKeywordsHint": "Cuvinte cheie pentru recunoașterea sumelor și detectarea limbii în facturi. Separați cu | (pipe).",
-    "ocrAmountKeywords": "Cuvinte cheie Sumă",
-    "ocrLanguageKeywords": "Cuvinte cheie Limbă",
-    "ocrDefaultCurrency": "Monedă implicită",
     "statusLabel": "Status",
     "status": {
       "RENTED": "Închiriat",
@@ -306,11 +301,17 @@
       "11": "Decembrie"
     },
     "billTypes": {
-      "maintenance": "Taxă lunară de întreținere",
+      "maintenance": "Întreținere lunară",
       "electricity": "Factură de electricitate",
-      "internet": "Abonament Internet",
-      "other": "Alte plăți"
+      "internet": "Abonament TV/Internet",
+      "other": "Alte costuri"
     },
+    "historyTitle": "Istoricul plăților",
+    "allPayments": "Vezi toate plățile →",
+    "rateTooltip": "Curs: 1 EUR = {{rate}} {{currency}} ({{source}}, {{date}})",
+    "matchedPair": "Plătită",
+    "checkType": "Detectat automat, vă rugăm verificați. Click pentru a schimba.",
+    "changeType": "Click pentru a comuta între Factură și Dovadă de plată",
     "documentTypes": {
       "bill": "Factură",
       "proof": "Dovadă de plată"

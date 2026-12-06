@@ -26,7 +26,11 @@ public class BillPayment {
 
     private String billType;
 
+    /** "bill" or "proof". Detected automatically on upload, correctable by the user. */
     private String documentType;
+
+    /** True while the detected document type is a guess the user has not confirmed. */
+    private Boolean documentTypeUncertain = false;
 
     private Double extractedAmount;
 

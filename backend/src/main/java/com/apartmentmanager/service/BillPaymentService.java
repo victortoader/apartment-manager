@@ -21,6 +21,7 @@ public class BillPaymentService {
 
     private static final Logger log = LoggerFactory.getLogger(BillPaymentService.class);
     private static final long OCR_TIMEOUT_MINUTES = 3;
+    private static final double TYPE_CONFIDENCE_THRESHOLD = 0.7;
 
     private final BillPaymentRepository billPaymentRepository;
     private final BillExtractionService extractionService;
@@ -54,7 +55,10 @@ public class BillPaymentService {
         Path filePath = uploadPath.resolve(storedName);
         Files.write(filePath, data);
 
-        BillPayment bill = new BillPayment(originalName, storedName, contentType, billType, documentType, apartment, user);
+        // A null documentType means "detect it": it starts as a bill and the extraction below corrects it.
+        boolean autoDetect = documentType == null || documentType.isBlank();
+        BillPayment bill = new BillPayment(originalName, storedName, contentType, billType, autoDetect ? "bill" : documentType, apartment, user);
+        bill.setDocumentTypeUncertain(autoDetect);
         bill = billPaymentRepository.save(bill);
 
         emailNotificationService.notifyDocumentUploaded(apartment, bill);
@@ -63,13 +67,10 @@ public class BillPaymentService {
         final Path filePathRef = filePath;
         CompletableFuture.runAsync(() -> {
             try {
-                BillExtractionService.ExtractionResult result = extractionService.analyze(filePathRef, billRef.getContentType(), billRef.getDocumentType());
-                billRef.setExtractedAmount(result.getAmount());
-                billRef.setExtractedCurrency(result.getCurrency());
-                billRef.setOcrConfidence(result.getConfidence());
-                billRef.setOcrFailed(false);
+                BillExtractionService.ExtractionResult result = extractionService.analyze(filePathRef, billRef.getContentType());
+                applyResult(billRef, result);
                 billPaymentRepository.save(billRef);
-                log.info("Auto-OCR for bill #{}: amount={} {} confidence={}", billRef.getId(), result.getAmount(), result.getCurrency(), result.getConfidence());
+                log.info("Extraction for bill #{}: type={} amount={} {} confidence={}", billRef.getId(), billRef.getDocumentType(), result.getAmount(), result.getCurrency(), result.getConfidence());
             } catch (Exception e) {
                 log.warn("Auto-OCR failed for bill #{}", billRef.getId(), e);
                 billRef.setOcrFailed(true);
@@ -124,12 +125,36 @@ public class BillPaymentService {
             throw new RuntimeException("Bill file not found on disk");
         }
 
-        BillExtractionService.ExtractionResult result = extractionService.analyze(filePath, bill.getContentType(), bill.getDocumentType());
+        BillExtractionService.ExtractionResult result = extractionService.analyze(filePath, bill.getContentType());
+        applyResult(bill, result);
+
+        return billPaymentRepository.save(bill);
+    }
+
+    /** Stores the extracted amount. The detected type only replaces the current one while the user has not confirmed it. */
+    private void applyResult(BillPayment bill, BillExtractionService.ExtractionResult result) {
         bill.setExtractedAmount(result.getAmount());
         bill.setExtractedCurrency(result.getCurrency());
         bill.setOcrConfidence(result.getConfidence());
         bill.setOcrFailed(false);
+        // The bill type (Maintenance, Electricity, TV/Internet, Other) is detected too, but never replaces one that is already set.
+        if (result.getBillType() != null && (bill.getBillType() == null || BillExtractionService.OTHER_BILL_TYPE.equals(bill.getBillType()))) {
+            bill.setBillType(result.getBillType());
+        }
+        if (Boolean.TRUE.equals(bill.getDocumentTypeUncertain())) {
+            if (result.getDocumentType() != null) bill.setDocumentType(result.getDocumentType());
+            bill.setDocumentTypeUncertain(result.getDocumentType() == null || result.getConfidence() < TYPE_CONFIDENCE_THRESHOLD);
+        }
+    }
 
+    public BillPayment updateDocumentType(Long id, String documentType) {
+        if (!"bill".equals(documentType) && !"proof".equals(documentType)) {
+            throw new IllegalArgumentException("documentType must be 'bill' or 'proof'");
+        }
+        BillPayment bill = billPaymentRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Bill payment not found"));
+        bill.setDocumentType(documentType);
+        bill.setDocumentTypeUncertain(false);
         return billPaymentRepository.save(bill);
     }
 
