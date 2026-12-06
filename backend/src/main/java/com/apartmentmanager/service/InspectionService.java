@@ -701,8 +701,29 @@ public class InspectionService {
         contentStream.beginText(); contentStream.setFont(FONT_BOLD, 16); contentStream.newLineAtOffset(MARGIN_LEFT, cursorY); contentStream.showText(labels.get("photoIndex")); contentStream.endText();
         cursorY -= 30;
 
-        for (PhotoEntry photo : photos) {
-            if (cursorY < 120) {
+        // Two photos per row, each at most half the page wide, so neighbouring photos can be compared side by side.
+        final float gap = 14f;
+        final float cellWidth = (CONTENT_WIDTH - gap) / 2f;
+        final float maxCellHeight = 320f;
+        final float captionSpace = 28f;
+        for (int first = 0; first < photos.size(); first += 2) {
+            List<PhotoEntry> row = photos.subList(first, Math.min(first + 2, photos.size()));
+
+            // Load the pictures first: the row is as tall as its tallest picture.
+            List<PDImageXObject> images = new ArrayList<>();
+            float rowHeight = 0;
+            for (PhotoEntry photo : row) {
+                PDImageXObject img = null;
+                try {
+                    Path imgPath = photoStorage.load(photo.storedFileName);
+                    if (Files.exists(imgPath)) img = PDImageXObject.createFromFileByContent(imgPath.toFile(), doc);
+                } catch (Exception ignored) {}
+                images.add(img);
+                if (img != null) rowHeight = Math.max(rowHeight, img.getHeight() * Math.min(cellWidth / img.getWidth(), maxCellHeight / img.getHeight()));
+            }
+            rowHeight += captionSpace;
+
+            if (cursorY - rowHeight < MARGIN_BOTTOM) {
                 contentStream.close();
                 page = new PDPage(PDRectangle.A4);
                 doc.addPage(page);
@@ -710,24 +731,25 @@ public class InspectionService {
                 contentStream = new PDPageContentStream(doc, page);
                 cursorY = PAGE_H - MARGIN_TOP - 10;
             }
-            float imageHeight = 0;
-            try {
-                Path imgPath = photoStorage.load(photo.storedFileName);
-                if (Files.exists(imgPath)) {
-                    PDImageXObject img = PDImageXObject.createFromFileByContent(imgPath.toFile(), doc);
-                    float scale = Math.min(CONTENT_WIDTH / img.getWidth(), (cursorY - 60) / img.getHeight());
+
+            for (int column = 0; column < row.size(); column++) {
+                PDImageXObject img = images.get(column);
+                float cellX = MARGIN_LEFT + column * (cellWidth + gap);
+                float imageHeight = 0;
+                if (img != null) {
+                    float scale = Math.min(cellWidth / img.getWidth(), maxCellHeight / img.getHeight());
                     float imageWidth = img.getWidth() * scale;
                     imageHeight = img.getHeight() * scale;
-                    contentStream.drawImage(img, MARGIN_LEFT + (CONTENT_WIDTH - imageWidth) / 2, cursorY - imageHeight, imageWidth, imageHeight);
+                    contentStream.drawImage(img, cellX + (cellWidth - imageWidth) / 2, cursorY - imageHeight, imageWidth, imageHeight);
                 }
-            } catch (Exception ignored) {}
-            String caption = "(" + photo.id + ") " + photo.section;
-            float captionY = cursorY - imageHeight - 14;
-            contentStream.beginText(); contentStream.setFont(FONT, 8);
-            contentStream.newLineAtOffset(MARGIN_LEFT + (CONTENT_WIDTH - textWidth(caption, 8)) / 2, captionY);
-            contentStream.showText(caption);
-            contentStream.endText();
-            cursorY -= imageHeight + 24;
+                PhotoEntry photo = row.get(column);
+                String caption = "(" + photo.id + ") " + photo.section;
+                contentStream.beginText(); contentStream.setFont(FONT, 8);
+                contentStream.newLineAtOffset(cellX + (cellWidth - textWidth(caption, 8)) / 2, cursorY - imageHeight - 14);
+                contentStream.showText(caption);
+                contentStream.endText();
+            }
+            cursorY -= rowHeight;
         }
         contentStream.close();
     }

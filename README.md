@@ -29,7 +29,7 @@ All data below is the demo seed data (Swiss addresses, rents in CHF) and fake bi
 
 ![Inspection sections with status, cost share and photos](docs/screenshots/06-inspection-sections.jpg)
 
-"Generate PDF" turns it into the signed protocol, stored with the apartment's documents ([open the sample PDF](docs/screenshots/handover-protocol.pdf)). The photos of the defects go into a photo index at the end of the PDF (page 2 below shows the first one; the second is on the next page of the PDF), and the two signatures are printed at the bottom of page 1 (cut off in the picture below; open the PDF to see them).
+"Generate PDF" turns it into the signed protocol, stored with the apartment's documents ([open the sample PDF](docs/screenshots/handover-protocol.pdf)). The photos of the defects go into a photo index at the end of the PDF, two per row so neighbouring photos can be compared (page 2 below), and the two signatures are printed at the bottom of page 1 (cut off in the picture below; open the PDF to see them).
 
 <p>
   <img src="docs/screenshots/08-protocol-page-1.jpg" alt="Handover protocol, page 1: parties, rooms and confirmations" width="42%">
@@ -46,7 +46,7 @@ DEFAULT_PASSWORD=... npm run screenshots          # app on http://localhost:3000
 DEFAULT_PASSWORD=... BASE_URL=http://localhost:8080 npm run screenshots   # another address
 ```
 
-The script (`frontend/scripts/capture-screenshots.cjs`) logs in as the seeded `owner`, replaces the bill list and the exchange rate with fake documents, so no Bedrock or BNR call is made, and writes JPEGs to `docs/screenshots/`. It also fills in a handover protocol and saves the generated `handover-protocol.pdf`. The two defect photos and the two signature pictures come from `frontend/scripts/fixtures/` and are git-ignored: put two JPEGs named `dining-table-scratches.jpg` and `fridge-door-scratches.jpg` and two PNGs named `signature-1.png` and `signature-2.png` there to get them in the protocol; without them the protocol has no photos and the pads get a plain scribble. The photos and signatures are meant to be visible only inside the PDF (and the photo on `08-protocol-page-2.jpg`), so the form screenshots leave the signature pads out, and `08-protocol-page-1.jpg` is page 1 cut off above the signatures, e.g. rendered with `pdftoppm -jpeg -r 90 -f 1 -l 2 handover-protocol.pdf 08-protocol-page` and cropped.
+The script (`frontend/scripts/capture-screenshots.cjs`) logs in as the seeded `owner`, replaces the bill list and the exchange rate with fake documents, so no Bedrock or BNR call is made, and writes JPEGs to `docs/screenshots/`. It also fills in a handover protocol and saves the generated `handover-protocol.pdf`. The three defect photos and the two signature pictures come from `frontend/scripts/fixtures/` and are git-ignored: put three JPEGs named `dining-table-scratches.jpg`, `fridge-door-scratches.jpg` and `fridge-inner-door-cracked.jpg` and two PNGs named `signature-1.png` and `signature-2.png` there to get them in the protocol; without them the protocol has no photos and the pads get a plain scribble. The photos and signatures are meant to be visible only inside the PDF (and the photo on `08-protocol-page-2.jpg`), so the form screenshots leave the signature pads out, and `08-protocol-page-1.jpg` is page 1 cut off above the signatures, e.g. rendered with `pdftoppm -jpeg -r 90 -f 1 -l 2 handover-protocol.pdf 08-protocol-page` and cropped.
 </details>
 
 ## Tech Stack
