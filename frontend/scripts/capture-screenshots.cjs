@@ -71,6 +71,34 @@ async function login(page) {
   await page.waitForSelector('.apartment-stack', { timeout: 45000 });
 }
 
+// The seed gives every apartment ten gradient placeholders. Replace them with real pictures (scripts/fixtures,
+// git-ignored): each apartment gets the same three, in a different order so the main photo differs. Without the
+// pictures the placeholders stay.
+const APARTMENT_PHOTOS = {
+  'Sunny Studio': ['apartment-kitchen.jpg', 'apartment-living-room.jpg', 'apartment-hall.jpg'],
+  'Garden Flat': ['apartment-living-room.jpg', 'apartment-hall.jpg', 'apartment-kitchen.jpg'],
+  'City Loft': ['apartment-hall.jpg', 'apartment-living-room.jpg', 'apartment-kitchen.jpg'],
+};
+
+async function useRealApartmentPhotos(page) {
+  const token = await page.evaluate(() => localStorage.getItem('token'));
+  const headers = { Authorization: `Bearer ${token}` };
+  const apartments = await (await page.request.get(`${BASE_URL}/api/apartments`, { headers })).json();
+  for (const apartment of apartments) {
+    const files = (APARTMENT_PHOTOS[apartment.title] || []).filter((f) => fs.existsSync(path.join(__dirname, 'fixtures', f)));
+    if (!files.length) continue;
+    for (const old of apartment.photoPaths || []) {
+      await page.request.delete(`${BASE_URL}/api/apartments/${apartment.id}/photos/${old}`, { headers });
+    }
+    for (const name of files) {
+      await page.request.post(`${BASE_URL}/api/apartments/${apartment.id}/photos`, {
+        headers,
+        multipart: { file: { name, mimeType: 'image/jpeg', buffer: fs.readFileSync(path.join(__dirname, 'fixtures', name)) } },
+      });
+    }
+  }
+}
+
 async function openApartment(page) {
   await page.locator('.apartment-row').filter({ hasText: APARTMENT }).first().click();
   await page.waitForSelector('.detail-layout', { timeout: 15000 });
@@ -201,6 +229,7 @@ async function captureInspection(page, browser, apartmentId) {
   ]);
   await addSection(page, browser, 'Kitchen', [
     { detail: 'Oven and hob', text: 'Working, cleaned before handover', status: 'normal' },
+    { detail: 'Refrigerator inner door', text: 'Inner door panel cracked, insulation foam exposed', status: 'defect', cost: '100%', photoFile: 'fridge-inner-door-cracked.jpg' },
     { detail: 'Refrigerator', text: 'Stainless steel door scratched, visible on the lower half', status: 'defect', cost: '40%', photoFile: 'fridge-door-scratches.jpg' },
     { detail: 'Dishwasher', text: 'Not installed', status: 'missing' },
   ]);
@@ -245,6 +274,9 @@ async function captureInspection(page, browser, apartmentId) {
     const desktop = await newContext(browser, { width: 1400, height: 900 });
     const page = await desktop.newPage();
     await login(page);
+    await useRealApartmentPhotos(page);
+    await page.reload();
+    await page.waitForSelector('.apartment-stack');
     await page.setViewportSize({ width: 1400, height: 620 }); // the dashboard is short
     await shot(page, '01-dashboard.jpg');
     await page.setViewportSize({ width: 1400, height: 900 });
