@@ -30,8 +30,11 @@ dependencies {
     implementation 'io.jsonwebtoken:jjwt-api:0.13.0'
     runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.13.0'
     runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.13.0'
-    implementation 'net.sourceforge.tess4j:tess4j:5.11.0'
     implementation 'org.apache.pdfbox:pdfbox:3.0.3'
+    implementation platform('software.amazon.awssdk:bom:2.60.0')
+    implementation 'software.amazon.awssdk:bedrockruntime'
+    // lets the SDK read credentials from an `aws login` profile (login_session) locally
+    runtimeOnly 'software.amazon.awssdk:signin'
     implementation 'org.springframework.boot:spring-boot-starter-mail'
     runtimeOnly 'com.h2database:h2'
     runtimeOnly 'org.postgresql:postgresql'

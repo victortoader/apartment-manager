@@ -23,7 +23,7 @@ public class BillPaymentService {
     private static final long OCR_TIMEOUT_MINUTES = 3;
 
     private final BillPaymentRepository billPaymentRepository;
-    private final OcrService ocrService;
+    private final BillExtractionService extractionService;
     private final EmailNotificationService emailNotificationService;
     private final Path uploadPath;
     private final ExecutorService ocrExecutor = Executors.newCachedThreadPool(r -> {
@@ -32,9 +32,9 @@ public class BillPaymentService {
         return t;
     });
 
-    public BillPaymentService(BillPaymentRepository billPaymentRepository, OcrService ocrService, EmailNotificationService emailNotificationService) {
+    public BillPaymentService(BillPaymentRepository billPaymentRepository, BillExtractionService extractionService, EmailNotificationService emailNotificationService) {
         this.billPaymentRepository = billPaymentRepository;
-        this.ocrService = ocrService;
+        this.extractionService = extractionService;
         this.emailNotificationService = emailNotificationService;
         String uploadDir = System.getProperty("app.upload.dir", "uploads");
         this.uploadPath = Paths.get(uploadDir).toAbsolutePath().normalize();
@@ -63,7 +63,7 @@ public class BillPaymentService {
         final Path filePathRef = filePath;
         CompletableFuture.runAsync(() -> {
             try {
-                OcrService.OcrResult result = ocrService.analyze(filePathRef, billRef.getContentType());
+                BillExtractionService.ExtractionResult result = extractionService.analyze(filePathRef, billRef.getContentType(), billRef.getDocumentType());
                 billRef.setExtractedAmount(result.getAmount());
                 billRef.setExtractedCurrency(result.getCurrency());
                 billRef.setOcrConfidence(result.getConfidence());
@@ -71,7 +71,7 @@ public class BillPaymentService {
                 billPaymentRepository.save(billRef);
                 log.info("Auto-OCR for bill #{}: amount={} {} confidence={}", billRef.getId(), result.getAmount(), result.getCurrency(), result.getConfidence());
             } catch (Exception e) {
-                log.warn("Auto-OCR failed for bill #{}: {}", billRef.getId(), e.getMessage());
+                log.warn("Auto-OCR failed for bill #{}", billRef.getId(), e);
                 billRef.setOcrFailed(true);
                 billPaymentRepository.save(billRef);
             }
@@ -124,10 +124,11 @@ public class BillPaymentService {
             throw new RuntimeException("Bill file not found on disk");
         }
 
-        OcrService.OcrResult result = ocrService.analyze(filePath, bill.getContentType());
+        BillExtractionService.ExtractionResult result = extractionService.analyze(filePath, bill.getContentType(), bill.getDocumentType());
         bill.setExtractedAmount(result.getAmount());
         bill.setExtractedCurrency(result.getCurrency());
         bill.setOcrConfidence(result.getConfidence());
+        bill.setOcrFailed(false);
 
         return billPaymentRepository.save(bill);
     }

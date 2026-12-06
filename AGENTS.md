@@ -10,7 +10,7 @@ Full-stack apartment management portal with JWT-based role-based access control.
 - **Frontend:** React 18, React Router, 5 languages (EN/DE/FR/IT/RO)
 - **Database:** H2 (local dev) / PostgreSQL 16 (Docker/production)
 - **Auth:** JWT (jjwt 0.12.6), BCrypt, stateless sessions
-- **OCR:** Tess4J 5.11.0 + PDFBox 3.0.3 (bill text extraction, async)
+- **Bill extraction:** Amazon Bedrock Nova 2 Lite via the Converse API (AWS SDK v2), async. Sends the PDF/image and reads back the amount due (bill) or amount paid (proof). Config: `app.bedrock.*` (`BEDROCK_ENABLED`, `BEDROCK_MODEL_ID`, `AWS_REGION`); credentials from the default AWS chain (EC2 instance role needs `bedrock:InvokeModel`). Files over 4.5 MB fail extraction (`ocrFailed`). PDFBox 3.0.3 is still used for inspection PDFs
 - **Email:** Jakarta Mail IMAP (Gmail bill fetching, polling every 5 min)
 - **Deployment:** Docker Compose, nginx reverse proxy, GitHub Actions CI/CD to EC2
 
@@ -45,7 +45,7 @@ Backend internals (auth flow, authorization patterns, full API surface, file sto
 
 ### Services
 - `backend/src/main/java/com/apartmentmanager/service/BillPaymentService.java` - Bill upload, OCR analysis, amount extraction. All uploads go through `uploadFromBytes()` (byte[]); the controller passes `file.getBytes()`, and `EmailFetchService` passes attachment bytes
-- `backend/src/main/java/com/apartmentmanager/service/OcrService.java` - Dual-path OCR: PDF text extraction via PDFBox → regex, fallback to Tesseract. Extracts amount and currency (currency from symbols/language keywords). The uploader chooses the document type (see Key Patterns); `paymentKeywords` is seeded and editable but unused
+- `backend/src/main/java/com/apartmentmanager/service/BillExtractionService.java` - Sends the file to Bedrock Nova 2 Lite and parses the JSON answer (amount, currency, self-reported confidence). The prompt depends on the uploader's document type (see Key Patterns). The `ocr_keywords` table/UI is now unused by extraction
 - `backend/src/main/java/com/apartmentmanager/service/EmailFetchService.java` - IMAP polling for Gmail, downloads attachments, saves as bills to first apartment
 - `backend/src/main/java/com/apartmentmanager/service/UserService.java` - User CRUD, `@PostConstruct` creates default users only when DB is empty
 - `backend/src/main/java/com/apartmentmanager/service/SeedDataService.java` - Seeds OCR keywords (amount, language, payment) for RO/DE/EN
