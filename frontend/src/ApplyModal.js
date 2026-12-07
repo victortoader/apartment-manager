@@ -1,110 +1,14 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { applicationContactFields as contact, applicationFields, applicationSections, constraints } from './vocabulary';
 
 const API = process.env.REACT_APP_API_URL || '';
 
-const SECTIONS = [
-  { key: 'property', labelKey: 'application.section.property' },
-  { key: 'mainApplicant', labelKey: 'application.section.mainApplicant' },
-  { key: 'coApplicant', labelKey: 'application.section.coApplicant' },
-  { key: 'employmentMain', labelKey: 'application.section.employmentMain' },
-  { key: 'employmentCo', labelKey: 'application.section.employmentCo' },
-  { key: 'housingMain', labelKey: 'application.section.housingMain' },
-  { key: 'housingCo', labelKey: 'application.section.housingCo' },
-  { key: 'referencesMain', labelKey: 'application.section.referencesMain' },
-  { key: 'referencesCo', labelKey: 'application.section.referencesCo' },
-  { key: 'additional', labelKey: 'application.section.additional' },
-  { key: 'documents', labelKey: 'application.section.documents' },
-];
+const SECTIONS = applicationSections.map(({ key }) => ({ key, labelKey: `application.section.${key}` }));
 
-const FIELDS = [
-  { section: 'property', name: 'Liegenschaft/Ort', labelKey: 'application.property.location' },
-  { section: 'property', name: 'abaRef.-Nr.', labelKey: 'application.property.abaRef' },
-  { section: 'property', name: 'Wohnung', labelKey: 'application.property.apartment' },
-  { section: 'property', name: 'MZ Wohnung inkl. NK', labelKey: 'application.property.rent' },
-  { section: 'property', name: 'Anz. Einstellplätze', labelKey: 'application.property.indoorParking', type: 'number' },
-  { section: 'property', name: 'Anz. Aussen-Parkplätze', labelKey: 'application.property.outdoorParking', type: 'number' },
-  { section: 'property', name: 'Gewünschter Mietbeginn', labelKey: 'application.property.desiredStart', type: 'date' },
-  { section: 'property', name: 'Kontrollschild-Nr.', labelKey: 'application.property.licensePlate' },
-  { section: 'property', name: 'Ex-Mieter', labelKey: 'application.property.prevTenant' },
-  { section: 'property', name: 'Nutzung als (Familienwohnung / Neben-/Zweitwohnung / Wohnung von Unverheirateten / Wohngemeinschaft)', labelKey: 'application.property.usage' },
-
-  { section: 'mainApplicant', name: 'Mietinteressent/in Anrede (Herr / Frau)', labelKey: 'application.main.salutation' },
-  { section: 'mainApplicant', name: 'Mietinteressent/in Rolle (Mietinteressent/in / Ehepartner/in / Partner/in / Solidarhafter/in)', labelKey: 'application.main.role' },
-  { section: 'mainApplicant', name: 'Mietinteressent/in Familienname', labelKey: 'application.main.lastName' },
-  { section: 'mainApplicant', name: 'Mietinteressent/in Vorname', labelKey: 'application.main.firstName' },
-  { section: 'mainApplicant', name: 'Mietinteressent/in Strasse / Nr.', labelKey: 'application.main.street' },
-  { section: 'mainApplicant', name: 'Mietinteressent/in PLZ/Ort', labelKey: 'application.main.city' },
-  { section: 'mainApplicant', name: 'Mietinteressent/in Telefon Privat', labelKey: 'application.main.phonePrivate', type: 'tel' },
-  { section: 'mainApplicant', name: 'Mietinteressent/in Telefon Geschäft', labelKey: 'application.main.phoneBusiness', type: 'tel' },
-  { section: 'mainApplicant', name: 'Mietinteressent/in Mobiltelefon', labelKey: 'application.main.phoneMobile', type: 'tel' },
-  { section: 'mainApplicant', name: 'Mietinteressent/in E-Mail', labelKey: 'application.main.email', type: 'email' },
-  { section: 'mainApplicant', name: 'Mietinteressent/in Geburtsdatum', labelKey: 'application.main.birthDate', type: 'date' },
-  { section: 'mainApplicant', name: 'Mietinteressent/in Zivilstand', labelKey: 'application.main.maritalStatus' },
-  { section: 'mainApplicant', name: 'Mietinteressent/in Heimatort/Land', labelKey: 'application.main.hometown' },
-  { section: 'mainApplicant', name: 'Mietinteressent/in Aufenthaltsbewilligung (A / B / C / F)', labelKey: 'application.main.residencePermit' },
-
-  { section: 'coApplicant', name: 'Co-Mietinteressent/in Anrede (Herr / Frau)', labelKey: 'application.co.salutation' },
-  { section: 'coApplicant', name: 'Co-Mietinteressent/in Rolle (Ehepartner/in / Partner/in / Solidarhafter/in)', labelKey: 'application.co.role' },
-  { section: 'coApplicant', name: 'Co-Mietinteressent/in Familienname', labelKey: 'application.co.lastName' },
-  { section: 'coApplicant', name: 'Co-Mietinteressent/in Vorname', labelKey: 'application.co.firstName' },
-  { section: 'coApplicant', name: 'Co-Mietinteressent/in Strasse / Nr.', labelKey: 'application.co.street' },
-  { section: 'coApplicant', name: 'Co-Mietinteressent/in PLZ/Ort', labelKey: 'application.co.city' },
-  { section: 'coApplicant', name: 'Co-Mietinteressent/in Telefon Privat', labelKey: 'application.co.phonePrivate', type: 'tel' },
-  { section: 'coApplicant', name: 'Co-Mietinteressent/in Telefon Geschäft', labelKey: 'application.co.phoneBusiness', type: 'tel' },
-  { section: 'coApplicant', name: 'Co-Mietinteressent/in Mobiltelefon', labelKey: 'application.co.phoneMobile', type: 'tel' },
-  { section: 'coApplicant', name: 'Co-Mietinteressent/in E-Mail', labelKey: 'application.co.email', type: 'email' },
-  { section: 'coApplicant', name: 'Co-Mietinteressent/in Geburtsdatum', labelKey: 'application.co.birthDate', type: 'date' },
-  { section: 'coApplicant', name: 'Co-Mietinteressent/in Zivilstand', labelKey: 'application.co.maritalStatus' },
-  { section: 'coApplicant', name: 'Co-Mietinteressent/in Heimatort/Land', labelKey: 'application.co.hometown' },
-  { section: 'coApplicant', name: 'Co-Mietinteressent/in Aufenthaltsbewilligung (A / B / C / F)', labelKey: 'application.co.residencePermit' },
-
-  { section: 'employmentMain', name: 'Mietinteressent/in Beruf', labelKey: 'application.empMain.occupation' },
-  { section: 'employmentMain', name: 'Mietinteressent/in Arbeitgeber', labelKey: 'application.empMain.employer' },
-  { section: 'employmentMain', name: 'Mietinteressent/in Dort beschäftigt seit', labelKey: 'application.empMain.employedSince', type: 'date' },
-  { section: 'employmentMain', name: 'Mietinteressent/in Einkommen pro Monat', labelKey: 'application.empMain.income' },
-
-  { section: 'employmentCo', name: 'Co-Mietinteressent/in Beruf', labelKey: 'application.empCo.occupation' },
-  { section: 'employmentCo', name: 'Co-Mietinteressent/in Arbeitgeber', labelKey: 'application.empCo.employer' },
-  { section: 'employmentCo', name: 'Co-Mietinteressent/in Dort beschäftigt seit', labelKey: 'application.empCo.employedSince', type: 'date' },
-  { section: 'employmentCo', name: 'Co-Mietinteressent/in Einkommen pro Monat', labelKey: 'application.empCo.income' },
-
-  { section: 'housingMain', name: 'Mietinteressent/in Heutiger Vermieter', labelKey: 'application.housingMain.currentLandlord' },
-  { section: 'housingMain', name: 'Mietinteressent/in Dort wohnhaft seit', labelKey: 'application.housingMain.livingSince', type: 'date' },
-  { section: 'housingMain', name: 'Mietinteressent/in Bisheriger Mietzins', labelKey: 'application.housingMain.prevRent' },
-  { section: 'housingMain', name: 'Mietinteressent/in Grund für Wechsel', labelKey: 'application.housingMain.moveReason' },
-
-  { section: 'housingCo', name: 'Co-Mietinteressent/in Heutiger Vermieter', labelKey: 'application.housingCo.currentLandlord' },
-  { section: 'housingCo', name: 'Co-Mietinteressent/in Dort wohnhaft seit', labelKey: 'application.housingCo.livingSince', type: 'date' },
-  { section: 'housingCo', name: 'Co-Mietinteressent/in Bisheriger Mietzins', labelKey: 'application.housingCo.prevRent' },
-  { section: 'housingCo', name: 'Co-Mietinteressent/in Grund für Wechsel', labelKey: 'application.housingCo.moveReason' },
-
-  { section: 'referencesMain', name: 'Mietinteressent/in Referenz Name Arbeitgeber', labelKey: 'application.refMain.employerName' },
-  { section: 'referencesMain', name: 'Mietinteressent/in Referenz Arbeitgeber Telefon', labelKey: 'application.refMain.employerPhone', type: 'tel' },
-  { section: 'referencesMain', name: 'Mietinteressent/in Referenz Arbeitgeber E-Mail', labelKey: 'application.refMain.employerEmail', type: 'email' },
-  { section: 'referencesMain', name: 'Mietinteressent/in Referenz Name Vermieter', labelKey: 'application.refMain.landlordName' },
-  { section: 'referencesMain', name: 'Mietinteressent/in Referenz Vermieter Telefon', labelKey: 'application.refMain.landlordPhone', type: 'tel' },
-
-  { section: 'referencesCo', name: 'Co-Mietinteressent/in Referenz Name Arbeitgeber', labelKey: 'application.refCo.employerName' },
-  { section: 'referencesCo', name: 'Co-Mietinteressent/in Referenz Arbeitgeber Telefon', labelKey: 'application.refCo.employerPhone', type: 'tel' },
-  { section: 'referencesCo', name: 'Co-Mietinteressent/in Referenz Arbeitgeber E-Mail', labelKey: 'application.refCo.employerEmail', type: 'email' },
-  { section: 'referencesCo', name: 'Co-Mietinteressent/in Referenz Name Vermieter', labelKey: 'application.refCo.landlordName' },
-  { section: 'referencesCo', name: 'Co-Mietinteressent/in Referenz Vermieter Telefon', labelKey: 'application.refCo.landlordPhone', type: 'tel' },
-
-  { section: 'additional', name: 'Haustiere (Art und Anzahl)', labelKey: 'application.add.pets' },
-  { section: 'additional', name: 'Musikinstrumente (Art)', labelKey: 'application.add.instruments' },
-  { section: 'additional', name: 'Bankverbindung lautend auf', labelKey: 'application.add.bankAccount' },
-  { section: 'additional', name: 'IBAN-Nr.', labelKey: 'application.add.iban' },
-  { section: 'additional', name: 'Bemerkungen', labelKey: 'application.add.remarks', type: 'textarea' },
-  { section: 'additional', name: 'Gewünschte Beschriftung der Namensschilder', labelKey: 'application.add.nameplate' },
-  { section: 'additional', name: 'Personenzahl Erwachsene', labelKey: 'application.add.adultCount', type: 'number' },
-  { section: 'additional', name: 'Personenzahl Kinder', labelKey: 'application.add.childCount', type: 'number' },
-  { section: 'additional', name: 'Geburtsjahre der Kinder', labelKey: 'application.add.childYears' },
-
-  { section: 'documents', name: 'Kopie des Ausländerausweises / ID', labelKey: 'application.doc.idCopy', type: 'checkbox' },
-  { section: 'documents', name: 'Betreibungsauszug (max. 3 Monate alt)', labelKey: 'application.doc.debtExtract', type: 'checkbox' },
-  { section: 'documents', name: 'Datum', labelKey: 'application.doc.date', type: 'date' },
-];
+const FIELDS = applicationFields
+  .filter((field) => field.onForm)
+  .map(({ section, name, messageKey, type }) => ({ section, name, labelKey: `application.${messageKey}`, type }));
 
 function ApplyModal({ apartment, onClose, onSuccess }) {
   const { t } = useTranslation();
@@ -134,13 +38,24 @@ function ApplyModal({ apartment, onClose, onSuccess }) {
       setError(t('application.pdfOnly'));
       return;
     }
+    const valueOf = (role) => (formValues[contact[role]] || '').trim();
+    const applicantName = [valueOf('firstName'), valueOf('lastName')].filter(Boolean).join(' ');
+    if (!applicantName) {
+      setError(t('application.requiredName'));
+      return;
+    }
+    const applicantEmail = valueOf('email');
+    if (!new RegExp(constraints.applicantEmail.pattern).test(applicantEmail)) {
+      setError(t('application.invalidEmail'));
+      return;
+    }
     setUploading(true);
     setError('');
     const formData = new FormData();
     formData.append('apartmentId', apartment.id);
-    formData.append('applicantName', formValues['Mietinteressent/in Vorname'] || '' + ' ' + (formValues['Mietinteressent/in Familienname'] || ''));
-    formData.append('applicantEmail', formValues['Mietinteressent/in E-Mail'] || '');
-    formData.append('applicantPhone', formValues['Mietinteressent/in Mobiltelefon'] || formValues['Mietinteressent/in Telefon Privat'] || '');
+    formData.append('applicantName', applicantName);
+    formData.append('applicantEmail', applicantEmail);
+    formData.append('applicantPhone', valueOf('mobilePhone') || valueOf('privatePhone'));
     formData.append('formData', JSON.stringify(formValues));
     files.forEach(f => formData.append('files', f));
     try {

@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The vocabulary of billing documents: document types, bill types, currencies, and their rules and constraints.
+ * The vocabulary of the app's domain, with its rules and constraints.
  *
  * <p>It is read from {@code vocabulary.json}, which is generated from the ontology in {@code knowledge/ontology/}
  * by {@code knowledge/generator}. Do not copy these values into code: change the ontology and run
@@ -50,6 +50,16 @@ public final class Vocabulary {
     private final List<Currency> currencies;
     private final Rules rules;
     private final double minAmount;
+    private Set<String> rowStatuses;
+    private Map<String, String> germanPdfLabels;
+    private int pdfLabelMaxLength;
+    private final Map<String, Set<String>> allowed = new LinkedHashMap<>();
+    private final Map<String, Double> minimums = new LinkedHashMap<>();
+    private Set<String> statusesRequiringDate;
+    private final Set<String> required = new LinkedHashSet<>();
+    private int ticketPhotoLimit;
+    private final Map<String, String> patterns = new LinkedHashMap<>();
+    private final Set<String> rolesWithApartment = new LinkedHashSet<>();
 
     private Vocabulary(List<DocumentType> documentTypes, List<BillType> billTypes, List<Currency> currencies,
                        Rules rules, double minAmount) {
@@ -83,10 +93,36 @@ public final class Vocabulary {
                         strings(node.get("aliases")), example == null || example.isNull() ? null : example.asInt()));
             }
             JsonNode rules = root.get("rules");
-            return new Vocabulary(documentTypes, billTypes, currencies,
+            Vocabulary vocabulary = new Vocabulary(documentTypes, billTypes, currencies,
                     new Rules(number(rules, "typeConfirmedFrom"), number(rules, "confidenceWhenMissing"),
                             number(rules, "confidenceCapWithoutAmount")),
                     number(root.get("constraints").get("amount"), "min"));
+            vocabulary.rowStatuses = Set.copyOf(strings(root.get("constraints").get("rowStatus").get("allowed")));
+            Map<String, String> german = new LinkedHashMap<>();
+            root.get("pdfLabels").properties().forEach(entry -> german.put(entry.getKey(), entry.getValue().get("de").asString()));
+            vocabulary.germanPdfLabels = Map.copyOf(german);
+            vocabulary.pdfLabelMaxLength = (int) number(rules, "pdfLabelMaxLength");
+            root.get("constraints").properties().forEach(entry -> {
+                JsonNode constraint = entry.getValue();
+                if (constraint.has("allowed")) vocabulary.allowed.put(entry.getKey(), new LinkedHashSet<>(strings(constraint.get("allowed"))));
+                if (constraint.has("min")) vocabulary.minimums.put(entry.getKey(), constraint.get("min").asDouble());
+            });
+            root.get("constraints").properties().forEach(entry -> {
+                if (entry.getValue().has("required")) vocabulary.required.add(entry.getKey());
+            });
+            vocabulary.ticketPhotoLimit = (int) number(rules, "ticketPhotoLimit");
+            for (JsonNode node : root.get("roles")) {
+                if (node.get("mayHaveApartment").asBoolean()) vocabulary.rolesWithApartment.add(node.get("key").asString());
+            }
+            root.get("constraints").properties().forEach(entry -> {
+                if (entry.getValue().has("pattern")) vocabulary.patterns.put(entry.getKey(), entry.getValue().get("pattern").asString());
+            });
+            Set<String> needDate = new LinkedHashSet<>();
+            for (JsonNode node : root.get("apartmentStatuses")) {
+                if (node.get("requiresDate").asBoolean()) needDate.add(node.get("key").asString());
+            }
+            vocabulary.statusesRequiringDate = Set.copyOf(needDate);
+            return vocabulary;
         } catch (IOException e) {
             throw new IllegalStateException("Could not read vocabulary.json", e);
         }
@@ -117,6 +153,47 @@ public final class Vocabulary {
     public List<Currency> currencies() { return currencies; }
 
     public Rules rules() { return rules; }
+
+    /** The values a constrained field may have (knowledge/ontology/shapes.ttl). */
+    public Set<String> allowed(String field) {
+        Set<String> values = allowed.get(field);
+        if (values == null) throw new IllegalStateException("No allowed values for " + field);
+        return values;
+    }
+
+    /** The smallest value a constrained number may have. */
+    public double minimum(String field) {
+        Double value = minimums.get(field);
+        if (value == null) throw new IllegalStateException("No minimum for " + field);
+        return value;
+    }
+
+    /** Whether a field must be there and not blank. */
+    public boolean isRequired(String field) { return required.contains(field); }
+
+    /** Whether a user with this role can be given an assigned apartment. */
+    public boolean mayHaveApartment(String role) { return rolesWithApartment.contains(role); }
+
+    /** The regular expression a text field must match. */
+    public String pattern(String field) {
+        String pattern = patterns.get(field);
+        if (pattern == null) throw new IllegalStateException("No pattern for " + field);
+        return pattern;
+    }
+
+    /** The most photos a ticket holds for a tenant. */
+    public int ticketPhotoLimit() { return ticketPhotoLimit; }
+
+    /** The apartment statuses that need the date from which they hold. */
+    public Set<String> statusesRequiringDate() { return statusesRequiringDate; }
+
+    /** The statuses a row of an inspection may have (besides none). */
+    public Set<String> rowStatuses() { return rowStatuses; }
+
+    /** The words of the protocol PDF in German, used where a request sends none. */
+    public Map<String, String> germanPdfLabels() { return germanPdfLabels; }
+
+    public int pdfLabelMaxLength() { return pdfLabelMaxLength; }
 
     /** The smallest amount a person may enter. */
     public double minAmount() { return minAmount; }

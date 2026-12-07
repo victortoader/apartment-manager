@@ -270,9 +270,8 @@ public class InspectionPdfService {
         cursorX += columnWidths[2];
 
         String status = row.getStatus() != null ? row.getStatus() : "";
-        String[] statusKeys = {"new", "normal", "defect", "missing"};
-        for (int i = 0; i < statusKeys.length; i++) {
-            if (statusKeys[i].equals(status)) {
+        for (String statusKey : PdfLabels.STATUS_COLUMNS) {
+            if (statusKey.equals(status)) {
                 contentStream.setLineWidth(1.2f);
                 float checkCenterX = cursorX + columnWidths[3] / 2, checkCenterY = cursorY - 8;
                 contentStream.moveTo(checkCenterX - 3, checkCenterY - 1); contentStream.lineTo(checkCenterX, checkCenterY + 3); contentStream.lineTo(checkCenterX + 4, checkCenterY - 3);
@@ -335,10 +334,6 @@ public class InspectionPdfService {
 
     private void drawSignatures(PDDocument doc, List<PDPage> pages, Inspection inspection, float cursorY, PdfLabels labels) throws IOException {
         List<Map<String, String>> sigs = parseSignatures(inspection);
-        if (sigs.isEmpty()) {
-            sigs.add(singletonMap("role", "Moving in tenant"));
-            sigs.add(singletonMap("role", "admin"));
-        }
 
         float halfContentWidth = CONTENT_WIDTH / 2;
         float blockHeight = 28 + SIGNATURE_HEIGHT + 12; // name line(s), the signature, and a gap before the next row

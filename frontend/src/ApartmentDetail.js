@@ -5,6 +5,7 @@ import { useAuth } from './AuthContext';
 import PaidBills from './PaidBills';
 import ApartmentHeader from './ApartmentHeader';
 import { downloadAuthFile } from './authFiles';
+import { apartmentDocumentKinds, constraints } from './vocabulary';
 
 const API = process.env.REACT_APP_API_URL || '';
 
@@ -18,7 +19,7 @@ function ApartmentDetail() {
   const [contacts, setContacts] = useState([]);
   const [notes, setNotes] = useState([]);
   const [uploading, setUploading] = useState(false);
-  const [selectedDocType, setSelectedDocType] = useState('HANDOVER_PROTOCOL');
+  const [selectedDocType, setSelectedDocType] = useState(apartmentDocumentKinds[0].key);
   const [ticketForm, setTicketForm] = useState({ title: '', description: '' });
   const [showTicketForm, setShowTicketForm] = useState(false);
   const [showContactForm, setShowContactForm] = useState(false);
@@ -167,11 +168,12 @@ function ApartmentDetail() {
     const formData = new FormData();
     formData.append('file', file);
     formData.append('documentType', selectedDocType);
-    await fetch(`${API}/api/apartments/${id}/protocols`, {
+    const res = await fetch(`${API}/api/apartments/${id}/protocols`, {
       method: 'POST',
       headers: authHeader(),
       body: formData
     });
+    if (res.status === 400) alert(t('inputRefused'));
     setUploading(false);
     fetchProtocols();
   };
@@ -207,13 +209,8 @@ function ApartmentDetail() {
   };
 
   const formatDocType = (docType) => {
-    const types = {
-      'HANDOVER_PROTOCOL': t('detail.handoverProtocol'),
-      'BILLS': t('detail.bills'),
-      'PHOTOS': t('detail.photos'),
-      'OTHER': t('detail.other')
-    };
-    return types[docType] || docType;
+    const kind = apartmentDocumentKinds.find(item => item.key === docType);
+    return kind ? t(`detail.${kind.messageKey}`) : docType;
   };
 
   return (
@@ -264,16 +261,15 @@ function ApartmentDetail() {
                   onChange={(e) => setSelectedDocType(e.target.value)}
                   className="doc-type-select"
                 >
-                  <option value="HANDOVER_PROTOCOL">{t('detail.handoverProtocol')}</option>
-                  <option value="BILLS">{t('detail.bills')}</option>
-                  <option value="PHOTOS">{t('detail.photos')}</option>
-                  <option value="OTHER">{t('detail.other')}</option>
+                  {apartmentDocumentKinds.map(kind => (
+                    <option key={kind.key} value={kind.key}>{t(`detail.${kind.messageKey}`)}</option>
+                  ))}
                 </select>
                 <label className="btn-upload">
                   {uploading ? t('detail.uploading') : t('detail.upload')}
                   <input
                     type="file"
-                    accept=".pdf,.doc,.docx,.jpeg,.jpg,.png"
+                    accept={constraints.documentExtension.allowed.map(extension => `.${extension}`).join(',')}
                     hidden
                     onChange={(e) => handleProtocolUpload(e.target.files[0])}
                     disabled={uploading}

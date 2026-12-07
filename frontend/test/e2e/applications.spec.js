@@ -34,6 +34,7 @@ test.describe('Applications', () => {
 
     await page.goto('/applications/2');
     await page.waitForSelector('.application-page-list', { timeout: 15000 });
-    await expect(page.locator('.application-page-card').filter({ hasText: firstName }).first()).toBeVisible();
+    const card2 = page.locator('.application-page-card').filter({ hasText: firstName }).first();
+    await expect(card2.locator('.application-page-name')).toHaveText(`${firstName} E2E`); // first and last name
   });
 });

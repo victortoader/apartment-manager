@@ -4,6 +4,7 @@ import { useAuth } from './AuthContext';
 import { useSearchParams } from 'react-router-dom';
 import { prepareImage } from './imageUtils';
 import { AuthImageButton } from './authFiles';
+import { rules, ticketStatuses } from './vocabulary';
 
 const API = process.env.REACT_APP_API_URL || '';
 
@@ -123,6 +124,8 @@ function Tickets() {
     });
     if (res.ok) {
       fetchTickets();
+    } else if (res.status === 400) {
+      alert(t('inputRefused'));
     }
   };
 
@@ -151,15 +154,15 @@ function Tickets() {
     }
   };
 
-  const statusLabel = (status) => {
-    switch (status) {
-      case 'NEW': return t('tickets.status.NEW');
-      case 'IN_PROGRESS': return t('tickets.status.IN_PROGRESS');
-      case 'DONE': return t('tickets.status.DONE');
-      case 'REJECTED': return t('tickets.status.REJECTED');
-      default: return status;
-    }
+  // Styling of the status buttons; the statuses themselves come from the ontology.
+  const statusButtonClass = {
+    IN_PROGRESS: 'btn-sm btn-warning',
+    DONE: 'btn-sm btn-success',
+    REJECTED: 'btn-sm btn-danger',
   };
+
+  const statusLabel = (status) =>
+    (ticketStatuses.some(item => item.key === status) ? t(`tickets.status.${status}`) : status);
 
   if (loading) {
     return (
@@ -208,7 +211,7 @@ function Tickets() {
           />
           <div className="ticket-photo-upload">
             <label className="btn-upload large">
-              {selectedFiles.length > 0 ? t('tickets.photosSelected', { count: selectedFiles.length }) : t('tickets.addPhotos')}
+              {selectedFiles.length > 0 ? t('tickets.photosSelected', { count: selectedFiles.length, max: rules.ticketPhotoLimit }) : t('tickets.addPhotos')}
               <input
                 type="file"
                 accept="image/*"
@@ -216,7 +219,7 @@ function Tickets() {
                 hidden
                 ref={fileInputRef}
                 onChange={(e) => {
-                  const remaining = 5 - selectedFiles.length;
+                  const remaining = rules.ticketPhotoLimit - selectedFiles.length;
                   const newFiles = [...e.target.files].slice(0, remaining);
                   setSelectedFiles([...selectedFiles, ...newFiles]);
                 }}
@@ -287,7 +290,7 @@ function Tickets() {
                 </span>
               </div>
               <div className="ticket-actions-row">
-                {canAddPhoto(ticket) && (!ticket.photoPaths || ticket.photoPaths.length < 5) && (
+                {canAddPhoto(ticket) && (!ticket.photoPaths || ticket.photoPaths.length < rules.ticketPhotoLimit) && (
                   <label className="btn-upload btn-sm">
                     {t('tickets.addPhoto')}
                     <input
@@ -300,38 +303,15 @@ function Tickets() {
                 )}
                 {isAdminOrOwner && (
                   <div className="ticket-actions">
-                    {ticket.status !== 'NEW' && (
+                    {ticketStatuses.filter(status => status.key !== ticket.status).map(status => (
                       <button
-                        className="btn-sm"
-                        onClick={() => handleStatusChange(ticket.id, 'NEW')}
+                        key={status.key}
+                        className={statusButtonClass[status.key] || 'btn-sm'}
+                        onClick={() => handleStatusChange(ticket.id, status.key)}
                       >
-                        {t('tickets.status.NEW')}
+                        {statusLabel(status.key)}
                       </button>
-                    )}
-                    {ticket.status !== 'IN_PROGRESS' && (
-                      <button
-                        className="btn-sm btn-warning"
-                        onClick={() => handleStatusChange(ticket.id, 'IN_PROGRESS')}
-                      >
-                        {t('tickets.status.IN_PROGRESS')}
-                      </button>
-                    )}
-                    {ticket.status !== 'DONE' && (
-                      <button
-                        className="btn-sm btn-success"
-                        onClick={() => handleStatusChange(ticket.id, 'DONE')}
-                      >
-                        {t('tickets.status.DONE')}
-                      </button>
-                    )}
-                    {ticket.status !== 'REJECTED' && (
-                      <button
-                        className="btn-sm btn-danger"
-                        onClick={() => handleStatusChange(ticket.id, 'REJECTED')}
-                      >
-                        {t('tickets.status.REJECTED')}
-                      </button>
-                    )}
+                    ))}
                   </div>
                 )}
               </div>

@@ -37,7 +37,7 @@ if (user.getRole() == Role.TENANT) {
 }
 ```
 
-When the path has a child id (e.g. a billing document id) rather than the apartment id, compare against the child's apartment (see `BillPaymentController.updateBillAmount`). Tickets use a different rule: a tenant sees only tickets they created.
+When the path has a child id (e.g. a billing document id) rather than the apartment id, compare against the child's apartment (see `BillPaymentController.updateBillAmount`). Tickets use a different rule: a tenant opens only tickets they created, while the ticket's apartment is still their assigned apartment (`TicketController.isOpenTo`).
 
 ## API surface
 
@@ -67,9 +67,9 @@ Paths are under `/api`. "Tenant check" = pattern 2 above.
 | | `POST /bills/{id}/analyze` (re-runs extraction) | OWNER/ADMIN |
 | | `DELETE /bills/{id}` | OWNER |
 | Tickets | `GET`/`POST /apartments/{id}/tickets` | Tenant check |
-| | `GET /tickets/{id}` | Tenant sees only tickets they created |
-| | `POST /tickets/{id}/photos` | Tenant only on tickets they created, max 5 photos |
-| | `GET /tickets/photos/{fileName}` | Tenant only on tickets they created |
+| | `GET /tickets/{id}` | Tenant: own tickets of the assigned apartment |
+| | `POST /tickets/{id}/photos` (images only) | Tenant: own tickets of the assigned apartment, max 5 photos |
+| | `GET /tickets/photos/{fileName}` | Tenant: own tickets of the assigned apartment |
 | | `GET /tickets` (also marks every ticket read for the caller), `/tickets/unread`, `/tickets/unread/count`, `POST /tickets/{id}/read`, `PATCH /tickets/{id}` (body `{ status }`) | OWNER/ADMIN |
 | Exchange rates | `GET /exchange-rates` (BNR rates, `{ base: "EUR", date, source, rates }`) | Logged in |
 | Contacts | `GET /apartments/{id}/contacts` | Tenant check |
@@ -87,7 +87,7 @@ Paths are under `/api`. "Tenant check" = pattern 2 above.
 
 - OWNER and ADMIN reach everything, on every apartment.
 - A TENANT reaches only what belongs to their **assigned apartment**, based on the current assignment only. A previous apartment gives no access.
-- Ticket photos follow the ticket rule: a tenant sees them only on tickets they created.
+- Ticket photos follow the ticket rule: a tenant sees them only on tickets they created in their assigned apartment.
 - Applicant documents: OWNER and ADMIN only.
 - Only apartment photos are public, because the public presentation pages need them. Every other file route needs a login.
 - A denied tenant gets **403**. The exceptions are listed in the table above and under Known quirks.
@@ -117,7 +117,7 @@ Mutating endpoints are annotated with `@Audited(action = "...", message = "...")
 
 ## Error handling
 
-`GlobalExceptionHandler`: `AccessDeniedException` gives 403 `{ error: "Access denied" }`, and any `RuntimeException` gives 500 `{ error: <message> }`. There are no custom exceptions, and services throw `RuntimeException` with a message. An invalid enum value in a body (e.g. ticket status) ends up as 500.
+`GlobalExceptionHandler`: `AccessDeniedException` gives 403 `{ error: "Access denied" }`, and `InvalidInputException` (a broken ontology constraint) gives 400 `{ error }`, and any other `RuntimeException` gives 500 `{ error: <message> }`. Services otherwise throw `RuntimeException` with a message. An invalid enum value that no constraint checks ends up as 500.
 
 ## Running locally
 
@@ -152,11 +152,25 @@ Backend only: `./gradlew :backend:bootRun` (H2), or with `--args='--spring.profi
 
 Four classes in `service/`, split by job: `InspectionService` (sections, rows, saving, and storing the generated protocol), `InspectionPdfService` (draws the PDF: page flow, tables, text), `InspectionImageService` (row photos: upload, delete, zip; and the pictures inside the PDF: signatures above their lines, the photo index two per row) and `PdfLayout` (page geometry, fonts, text measuring shared by the two PDF classes). Layout is covered by `InspectionTest`, which reads where PDFBox actually draws the pictures.
 
-## Billing vocabulary
+## Vocabulary
 
 `service/Vocabulary` (static `Vocabulary.get()`) reads `vocabulary.json`, which is generated from `knowledge/ontology/` (see `knowledge/README.md`). Use it instead of literals: `isDocumentType`, `billTypeApiValue` / `fallbackBillTypeApiValue` (the string stored in `bill_payments.bill_type`), `currencyCodes`, `canonicalCurrency`, `defaultCurrency`. `BillExtractionService.PROMPT` is built from it; `VocabularyTest` pins the prompt to `src/test/resources/golden-bill-prompt.txt` and the stored strings, so a change there is deliberate. The one literal left is the `billType` default of the upload endpoint (an annotation needs a constant); `VocabularyTest` checks it.
 
 The ontology also holds the thresholds (`Vocabulary.rules()`) and what a person may send: unknown `documentType` or `billType` on upload, and an unknown currency, a non-number or a negative amount on `PUT /bills/{id}/amount`, give 400 `{ error }`. The model's answer is not rejected. An amount entered by a person sets `amountConfirmed`; extraction and re-analysis then keep amount and currency. `BillingCasesTest` runs the backend half of `knowledge/cases/billing.json`.
+
+Handover protocol (`knowledge/ontology/protocol.ttl`): row statuses, the offered signature roles (other role texts are accepted) and the PDF words. `PdfLabels` takes its keys and German fallback from there. An unknown row status on any inspection write gives 400 (`InvalidInputException`, handled in `GlobalExceptionHandler`; use it for further constraint checks).
+
+Apartments (`knowledge/ontology/apartment.ttl`): statuses and apartment document kinds (the Java enums stay; `ApartmentVocabularyTest` keeps them equal to the ontology). `ApartmentConstraints` answers 400 for a negative price, rooms or area, an unknown status, a status that needs a date without one, and an apartment document whose file type is not pdf, doc, docx, jpg, jpeg or png.
+
+Tickets (`knowledge/ontology/ticket.ttl`): the statuses (the `TicketStatus` enum stays; `TicketVocabularyTest` keeps them equal), a required title and the photo limit (`ticketPhotoLimit`, enforced for tenants only). An unknown or missing status on `PATCH /tickets/{id}` gives 400.
+
+Applications (`knowledge/ontology/application.ttl`): the form's sections and fields. A field's `:key` is the German name its answer is stored under in `applications.form_data`; never change one. `POST /applications` (public) answers 400 for a blank name, an e-mail address that does not match the pattern in `shapes.ttl`, no file or an empty file; name and e-mail are stored trimmed. Every file must be a PDF by name and content. Ticket photos must be images (`PhotoStorageService.storeImage`).
+
+Users (`knowledge/ontology/user.ttl`): the roles (the `Role` enum stays; `UserVocabularyTest` keeps them equal). `POST /users` answers 400 for a blank username or password or an unknown role; only a tenant can be assigned an apartment.
+
+Permissions (`knowledge/ontology/permissions.ttl`, generated to `knowledge/generated/permissions.json`) describe who may call each route; Spring enforces. `RoutePermissionsTest` fails when a route is missing from the table or behaves differently: **a new or changed endpoint needs its row there**, then `npm run generate` in `knowledge/`.
+
+Contacts and notes: their required fields (`contactName`, `contactValue`, `noteContent`) are in `shapes.ttl`, checked with `Constraints.missing(field, value)`.
 
 ## Known quirks
 
@@ -164,4 +178,5 @@ The ontology also holds the thresholds (`Vocabulary.rules()`) and what a person 
 2. Apartment document kinds (`DocumentType`): `HANDOVER_PROTOCOL`, `BILLS`, `PHOTOS`, `OTHER`. A `BILLS` apartment document is not a billing document.
 3. A billing document's bill type is a string column (e.g. "Monthly Maintenance Fee"); uploads accept only the ontology's values, older rows may hold others. Its document type is the string `"bill"` or `"proof"`.
 4. Tenant 403 bodies are inconsistent: empty in most controllers, `{ error: "Access denied" }` in tickets.
-5. `findByUsername(...).orElseThrow()` gives a 500 if a still-valid token's user was deleted.
+5. `findByUsername(...).orElseThrow()` gives a 500 if a still-valid token's user was deleted. `JwtAuthFilter` takes the role from the token without looking the user up, so role-only routes still accept it until it expires.
+6. Deleting an apartment removes its records (tickets, billing and apartment documents, inspections, applications) but leaves their files in `uploads/`.

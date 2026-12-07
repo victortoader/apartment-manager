@@ -121,6 +121,8 @@ These only hide controls; the backend enforces access (see `backend/AGENTS.md`).
 
 `src/vocabulary.js` reads `src/generated/vocabulary.json` (generated from `knowledge/ontology/`, do not edit). It gives `billTypeKeyOf`, `selectableCurrencies`, `defaultCurrency`. The labels `paidBills.billTypes.*` and `paidBills.documentTypes.*` are merged into the i18n resources in `i18n.js` and are **not** in the locale files any more; `npm run verify` in `knowledge/` fails if they come back. `rules` (matching tolerance, confidence colours) and `constraints` come from the same file.
 
+The same holds for the handover protocol: `rowStatuses`, `signatureRoles`, `pdfLabelKeys`; the locale keys `inspection.new|normal|defect|missing`, `inspection.role*` and `inspection.pdf.*` are generated. So are `apartmentList.status.*`, `presentationList.rented|availableNow|availableFrom` and `detail.handoverProtocol|bills|photos|other` (`apartmentStatuses`, `apartmentDocumentKinds`). A refused save (400) shows `t('inputRefused')`. `ticketStatuses` give `tickets.status.*` and the status buttons; `rules.ticketPhotoLimit` the photo limit. `applicationSections` / `applicationFields` drive `ApplyModal` and `ApartmentApplications` and give `application.section.*` and `application.<group>.<field>`. `roles` give `userManagement.owner|admin|tenant`.
+
 Totals are computed in `src/billBalance.js`: never add amounts of different currencies; they are converted to EUR, or kept per currency when a rate is missing. `npm test` runs `src/billing.test.js` against `knowledge/cases/billing.json`.
 
 ## i18n

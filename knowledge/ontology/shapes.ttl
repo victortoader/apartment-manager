@@ -1,11 +1,12 @@
 @prefix :   <https://apartment-manager.example/vocab#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 
-# What a person may send for a billing document (SHACL). The backend rejects anything else with 400.
+# What a person may send (SHACL). The backend rejects anything else with 400.
 # The model's own answer is not rejected: it is read leniently (see BillExtractionService.parse).
 #
-# Oxigraph does not validate SHACL. The generator understands only sh:property, sh:path, sh:class and
-# sh:minInclusive, and `npm run verify` fails on any other sh: term, so nothing here is silently ignored.
+# Oxigraph does not validate SHACL. The generator understands only sh:property, sh:path, sh:class, sh:in
+# sh:minInclusive,
+# sh:minCount and sh:pattern, and `npm run verify` fails on any other sh: term, so nothing here is silently ignored.
 # sh:class here means: the value is one of the individuals of the class, named by its :identifiedBy property.
 
 :BillingDocumentShape a sh:NodeShape ;
@@ -14,3 +15,49 @@
         [ sh:path :billType ;     sh:class :BillType ] ,
         [ sh:path :currency ;     sh:class :Currency ] ,
         [ sh:path :amount ;       sh:minInclusive 0 ] .
+
+# Numbers may be left out. A status with :requiresDate also needs a date (apartment.ttl).
+:ApartmentShape a sh:NodeShape ;
+    sh:property
+        [ sh:path :apartmentStatus ; sh:class :ApartmentStatus ] ,
+        [ sh:path :price ; sh:minInclusive 0 ] ,
+        [ sh:path :rooms ; sh:minInclusive 0 ] ,
+        [ sh:path :area ;  sh:minInclusive 0 ] .
+
+:ApartmentDocumentShape a sh:NodeShape ;
+    sh:property
+        [ sh:path :documentKind ;      sh:class :ApartmentDocumentKind ] ,
+        [ sh:path :documentExtension ; sh:in ( "pdf" "doc" "docx" "jpg" "jpeg" "png" ) ] .
+
+# The public application: a name, a plausible e-mail address and at least one non-empty PDF.
+:ApplicationShape a sh:NodeShape ;
+    sh:property
+        [ sh:path :applicantName ;   sh:minCount 1 ] ,
+        [ sh:path :applicantEmail ;  sh:minCount 1 ; sh:pattern "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$" ] ,
+        [ sh:path :applicationFile ; sh:minCount 1 ] ,
+        [ sh:path :applicationExtension ; sh:in ( "pdf" ) ] .
+
+# A new user. Which roles can have an assigned apartment is in user.ttl.
+:UserShape a sh:NodeShape ;
+    sh:property
+        [ sh:path :userRole ;     sh:class :Role ] ,
+        [ sh:path :userName ;     sh:minCount 1 ] ,
+        [ sh:path :userPassword ; sh:minCount 1 ] .
+
+:ContactShape a sh:NodeShape ;
+    sh:property
+        [ sh:path :contactName ;  sh:minCount 1 ] ,
+        [ sh:path :contactValue ; sh:minCount 1 ] .
+
+:NoteShape a sh:NodeShape ;
+    sh:property [ sh:path :noteContent ; sh:minCount 1 ] .
+
+# sh:minCount 1 here means: the value must be there and not blank.
+:TicketShape a sh:NodeShape ;
+    sh:property
+        [ sh:path :ticketStatus ; sh:class :TicketStatus ] ,
+        [ sh:path :ticketTitle ;  sh:minCount 1 ] .
+
+# A row may also have no status yet. Signature roles are free text, so they have no shape.
+:InspectionRowShape a sh:NodeShape ;
+    sh:property [ sh:path :rowStatus ; sh:class :RowStatus ] .

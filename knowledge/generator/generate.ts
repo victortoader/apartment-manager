@@ -8,6 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { repoRoot } from './rdf.ts';
+import { buildPermissions } from './permissions.ts';
 import { buildVocabulary } from './vocabulary.ts';
 
 export const targets = [
@@ -20,10 +21,14 @@ export function render(): string {
 }
 
 const check = process.argv.includes('--check');
-const expected = render();
+const vocabulary = render();
+const outputs: [string, string][] = [
+  ...targets.map((target): [string, string] => [target, vocabulary]),
+  [path.join(repoRoot, 'knowledge', 'generated', 'permissions.json'), JSON.stringify(buildPermissions(), null, 2) + '\n'],
+];
 let outOfDate = 0;
 
-for (const target of targets) {
+for (const [target, expected] of outputs) {
   const relative = path.relative(repoRoot, target);
   const current = fs.existsSync(target) ? fs.readFileSync(target, 'utf8').replace(/\r\n/g, '\n') : null;
   if (check) {

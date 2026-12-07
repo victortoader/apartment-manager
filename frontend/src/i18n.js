@@ -9,7 +9,7 @@ import fr from './locales/fr.json';
 import ro from './locales/ro.json';
 import { vocabularyTranslations } from './vocabulary';
 
-// The bill and document type labels are generated from the ontology (see vocabulary.js), not kept in the locale files.
+// The words of billing documents and handover protocols are generated from the ontology (see vocabulary.js), not kept in the locale files.
 const merge = (base, extra) => Object.entries(extra).reduce(
   (result, [key, value]) => ({ ...result, [key]: value && typeof value === 'object' ? merge(base[key] || {}, value) : value }),
   { ...base }

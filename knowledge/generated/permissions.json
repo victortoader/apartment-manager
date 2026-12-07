@@ -1,0 +1,437 @@
+{
+  "_generated": "Generated from knowledge/ontology/permissions.ttl by `npm run generate`. Do not edit.",
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/apartments",
+      "access": "anyUser",
+      "refusal": "403"
+    },
+    {
+      "method": "POST",
+      "path": "/api/apartments",
+      "access": "staff",
+      "refusal": "403"
+    },
+    {
+      "method": "GET",
+      "path": "/api/apartments/photos/{fileName}",
+      "access": "public",
+      "refusal": "403"
+    },
+    {
+      "method": "GET",
+      "path": "/api/apartments/presentation-list",
+      "access": "public",
+      "refusal": "403"
+    },
+    {
+      "method": "GET",
+      "path": "/api/apartments/protocols/{fileName}",
+      "access": "assignedApartment",
+      "refusal": "403"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/apartments/protocols/{id}",
+      "access": "owner",
+      "refusal": "403"
+    },
+    {
+      "method": "GET",
+      "path": "/api/apartments/summary",
+      "access": "anyUser",
+      "refusal": "403"
+    },
+    {
+      "method": "GET",
+      "path": "/api/apartments/{apartmentId}/contacts",
+      "access": "assignedApartment",
+      "refusal": "403"
+    },
+    {
+      "method": "POST",
+      "path": "/api/apartments/{apartmentId}/contacts",
+      "access": "owner",
+      "refusal": "403"
+    },
+    {
+      "method": "GET",
+      "path": "/api/apartments/{apartmentId}/inspections",
+      "access": "staff",
+      "refusal": "403"
+    },
+    {
+      "method": "POST",
+      "path": "/api/apartments/{apartmentId}/inspections",
+      "access": "staff",
+      "refusal": "403"
+    },
+    {
+      "method": "GET",
+      "path": "/api/apartments/{apartmentId}/notes",
+      "access": "staff",
+      "refusal": "403"
+    },
+    {
+      "method": "POST",
+      "path": "/api/apartments/{apartmentId}/notes",
+      "access": "staff",
+      "refusal": "403"
+    },
+    {
+      "method": "GET",
+      "path": "/api/apartments/{apartmentId}/tickets",
+      "access": "assignedApartment",
+      "refusal": "emptyList"
+    },
+    {
+      "method": "POST",
+      "path": "/api/apartments/{apartmentId}/tickets",
+      "access": "assignedApartment",
+      "refusal": "403"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/apartments/{id}",
+      "access": "owner",
+      "refusal": "403"
+    },
+    {
+      "method": "GET",
+      "path": "/api/apartments/{id}",
+      "access": "assignedApartment",
+      "refusal": "500"
+    },
+    {
+      "method": "GET",
+      "path": "/api/apartments/{id}/bills",
+      "access": "assignedApartment",
+      "refusal": "403"
+    },
+    {
+      "method": "POST",
+      "path": "/api/apartments/{id}/bills",
+      "access": "assignedApartment",
+      "refusal": "403"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/apartments/{id}/details",
+      "access": "staff",
+      "refusal": "403"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/apartments/{id}/metadata",
+      "access": "owner",
+      "refusal": "403"
+    },
+    {
+      "method": "POST",
+      "path": "/api/apartments/{id}/photos",
+      "access": "assignedApartment",
+      "refusal": "403"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/apartments/{id}/photos/main",
+      "access": "owner",
+      "refusal": "403"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/apartments/{id}/photos/{fileName}",
+      "access": "owner",
+      "refusal": "403"
+    },
+    {
+      "method": "GET",
+      "path": "/api/apartments/{id}/presentation",
+      "access": "public",
+      "refusal": "403"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/apartments/{id}/presentation",
+      "access": "staff",
+      "refusal": "403"
+    },
+    {
+      "method": "GET",
+      "path": "/api/apartments/{id}/protocols",
+      "access": "assignedApartment",
+      "refusal": "emptyList"
+    },
+    {
+      "method": "POST",
+      "path": "/api/apartments/{id}/protocols",
+      "access": "assignedApartment",
+      "refusal": "403"
+    },
+    {
+      "method": "GET",
+      "path": "/api/applications",
+      "access": "staff",
+      "refusal": "403"
+    },
+    {
+      "method": "POST",
+      "path": "/api/applications",
+      "access": "public",
+      "refusal": "403"
+    },
+    {
+      "method": "GET",
+      "path": "/api/applications/counts",
+      "access": "staff",
+      "refusal": "403"
+    },
+    {
+      "method": "GET",
+      "path": "/api/applications/files/{fileName}",
+      "access": "staff",
+      "refusal": "403"
+    },
+    {
+      "method": "GET",
+      "path": "/api/audit",
+      "access": "owner",
+      "refusal": "403"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "access": "public",
+      "refusal": "403"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me",
+      "access": "anyUser",
+      "refusal": "403"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/verify-password",
+      "access": "anyUser",
+      "refusal": "403"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bills/{fileName}",
+      "access": "assignedApartment",
+      "refusal": "403"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/bills/{id}",
+      "access": "owner",
+      "refusal": "403"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/bills/{id}/amount",
+      "access": "assignedApartment",
+      "refusal": "403"
+    },
+    {
+      "method": "POST",
+      "path": "/api/bills/{id}/analyze",
+      "access": "staff",
+      "refusal": "403"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/bills/{id}/type",
+      "access": "assignedApartment",
+      "refusal": "403"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/contacts/{id}",
+      "access": "owner",
+      "refusal": "403"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/contacts/{id}",
+      "access": "owner",
+      "refusal": "403"
+    },
+    {
+      "method": "GET",
+      "path": "/api/exchange-rates",
+      "access": "anyUser",
+      "refusal": "403"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/inspections/photos/{photoId}",
+      "access": "staff",
+      "refusal": "403"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/inspections/rows/{rowId}",
+      "access": "staff",
+      "refusal": "403"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/inspections/rows/{rowId}",
+      "access": "staff",
+      "refusal": "403"
+    },
+    {
+      "method": "POST",
+      "path": "/api/inspections/rows/{rowId}/photos",
+      "access": "staff",
+      "refusal": "403"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/inspections/sections/{sectionId}",
+      "access": "staff",
+      "refusal": "403"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/inspections/sections/{sectionId}",
+      "access": "staff",
+      "refusal": "403"
+    },
+    {
+      "method": "POST",
+      "path": "/api/inspections/sections/{sectionId}/rows",
+      "access": "staff",
+      "refusal": "403"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/inspections/{id}",
+      "access": "owner",
+      "refusal": "403"
+    },
+    {
+      "method": "GET",
+      "path": "/api/inspections/{id}",
+      "access": "staff",
+      "refusal": "403"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/inspections/{id}",
+      "access": "staff",
+      "refusal": "403"
+    },
+    {
+      "method": "POST",
+      "path": "/api/inspections/{id}/generate",
+      "access": "staff",
+      "refusal": "403"
+    },
+    {
+      "method": "GET",
+      "path": "/api/inspections/{id}/photos",
+      "access": "staff",
+      "refusal": "403"
+    },
+    {
+      "method": "POST",
+      "path": "/api/inspections/{id}/sections",
+      "access": "staff",
+      "refusal": "403"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/notes/{id}",
+      "access": "staff",
+      "refusal": "403"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/notes/{id}",
+      "access": "staff",
+      "refusal": "403"
+    },
+    {
+      "method": "GET",
+      "path": "/api/tickets",
+      "access": "staff",
+      "refusal": "403"
+    },
+    {
+      "method": "GET",
+      "path": "/api/tickets/photos/{fileName}",
+      "access": "ownTicket",
+      "refusal": "403"
+    },
+    {
+      "method": "GET",
+      "path": "/api/tickets/unread",
+      "access": "staff",
+      "refusal": "403"
+    },
+    {
+      "method": "GET",
+      "path": "/api/tickets/unread/count",
+      "access": "staff",
+      "refusal": "403"
+    },
+    {
+      "method": "GET",
+      "path": "/api/tickets/{id}",
+      "access": "ownTicket",
+      "refusal": "403"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/tickets/{id}",
+      "access": "staff",
+      "refusal": "403"
+    },
+    {
+      "method": "POST",
+      "path": "/api/tickets/{id}/photos",
+      "access": "ownTicket",
+      "refusal": "403"
+    },
+    {
+      "method": "POST",
+      "path": "/api/tickets/{id}/read",
+      "access": "staff",
+      "refusal": "403"
+    },
+    {
+      "method": "GET",
+      "path": "/api/users",
+      "access": "owner",
+      "refusal": "403"
+    },
+    {
+      "method": "POST",
+      "path": "/api/users",
+      "access": "owner",
+      "refusal": "403"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/users/{id}",
+      "access": "owner",
+      "refusal": "403"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/users/{id}/apartment",
+      "access": "owner",
+      "refusal": "403"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/users/{id}/email",
+      "access": "owner",
+      "refusal": "403"
+    }
+  ]
+}

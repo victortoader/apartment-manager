@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from './AuthContext';
+import { roles } from './vocabulary';
 
 const API = process.env.REACT_APP_API_URL || '';
 
@@ -156,9 +157,9 @@ function UserManagement() {
             required
           />
           <select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
-            <option value="OWNER">{t('userManagement.owner')}</option>
-            <option value="ADMIN">{t('userManagement.admin')}</option>
-            <option value="TENANT">{t('userManagement.tenant')}</option>
+            {roles.map(role => (
+              <option key={role.key} value={role.key}>{t(`userManagement.${role.messageKey}`)}</option>
+            ))}
           </select>
           <button type="submit" className="btn-primary">{t('userManagement.createUser')}</button>
         </form>

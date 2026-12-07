@@ -1,4 +1,5 @@
 {
+  "inputRefused": "Not saved: a value is not allowed.",
   "appTitle": "Apartment Manager",
   "loading": "Loading...",
   "logout": "Logout",
@@ -70,11 +71,6 @@
     "applicationsFor": "Applications for",
     "noApplications": "No applications yet.",
     "statusLabel": "Status",
-    "status": {
-      "RENTED": "Rented",
-      "AVAILABLE_IMMEDIATELY": "Available Now",
-      "AVAILABLE_FROM": "Available from"
-    },
     "availableFromDate": "Available From Date"
   },
 
@@ -87,10 +83,6 @@
     "sqm": "sqm",
     "tenant": "Tenant",
     "documents": "Documents",
-    "handoverProtocol": "Handover Protocol",
-    "bills": "Bills",
-    "photos": "Photos",
-    "other": "Other",
     "uploading": "Uploading...",
     "upload": "+ Upload",
     "noDocuments": "No documents uploaded yet.",
@@ -119,9 +111,6 @@
     "username": "Username",
     "password": "Password",
     "email": "Email",
-    "owner": "Owner",
-    "admin": "Admin",
-    "tenant": "Tenant",
     "createUser": "Create User",
     "noApartment": "No apartment",
     "deleteConfirm": "Delete this user?",
@@ -139,17 +128,11 @@
     "describeIssue": "Describe the issue...",
     "submitTicket": "Submit Ticket",
     "addPhotos": "+ Add Photos",
-    "photosSelected": "{{count}} photo(s) selected (max 5)",
+    "photosSelected": "{{count}} photo(s) selected (max {{max}})",
     "noTickets": "No tickets found.",
     "apt": "Apt:",
     "by": "By:",
-    "addPhoto": "+ Photo",
-    "status": {
-      "NEW": "New",
-      "IN_PROGRESS": "In Progress",
-      "DONE": "Done",
-      "REJECTED": "Rejected"
-    }
+    "addPhoto": "+ Photo"
   },
 
   "presentation": {
@@ -177,9 +160,6 @@
   "presentationList": {
     "title": "Our Apartments",
     "subtitle": "Find your perfect home",
-    "rented": "Rented",
-    "availableNow": "Available Immediately",
-    "availableFrom": "Available from",
     "availableFromDate": "Available From Date",
     "status": "Status",
     "viewDetails": "View Details",
@@ -200,123 +180,12 @@
   },
 
   "application": {
+    "requiredName": "Please enter your first or last name",
+    "invalidEmail": "Please enter a valid email address",
     "yes": "Yes",
     "requiredFile": "Please upload a document",
     "pdfOnly": "Only PDF files are allowed",
-    "noFormData": "No form data available",
-    "section": {
-      "property": "Property Details",
-      "mainApplicant": "Main Applicant",
-      "coApplicant": "Co-Applicant",
-      "employmentMain": "Employment — Main Applicant",
-      "employmentCo": "Employment — Co-Applicant",
-      "housingMain": "Current Housing — Main Applicant",
-      "housingCo": "Current Housing — Co-Applicant",
-      "referencesMain": "References — Main Applicant",
-      "referencesCo": "References — Co-Applicant",
-      "additional": "Additional Details",
-      "documents": "Documents & Confirmation"
-    },
-    "property": {
-      "location": "Property / Location",
-      "abaRef": "abaRef No.",
-      "apartment": "Apartment",
-      "rent": "Rent incl. utilities",
-      "indoorParking": "Indoor parking spaces",
-      "outdoorParking": "Outdoor parking spaces",
-      "desiredStart": "Desired move-in date",
-      "licensePlate": "License plate no.",
-      "prevTenant": "Previous tenant",
-      "usage": "Usage (family / secondary / unmarried / shared)"
-    },
-    "main": {
-      "salutation": "Salutation (Mr / Mrs)",
-      "role": "Role (Applicant / Spouse / Partner / Joint guarantor)",
-      "lastName": "Last name",
-      "firstName": "First name",
-      "street": "Street / No.",
-      "city": "ZIP / City",
-      "phonePrivate": "Phone (private)",
-      "phoneBusiness": "Phone (work)",
-      "phoneMobile": "Mobile phone",
-      "email": "Email",
-      "birthDate": "Date of birth",
-      "maritalStatus": "Marital status",
-      "hometown": "Hometown / Country",
-      "residencePermit": "Residence permit (A / B / C / F)"
-    },
-    "co": {
-      "salutation": "Salutation (Mr / Mrs)",
-      "role": "Role (Spouse / Partner / Joint guarantor)",
-      "lastName": "Last name",
-      "firstName": "First name",
-      "street": "Street / No.",
-      "city": "ZIP / City",
-      "phonePrivate": "Phone (private)",
-      "phoneBusiness": "Phone (work)",
-      "phoneMobile": "Mobile phone",
-      "email": "Email",
-      "birthDate": "Date of birth",
-      "maritalStatus": "Marital status",
-      "hometown": "Hometown / Country",
-      "residencePermit": "Residence permit (A / B / C / F)"
-    },
-    "empMain": {
-      "occupation": "Occupation",
-      "employer": "Employer",
-      "employedSince": "Employed since",
-      "income": "Monthly income"
-    },
-    "empCo": {
-      "occupation": "Occupation",
-      "employer": "Employer",
-      "employedSince": "Employed since",
-      "income": "Monthly income"
-    },
-    "housingMain": {
-      "currentLandlord": "Current landlord",
-      "livingSince": "Living there since",
-      "prevRent": "Previous rent",
-      "moveReason": "Reason for moving"
-    },
-    "housingCo": {
-      "currentLandlord": "Current landlord",
-      "livingSince": "Living there since",
-      "prevRent": "Previous rent",
-      "moveReason": "Reason for moving"
-    },
-    "refMain": {
-      "employerName": "Employer reference name",
-      "employerPhone": "Employer reference phone",
-      "employerEmail": "Employer reference email",
-      "landlordName": "Landlord reference name",
-      "landlordPhone": "Landlord reference phone"
-    },
-    "refCo": {
-      "employerName": "Employer reference name",
-      "employerPhone": "Employer reference phone",
-      "employerEmail": "Employer reference email",
-      "landlordName": "Landlord reference name",
-      "landlordPhone": "Landlord reference phone"
-    },
-    "add": {
-      "pets": "Pets (type and number)",
-      "instruments": "Musical instruments (type)",
-      "bankAccount": "Bank account in the name of",
-      "iban": "IBAN no.",
-      "remarks": "Remarks",
-      "nameplate": "Desired nameplate inscription",
-      "adultCount": "Number of adults",
-      "childCount": "Number of children",
-      "childYears": "Birth years of children"
-    },
-    "doc": {
-      "idCopy": "Copy of ID / residence permit",
-      "debtExtract": "Debt enforcement extract (max 3 months old)",
-      "date": "Date",
-      "signatureMain": "Signature — Main applicant",
-      "signatureCo": "Signature — Co-applicant"
-    }
+    "noFormData": "No form data available"
   },
 
   "inspection": {
@@ -348,19 +217,11 @@
     "photoGallery": "Upload Photo",
     "addRow": "+ Add Row",
     "status": "Status",
-    "new": "New",
-    "normal": "Normal",
-    "defect": "Defect",
-    "missing": "Missing",
     "confirmations": "Confirmations",
     "confirmationsPlaceholder": "One confirmation per line",
     "signatures": "Signatures",
     "signatureRole": "Name",
     "signatureName": "Name",
-    "roleMovingIn": "Moving in tenant",
-    "roleMovingOut": "Moving out tenant",
-    "roleAdmin": "Admin",
-    "roleOwner": "Owner",
     "signHere": "Sign here",
     "clearSignature": "Clear",
     "addSignature": "+ Add Signature",
@@ -379,36 +240,7 @@
     "downloadPhotos": "Download Photos",
     "downloadingPhotos": "Downloading...",
     "downloadPhotosFailed": "Photo download failed",
-    "createNew": "New Inspection",
-    "pdf": {
-      "datePrefix": "on",
-      "outTenant": "Moving out Tenant",
-      "inTenant": "Moving in Tenant",
-      "firstName": "First Name",
-      "name": "Name",
-      "address": "Address",
-      "postalCode": "Postal Code",
-      "city": "City",
-      "phone": "Phone",
-      "email": "Email",
-      "property": "Property",
-      "objectNumber": "Object No.",
-      "rentalObject": "Rental Object",
-      "incomingParty": "Incoming Party",
-      "detail": "Detail",
-      "text": "Text",
-      "photos": "Photos",
-      "new": "New",
-      "normal": "Normal",
-      "defect": "Defect",
-      "missing": "Missing",
-      "costShare": "Cost share",
-      "confirmations": "Confirmations",
-      "signatures": "Signatures",
-      "cityPrefix": "City:",
-      "page": "Page",
-      "photoIndex": "Photo Index"
-    }
+    "createNew": "New Inspection"
   },
 
   "auditLog": {

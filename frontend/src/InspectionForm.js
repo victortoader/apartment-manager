@@ -4,14 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from './AuthContext';
 import SignaturePad from './SignaturePad';
 import { prepareImage } from './imageUtils';
+import { defaultSignaturesJson, emptySignature, pdfLabelKeys, rowStatuses, signatureRoles } from './vocabulary';
 
 const API = process.env.REACT_APP_API_URL || '';
-
-const PDF_LABEL_KEYS = [
-  'datePrefix', 'outTenant', 'inTenant', 'firstName', 'name', 'address', 'postalCode', 'city', 'phone',
-  'email', 'property', 'objectNumber', 'rentalObject', 'incomingParty', 'detail', 'text', 'photos', 'new',
-  'normal', 'defect', 'missing', 'costShare', 'confirmations', 'signatures', 'cityPrefix', 'page', 'photoIndex'
-];
 
 function InspectionForm() {
   const { t } = useTranslation();
@@ -49,7 +44,7 @@ function InspectionForm() {
     rentalObject: '',
     incomingParty: '',
     confirmationsJson: '["Der Zustand der Wohnung wurde gemeinsam besichtigt und dokumentiert.","Spätere Mängel sind innerhalb von 7 Tagen schriftlich anzuzeigen."]',
-    signaturesJson: '[{"role":"Moving in tenant","name":"","city":"","signature":""},{"role":"admin","name":"","city":"","signature":""}]',
+    signaturesJson: defaultSignaturesJson(),
     sections: []
   });
 
@@ -262,7 +257,7 @@ function InspectionForm() {
       const saved = await doSaveRef.current();
       if (!saved) { alert(t('inspection.saveFailed')); return; }
       const labels = {};
-      for (const k of PDF_LABEL_KEYS) labels[k] = t(`inspection.pdf.${k}`);
+      for (const k of pdfLabelKeys) labels[k] = t(`inspection.pdf.${k}`);
       const res = await fetch(`${API}/api/inspections/${editId}/generate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...authHeader() },
@@ -305,10 +300,7 @@ function InspectionForm() {
 
   const statusOptions = [
     { value: '', label: '-' },
-    { value: 'new', label: t('inspection.new') },
-    { value: 'normal', label: t('inspection.normal') },
-    { value: 'defect', label: t('inspection.defect') },
-    { value: 'missing', label: t('inspection.missing') }
+    ...rowStatuses.map(status => ({ value: status.key, label: t(`inspection.${status.key}`) }))
   ];
 
   const hasPhotos = (inspection.sections || []).some(s => (s.rows || []).some(r => (r.photos || []).length > 0));
@@ -460,17 +452,18 @@ function InspectionForm() {
           {(() => {
             let sigs;
             try { sigs = JSON.parse(inspection.signaturesJson || '[]'); } catch { sigs = []; }
-            if (!sigs.length) sigs = [{ role: 'Moving in tenant', name: '', city: '', signature: '' }];
+            if (!sigs.length) sigs = [emptySignature()];
             return sigs.map((sig, si) => (
               <div key={si} className="insp-signature-row">
                 <select value={sig.role} onChange={e => {
                   const copy = [...sigs]; copy[si] = { ...copy[si], role: e.target.value };
                   handleChange('signaturesJson', JSON.stringify(copy));
                 }}>
-                  <option value="Moving in tenant">{t('inspection.roleMovingIn')}</option>
-                  <option value="Moving out tenant">{t('inspection.roleMovingOut')}</option>
-                  <option value="admin">{t('inspection.roleAdmin')}</option>
-                  <option value="owner">{t('inspection.roleOwner')}</option>
+                  {signatureRoles.map(role => (
+                    <option key={role.key} value={role.apiValue}>
+                      {t(`inspection.role${role.key[0].toUpperCase()}${role.key.slice(1)}`)}
+                    </option>
+                  ))}
                 </select>
                 <input placeholder={t('inspection.signatureName')} value={sig.name} onChange={e => {
                   const copy = [...sigs]; copy[si] = { ...copy[si], name: e.target.value };
@@ -494,7 +487,7 @@ function InspectionForm() {
           <button className="btn-upload small" onClick={() => {
             let sigs;
             try { sigs = JSON.parse(inspection.signaturesJson || '[]'); } catch { sigs = []; }
-            sigs.push({ role: 'Moving in tenant', name: '', city: '', signature: '' });
+            sigs.push(emptySignature());
             handleChange('signaturesJson', JSON.stringify(sigs));
           }}>{t('inspection.addSignature')}</button>
         </section>

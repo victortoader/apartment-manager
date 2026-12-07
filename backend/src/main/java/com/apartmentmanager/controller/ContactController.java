@@ -6,6 +6,7 @@ import com.apartmentmanager.model.Role;
 import com.apartmentmanager.model.User;
 import com.apartmentmanager.repository.UserRepository;
 import com.apartmentmanager.service.ContactService;
+import com.apartmentmanager.service.Constraints;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -43,7 +44,7 @@ public class ContactController {
                                            @RequestBody Map<String, String> body) {
         String name = body.get("name");
         String value = body.get("value");
-        if (name == null || name.isBlank() || value == null || value.isBlank()) {
+        if (Constraints.missing("contactName", name) || Constraints.missing("contactValue", value)) {
             return ResponseEntity.badRequest().body(Map.of("error", "Name and value are required"));
         }
         Contact contact = contactService.create(apartmentId, name.trim(), value.trim());
@@ -57,7 +58,7 @@ public class ContactController {
                                            @RequestBody Map<String, String> body) {
         String name = body.get("name");
         String value = body.get("value");
-        if (name == null || name.isBlank() || value == null || value.isBlank()) {
+        if (Constraints.missing("contactName", name) || Constraints.missing("contactValue", value)) {
             return ResponseEntity.badRequest().body(Map.of("error", "Name and value are required"));
         }
         Contact contact = contactService.update(id, name.trim(), value.trim());

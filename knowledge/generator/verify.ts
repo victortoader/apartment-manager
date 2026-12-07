@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadStore, repoRoot, select, type Term } from './rdf.ts';
+import { buildPermissions } from './permissions.ts';
 import { buildVocabulary } from './vocabulary.ts';
 
 const vocabulary = buildVocabulary();
@@ -60,10 +61,75 @@ for (const currency of vocabulary.currencies) {
 }
 if (!vocabulary.currencies.some((c) => c.promptExampleOrder !== null)) fail('no currency is given to the model as an example');
 
+// handover protocol: complete in every language, printable, and what the PDF layout expects
+const translated: [string, Record<string, string>][] = [
+  ...vocabulary.rowStatuses.map((s): [string, Record<string, string>] => [`row status "${s.key}"`, s.labels]),
+  ...vocabulary.signatureRoles.map((r): [string, Record<string, string>] => [`signature role "${r.key}"`, r.labels]),
+  ...Object.entries(vocabulary.pdfLabels).map(([key, labels]): [string, Record<string, string>] => [`PDF label "${key}"`, labels]),
+];
+translated.push(
+  ...vocabulary.apartmentStatuses.map((s): [string, Record<string, string>] => [`apartment status "${s.key}"`, s.labels]),
+  ...vocabulary.apartmentStatuses.map((s): [string, Record<string, string>] => [`public words of "${s.key}"`, s.publicLabels]),
+  ...vocabulary.apartmentDocumentKinds.map((k): [string, Record<string, string>] => [`document kind "${k.key}"`, k.labels]),
+);
+for (const field of ['apartmentStatus', 'documentKind', 'documentExtension']) {
+  if (!vocabulary.constraints[field]?.allowed?.length) fail(`constraint on "${field}" has no allowed values`);
+}
+for (const field of ['price', 'rooms', 'area']) {
+  if (vocabulary.constraints[field]?.min === undefined) fail(`constraint on "${field}" has no minimum`);
+}
+translated.push(...vocabulary.ticketStatuses.map((s): [string, Record<string, string>] => [`ticket status "${s.key}"`, s.labels]));
+if (!vocabulary.constraints.ticketStatus?.allowed?.length) fail('constraint on "ticketStatus" has no allowed values');
+if (!vocabulary.constraints.ticketTitle?.required) fail('constraint "ticketTitle" is not marked as required');
+translated.push(
+  ...vocabulary.applicationSections.map((s): [string, Record<string, string>] => [`application section "${s.key}"`, s.labels]),
+  ...vocabulary.applicationFields.map((f): [string, Record<string, string>] => [`application field "${f.name}"`, f.labels]),
+);
+for (const duplicate of duplicates(vocabulary.applicationFields.map((f) => f.name))) fail(`duplicate application field name: ${duplicate}`);
+for (const duplicate of duplicates(vocabulary.applicationFields.map((f) => f.messageKey))) fail(`duplicate application messageKey: ${duplicate}`);
+for (const field of vocabulary.applicationFields) {
+  if (!vocabulary.applicationSections.some((s) => s.key === field.section)) fail(`field "${field.name}" is in an unknown section`);
+}
+for (const role of ['firstName', 'lastName', 'email', 'mobilePhone', 'privatePhone']) {
+  if (vocabulary.applicationFields.filter((f) => f.contactRole === role && f.onForm).length !== 1) fail(`exactly one field on the form must have the contact role "${role}"`);
+}
+for (const field of ['applicantName', 'applicantEmail', 'applicationFile']) {
+  if (!vocabulary.constraints[field]?.required) fail(`constraint "${field}" is not marked as required`);
+}
+if (!vocabulary.constraints.applicantEmail?.pattern) fail('constraint "applicantEmail" has no pattern');
+translated.push(...vocabulary.roles.map((r): [string, Record<string, string>] => [`role "${r.key}"`, r.labels]));
+if (!vocabulary.roles.some((r) => r.mayHaveApartment)) fail('no role can be given an apartment');
+for (const field of ['userName', 'userPassword']) {
+  if (!vocabulary.constraints[field]?.required) fail(`constraint "${field}" is not marked as required`);
+}
+if (!vocabulary.constraints.userRole?.allowed?.length) fail('constraint on "userRole" has no allowed values');
+const routes = buildPermissions().routes;
+for (const duplicate of duplicates(routes.map((r) => `${r.method} ${r.path}`))) fail(`route listed twice or with two accesses: ${duplicate}`);
+const declared = select(loadStore(), 'SELECT (COUNT(?r) AS ?n) WHERE { ?r a :Route }')[0].get('n') as Term;
+if (Number(declared.value) !== routes.length) fail('a route lacks its method, path or a known access');
+if (!vocabulary.constraints.applicationExtension?.allowed?.length) fail('constraint on "applicationExtension" has no allowed values');
+for (const field of ['contactName', 'contactValue', 'noteContent']) {
+  if (!vocabulary.constraints[field]?.required) fail(`constraint "${field}" is not marked as required`);
+}
+for (const [name, labels] of translated) {
+  for (const language of vocabulary.languages) if (!labels[language]?.trim()) fail(`${name} has no text in "${language}"`);
+}
+for (const [key, labels] of Object.entries(vocabulary.pdfLabels)) {
+  for (const [language, label] of Object.entries(labels)) {
+    if ([...label].some((c) => c.charCodeAt(0) > 255)) fail(`PDF label "${key}" in "${language}" has a character the PDF font cannot print`);
+  }
+}
+const statusKeys = vocabulary.rowStatuses.map((s) => s.key).join(',');
+if (statusKeys !== 'new,normal,defect,missing') fail(`the PDF table has the columns new, normal, defect, missing; found ${statusKeys}`);
+for (const key of statusKeys.split(',')) if (!vocabulary.pdfLabels[key]) fail(`row status "${key}" has no PDF label for its column`);
+for (const duplicate of duplicates(vocabulary.signatureRoles.map((r) => r.apiValue))) fail(`duplicate signature role apiValue: ${duplicate}`);
+if (!vocabulary.signatureRoles.some((r) => r.defaultOrder !== null)) fail('a new protocol would start without any signature');
+if (!vocabulary.constraints.rowStatus?.allowed?.length) fail('constraint on "rowStatus" has no allowed values');
+
 // rules: every one the code reads is there, explained and sourced; thresholds are in a sensible order
 const requiredRules = [
   'matchTolerance', 'matchBillAmountAbove', 'matchProofAmountOtherThan', 'typeConfirmedFrom',
-  'confidenceWhenMissing', 'confidenceCapWithoutAmount', 'confidenceHighFrom', 'confidenceMediumFrom',
+  'confidenceWhenMissing', 'confidenceCapWithoutAmount', 'confidenceHighFrom', 'confidenceMediumFrom', 'pdfLabelMaxLength', 'ticketPhotoLimit',
 ];
 for (const key of requiredRules) {
   if (!Number.isFinite(vocabulary.rules[key])) fail(`rule "${key}" is missing or has no number`);
@@ -80,7 +146,7 @@ for (const row of select(store, `SELECT ?rule WHERE { ?rule a :Rule .
 }
 
 // shapes: only the SHACL the generator understands, and every field the backend checks
-const understood = ['NodeShape', 'property', 'path', 'class', 'minInclusive', 'order'];
+const understood = ['NodeShape', 'property', 'path', 'class', 'in', 'minInclusive', 'minCount', 'pattern', 'order'];
 for (const row of select(store, `SELECT DISTINCT ?term WHERE {
   { ?s ?term ?o } UNION { ?s a ?term }
   FILTER (STRSTARTS(STR(?term), "http://www.w3.org/ns/shacl#")) }`)) {
@@ -93,7 +159,17 @@ for (const field of ['documentType', 'billType', 'currency']) {
 if (vocabulary.constraints.amount?.min === undefined) fail('constraint on "amount" has no minimum');
 
 // the generated labels must not also be hand-kept in a locale file: two sources would drift again
-const generatedPaths: string[][] = [['paidBills', 'billTypes'], ['paidBills', 'documentTypes']];
+const generatedPaths: string[][] = [
+  ['paidBills', 'billTypes'], ['paidBills', 'documentTypes'], ['inspection', 'pdf'],
+  ...vocabulary.rowStatuses.map((s) => ['inspection', s.key]),
+  ['tickets', 'status'], ['application', 'section'],
+  ...vocabulary.roles.map((r) => ['userManagement', r.messageKey]),
+  ...vocabulary.applicationFields.map((f) => ['application', ...f.messageKey.split('.')]),
+  ...vocabulary.apartmentStatuses.map((s) => ['apartmentList', 'status', s.key]),
+  ...vocabulary.apartmentStatuses.map((s) => ['presentationList', s.messageKey]),
+  ...vocabulary.apartmentDocumentKinds.map((k) => ['detail', k.messageKey]),
+  ...vocabulary.signatureRoles.map((r) => ['inspection', `role${r.key[0].toUpperCase()}${r.key.slice(1)}`]),
+];
 for (const language of vocabulary.languages) {
   const file = path.join(repoRoot, 'frontend', 'src', 'locales', `${language}.json`);
   const locale = JSON.parse(fs.readFileSync(file, 'utf8'));

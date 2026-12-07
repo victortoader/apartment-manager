@@ -3,6 +3,7 @@ package com.apartmentmanager.controller;
 import com.apartmentmanager.audit.Audited;
 import com.apartmentmanager.model.Note;
 import com.apartmentmanager.service.NoteService;
+import com.apartmentmanager.service.Constraints;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -30,7 +31,7 @@ public class NoteController {
     public ResponseEntity<?> createNote(@PathVariable Long apartmentId,
                                         @RequestBody Map<String, String> body) {
         String content = body.get("content");
-        if (content == null || content.isBlank()) {
+        if (Constraints.missing("noteContent", content)) {
             return ResponseEntity.badRequest().body(Map.of("error", "Content is required"));
         }
         Note note = noteService.create(apartmentId, content.trim());
@@ -43,7 +44,7 @@ public class NoteController {
     public ResponseEntity<?> updateNote(@PathVariable Long id,
                                         @RequestBody Map<String, String> body) {
         String content = body.get("content");
-        if (content == null || content.isBlank()) {
+        if (Constraints.missing("noteContent", content)) {
             return ResponseEntity.badRequest().body(Map.of("error", "Content is required"));
         }
         Note note = noteService.update(id, content.trim());

@@ -4,6 +4,7 @@ import com.apartmentmanager.audit.Audited;
 import com.apartmentmanager.model.Role;
 import com.apartmentmanager.model.User;
 import com.apartmentmanager.service.UserService;
+import com.apartmentmanager.service.Vocabulary;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -33,12 +34,23 @@ public class UserManagementController {
             String username = body.get("username");
             String password = body.get("password");
             String email = body.get("email");
-            Role role = Role.valueOf(body.get("role"));
+            String requestedRole = body.get("role");
+            if (isBlank(username) || isBlank(password)) {
+                return ResponseEntity.badRequest().body(Map.of("error", "Username and password are required"));
+            }
+            if (requestedRole == null || !Vocabulary.get().allowed("userRole").contains(requestedRole)) {
+                return ResponseEntity.badRequest().body(Map.of("error", "Unknown role"));
+            }
+            Role role = Role.valueOf(requestedRole);
             User user = userService.createUser(username, password, role, email);
             return ResponseEntity.ok(user);
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
     }
 
     @Audited(action = "APARTMENT_ASSIGNED", message = "Assigned apartment #{body['apartmentId']} to user #{id} '{result.username}'")
