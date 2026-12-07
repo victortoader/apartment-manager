@@ -1,4 +1,5 @@
 {
+  "inputRefused": "Nicht gespeichert: Ein Wert ist nicht zulässig.",
   "appTitle": "Wohnungsmanager",
   "loading": "Laden...",
   "logout": "Abmelden",
@@ -66,11 +67,6 @@
     "noMetadata": "Noch keine Metadaten-Einträge.",
     "metadataPlaceholder": "z.B. Mietername, Vertragsnummer, Abrechnungscode...",
     "statusLabel": "Status",
-    "status": {
-      "RENTED": "Vermietet",
-      "AVAILABLE_IMMEDIATELY": "Sofort frei",
-      "AVAILABLE_FROM": "Verfügbar ab"
-    },
     "availableFromDate": "Verfügbar ab Datum"
   },
 
@@ -83,10 +79,6 @@
     "sqm": "m²",
     "tenant": "Mieter",
     "documents": "Dokumente",
-    "handoverProtocol": "Übergabeprotokoll",
-    "bills": "Rechnungen",
-    "photos": "Fotos",
-    "other": "Sonstiges",
     "uploading": "Hochladen...",
     "upload": "+ Hochladen",
     "noDocuments": "Noch keine Dokumente hochgeladen.",
@@ -114,9 +106,6 @@
     "username": "Benutzername",
     "password": "Passwort",
     "email": "E-Mail",
-    "owner": "Eigentümer",
-    "admin": "Administrator",
-    "tenant": "Mieter",
     "createUser": "Benutzer erstellen",
     "noApartment": "Keine Wohnung",
     "deleteConfirm": "Diesen Benutzer löschen?",
@@ -134,17 +123,11 @@
     "describeIssue": "Beschreiben Sie das Problem...",
     "submitTicket": "Ticket einreichen",
     "addPhotos": "+ Fotos hinzufügen",
-    "photosSelected": "{{count}} Foto(s) ausgewählt (max. 5)",
+    "photosSelected": "{{count}} Foto(s) ausgewählt (max. {{max}})",
     "noTickets": "Keine Tickets gefunden.",
     "apt": "Wohnung:",
     "by": "Von:",
-    "addPhoto": "+ Foto",
-    "status": {
-      "NEW": "Neu",
-      "IN_PROGRESS": "In Bearbeitung",
-      "DONE": "Erledigt",
-      "REJECTED": "Abgelehnt"
-    }
+    "addPhoto": "+ Foto"
   },
 
   "presentation": {
@@ -198,19 +181,11 @@
     "photoGallery": "Foto hochladen",
     "addRow": "+ Zeile hinzufügen",
     "status": "Status",
-    "new": "Neu",
-    "normal": "Normal",
-    "defect": "Mangel",
-    "missing": "Fehlt",
     "confirmations": "Bestätigungen",
     "confirmationsPlaceholder": "Eine Bestätigung pro Zeile",
     "signatures": "Unterschriften",
     "signatureRole": "Name",
     "signatureName": "Name",
-    "roleMovingIn": "Einziehender Mieter",
-    "roleMovingOut": "Ausziehender Mieter",
-    "roleAdmin": "Admin",
-    "roleOwner": "Eigentümer",
     "signHere": "Hier unterschreiben",
     "clearSignature": "Löschen",
     "addSignature": "+ Unterschrift hinzufügen",
@@ -229,36 +204,7 @@
     "downloadPhotos": "Fotos herunterladen",
     "downloadingPhotos": "Lade herunter...",
     "downloadPhotosFailed": "Foto-Download fehlgeschlagen",
-    "createNew": "Neues Protokoll",
-    "pdf": {
-      "datePrefix": "vom",
-      "outTenant": "Ausziehender Mieter",
-      "inTenant": "Einziehender Mieter",
-      "firstName": "Vorname",
-      "name": "Name",
-      "address": "Adresse",
-      "postalCode": "PLZ",
-      "city": "Ort",
-      "phone": "Telefon",
-      "email": "E-Mail",
-      "property": "Liegenschaft",
-      "objectNumber": "Objekt-Nr.",
-      "rentalObject": "Mietobjekt",
-      "incomingParty": "Einziehende Partei",
-      "detail": "Detail",
-      "text": "Text",
-      "photos": "Bilder",
-      "new": "Neu",
-      "normal": "Normal",
-      "defect": "Mangel",
-      "missing": "Fehlt",
-      "costShare": "Kostenanteil",
-      "confirmations": "Bestaetigungen",
-      "signatures": "Unterschriften",
-      "cityPrefix": "Ort:",
-      "page": "Seite",
-      "photoIndex": "Bildverzeichnis"
-    }
+    "createNew": "Neues Protokoll"
   },
 
   "auditLog": {
@@ -328,9 +274,6 @@
   "presentationList": {
     "title": "Unsere Wohnungen",
     "subtitle": "Finden Sie Ihr perfektes Zuhause",
-    "rented": "Vermietet",
-    "availableNow": "Sofort frei",
-    "availableFrom": "Verfügbar ab",
     "availableFromDate": "Verfügbar ab Datum",
     "status": "Status",
     "viewDetails": "Details anzeigen",
@@ -351,122 +294,11 @@
   },
 
   "application": {
+    "requiredName": "Bitte geben Sie Ihren Vor- oder Nachnamen an",
+    "invalidEmail": "Bitte geben Sie eine gültige E-Mail-Adresse an",
     "yes": "Ja",
     "requiredFile": "Bitte laden Sie ein Dokument hoch",
     "pdfOnly": "Nur PDF-Dateien sind erlaubt",
-    "noFormData": "Keine Formulardaten verfügbar",
-    "section": {
-      "property": "Angaben zur Liegenschaft",
-      "mainApplicant": "Mietinteressent/in",
-      "coApplicant": "Co-Mietinteressent/in",
-      "employmentMain": "Arbeitsverhältnis — Mietinteressent/in",
-      "employmentCo": "Arbeitsverhältnis — Co-Mietinteressent/in",
-      "housingMain": "Derzeitige Wohnsituation — Mietinteressent/in",
-      "housingCo": "Derzeitige Wohnsituation — Co-Mietinteressent/in",
-      "referencesMain": "Referenzen — Mietinteressent/in",
-      "referencesCo": "Referenzen — Co-Mietinteressent/in",
-      "additional": "Zusätzliche Angaben",
-      "documents": "Dokumente & Bestätigung"
-    },
-    "property": {
-      "location": "Liegenschaft/Ort",
-      "abaRef": "abaRef.-Nr.",
-      "apartment": "Wohnung",
-      "rent": "MZ Wohnung inkl. NK",
-      "indoorParking": "Anz. Einstellplätze",
-      "outdoorParking": "Anz. Aussen-Parkplätze",
-      "desiredStart": "Gewünschter Mietbeginn",
-      "licensePlate": "Kontrollschild-Nr.",
-      "prevTenant": "Ex-Mieter",
-      "usage": "Nutzung als (Familienwohnung / Neben-/Zweitwohnung / Wohnung von Unverheirateten / Wohngemeinschaft)"
-    },
-    "main": {
-      "salutation": "Anrede (Herr / Frau)",
-      "role": "Rolle (Mietinteressent/in / Ehepartner/in / Partner/in / Solidarhafter/in)",
-      "lastName": "Familienname",
-      "firstName": "Vorname",
-      "street": "Strasse / Nr.",
-      "city": "PLZ/Ort",
-      "phonePrivate": "Telefon Privat",
-      "phoneBusiness": "Telefon Geschäft",
-      "phoneMobile": "Mobiltelefon",
-      "email": "E-Mail",
-      "birthDate": "Geburtsdatum",
-      "maritalStatus": "Zivilstand",
-      "hometown": "Heimatort/Land",
-      "residencePermit": "Aufenthaltsbewilligung (A / B / C / F)"
-    },
-    "co": {
-      "salutation": "Anrede (Herr / Frau)",
-      "role": "Rolle (Ehepartner/in / Partner/in / Solidarhafter/in)",
-      "lastName": "Familienname",
-      "firstName": "Vorname",
-      "street": "Strasse / Nr.",
-      "city": "PLZ/Ort",
-      "phonePrivate": "Telefon Privat",
-      "phoneBusiness": "Telefon Geschäft",
-      "phoneMobile": "Mobiltelefon",
-      "email": "E-Mail",
-      "birthDate": "Geburtsdatum",
-      "maritalStatus": "Zivilstand",
-      "hometown": "Heimatort/Land",
-      "residencePermit": "Aufenthaltsbewilligung (A / B / C / F)"
-    },
-    "empMain": {
-      "occupation": "Beruf",
-      "employer": "Arbeitgeber",
-      "employedSince": "Dort beschäftigt seit",
-      "income": "Einkommen pro Monat"
-    },
-    "empCo": {
-      "occupation": "Beruf",
-      "employer": "Arbeitgeber",
-      "employedSince": "Dort beschäftigt seit",
-      "income": "Einkommen pro Monat"
-    },
-    "housingMain": {
-      "currentLandlord": "Heutiger Vermieter",
-      "livingSince": "Dort wohnhaft seit",
-      "prevRent": "Bisheriger Mietzins",
-      "moveReason": "Grund für Wechsel"
-    },
-    "housingCo": {
-      "currentLandlord": "Heutiger Vermieter",
-      "livingSince": "Dort wohnhaft seit",
-      "prevRent": "Bisheriger Mietzins",
-      "moveReason": "Grund für Wechsel"
-    },
-    "refMain": {
-      "employerName": "Referenz Name Arbeitgeber",
-      "employerPhone": "Referenz Arbeitgeber Telefon",
-      "employerEmail": "Referenz Arbeitgeber E-Mail",
-      "landlordName": "Referenz Name Vermieter",
-      "landlordPhone": "Referenz Vermieter Telefon"
-    },
-    "refCo": {
-      "employerName": "Referenz Name Arbeitgeber",
-      "employerPhone": "Referenz Arbeitgeber Telefon",
-      "employerEmail": "Referenz Arbeitgeber E-Mail",
-      "landlordName": "Referenz Name Vermieter",
-      "landlordPhone": "Referenz Vermieter Telefon"
-    },
-    "add": {
-      "pets": "Haustiere (Art und Anzahl)",
-      "instruments": "Musikinstrumente (Art)",
-      "bankAccount": "Bankverbindung lautend auf",
-      "iban": "IBAN-Nr.",
-      "remarks": "Bemerkungen",
-      "nameplate": "Gewünschte Beschriftung der Namensschilder",
-      "adultCount": "Personenzahl Erwachsene",
-      "childCount": "Personenzahl Kinder",
-      "childYears": "Geburtsjahre der Kinder"
-    },
-    "doc": {
-      "idCopy": "Kopie des Ausländerausweises / ID",
-      "debtExtract": "Betreibungsauszug (max. 3 Monate alt)",
-      "date": "Datum",
-      "signatureMain": "Unterschrift Mietinteressent/in",
-      "signatureCo": "Unterschrift Co-Mietinteressent/in"
-    }
+    "noFormData": "Keine Formulardaten verfügbar"
   }
 }

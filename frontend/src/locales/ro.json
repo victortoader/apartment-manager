@@ -1,4 +1,5 @@
 {
+  "inputRefused": "Nu s-a salvat: o valoare nu este permisă.",
   "appTitle": "Manager Apartamente",
   "loading": "Se încarcă...",
   "logout": "Deconectare",
@@ -66,11 +67,6 @@
     "noMetadata": "Încă nicio intrare de metadate.",
     "metadataPlaceholder": "ex. nume chiriaș, număr contract, cod facturare...",
     "statusLabel": "Status",
-    "status": {
-      "RENTED": "Închiriat",
-      "AVAILABLE_IMMEDIATELY": "Disponibil imediat",
-      "AVAILABLE_FROM": "Disponibil din"
-    },
     "availableFromDate": "Disponibil din data"
   },
 
@@ -83,10 +79,6 @@
     "sqm": "m²",
     "tenant": "Chiriaș",
     "documents": "Documente",
-    "handoverProtocol": "Protocol de predare-primire",
-    "bills": "Facturi",
-    "photos": "Fotografii",
-    "other": "Altele",
     "uploading": "Se încarcă...",
     "upload": "+ Încarcă",
     "noDocuments": "Încă niciun document încărcat.",
@@ -114,9 +106,6 @@
     "username": "Nume de utilizator",
     "password": "Parolă",
     "email": "Email",
-    "owner": "Proprietar",
-    "admin": "Administrator",
-    "tenant": "Chiriaș",
     "createUser": "Creează utilizator",
     "noApartment": "Niciun apartament",
     "deleteConfirm": "Ștergeți acest utilizator?",
@@ -134,17 +123,11 @@
     "describeIssue": "Descrieți problema...",
     "submitTicket": "Trimite tichet",
     "addPhotos": "+ Adaugă fotografii",
-    "photosSelected": "{{count}} fotografii selectate (max 5)",
+    "photosSelected": "{{count}} fotografii selectate (max {{max}})",
     "noTickets": "Niciun tichet găsit.",
     "apt": "Apart.:",
     "by": "De:",
-    "addPhoto": "+ Fotografie",
-    "status": {
-      "NEW": "Nou",
-      "IN_PROGRESS": "În lucru",
-      "DONE": "Finalizat",
-      "REJECTED": "Respins"
-    }
+    "addPhoto": "+ Fotografie"
   },
 
   "presentation": {
@@ -198,19 +181,11 @@
     "photoGallery": "Încarcă foto",
     "addRow": "+ Adaugă rând",
     "status": "Status",
-    "new": "Nou",
-    "normal": "Normal",
-    "defect": "Defect",
-    "missing": "Lipsește",
     "confirmations": "Confirmări",
     "confirmationsPlaceholder": "O confirmare pe linie",
     "signatures": "Semnături",
     "signatureRole": "Nume",
     "signatureName": "Nume",
-    "roleMovingIn": "Chiriaș care se mută în",
-    "roleMovingOut": "Chiriaș care se mută afară",
-    "roleAdmin": "Administrator",
-    "roleOwner": "Proprietar",
     "signHere": "Semnează aici",
     "clearSignature": "Șterge",
     "addSignature": "+ Adaugă semnătură",
@@ -229,36 +204,7 @@
     "downloadPhotos": "Descarcă fotografiile",
     "downloadingPhotos": "Descărcare...",
     "downloadPhotosFailed": "Descărcarea fotografiilor a eșuat",
-    "createNew": "Inspecție nouă",
-    "pdf": {
-      "datePrefix": "din",
-      "outTenant": "Chirias care se muta afara",
-      "inTenant": "Chirias care se muta in",
-      "firstName": "Prenume",
-      "name": "Nume",
-      "address": "Adresa",
-      "postalCode": "Cod postal",
-      "city": "Oras",
-      "phone": "Telefon",
-      "email": "Email",
-      "property": "Proprietate",
-      "objectNumber": "Nr. obiect",
-      "rentalObject": "Obiect inchiriere",
-      "incomingParty": "Partea care intra",
-      "detail": "Detaliu",
-      "text": "Text",
-      "photos": "Foto",
-      "new": "Nou",
-      "normal": "Normal",
-      "defect": "Defect",
-      "missing": "Lipseste",
-      "costShare": "Cota parte",
-      "confirmations": "Confirmari",
-      "signatures": "Semnaturi",
-      "cityPrefix": "Oras:",
-      "page": "Pagina",
-      "photoIndex": "Index foto"
-    }
+    "createNew": "Inspecție nouă"
   },
 
   "auditLog": {
@@ -328,9 +274,6 @@
   "presentationList": {
     "title": "Apartamentele Noastre",
     "subtitle": "Găsește-ți casa perfectă",
-    "rented": "Închiriat",
-    "availableNow": "Disponibil imediat",
-    "availableFrom": "Disponibil din",
     "availableFromDate": "Disponibil din data de",
     "status": "Stare",
     "viewDetails": "Vezi detalii",
@@ -351,122 +294,11 @@
   },
 
   "application": {
+    "requiredName": "Introduceți prenumele sau numele",
+    "invalidEmail": "Introduceți o adresă de e-mail validă",
     "yes": "Da",
     "requiredFile": "Vă rugăm să încărcați un document",
     "pdfOnly": "Doar fișierele PDF sunt permise",
-    "noFormData": "Nu există date de formular disponibile",
-    "section": {
-      "property": "Detalii proprietate",
-      "mainApplicant": "Solicitant principal",
-      "coApplicant": "Co-solicitant",
-      "employmentMain": "Ocupație — Solicitant principal",
-      "employmentCo": "Ocupație — Co-solicitant",
-      "housingMain": "Locuință actuală — Solicitant principal",
-      "housingCo": "Locuință actuală — Co-solicitant",
-      "referencesMain": "Referințe — Solicitant principal",
-      "referencesCo": "Referințe — Co-solicitant",
-      "additional": "Detalii suplimentare",
-      "documents": "Documente & Confirmare"
-    },
-    "property": {
-      "location": "Proprietate / Locație",
-      "abaRef": "Nr. abaRef",
-      "apartment": "Apartament",
-      "rent": "Chirie incl. utilități",
-      "indoorParking": "Locuri parcare interioare",
-      "outdoorParking": "Locuri parcare exterioare",
-      "desiredStart": "Data de începere dorită",
-      "licensePlate": "Nr. de înmatriculare",
-      "prevTenant": "Fost chiriaș",
-      "usage": "Utilizare (familial / secundar / necăsătoriți / locuință comună)"
-    },
-    "main": {
-      "salutation": "Domnul / Doamna",
-      "role": "Rol (Solicitant / Soț/Soție / Partener / Garant solidar)",
-      "lastName": "Nume de familie",
-      "firstName": "Prenume",
-      "street": "Strada / Nr.",
-      "city": "CP / Localitate",
-      "phonePrivate": "Telefon privat",
-      "phoneBusiness": "Telefon serviciu",
-      "phoneMobile": "Telefon mobil",
-      "email": "Email",
-      "birthDate": "Data nașterii",
-      "maritalStatus": "Stare civilă",
-      "hometown": "Localitatea de origine / Țara",
-      "residencePermit": "Permis de ședere (A / B / C / F)"
-    },
-    "co": {
-      "salutation": "Domnul / Doamna",
-      "role": "Rol (Soț/Soție / Partener / Garant solidar)",
-      "lastName": "Nume de familie",
-      "firstName": "Prenume",
-      "street": "Strada / Nr.",
-      "city": "CP / Localitate",
-      "phonePrivate": "Telefon privat",
-      "phoneBusiness": "Telefon serviciu",
-      "phoneMobile": "Telefon mobil",
-      "email": "Email",
-      "birthDate": "Data nașterii",
-      "maritalStatus": "Stare civilă",
-      "hometown": "Localitatea de origine / Țara",
-      "residencePermit": "Permis de ședere (A / B / C / F)"
-    },
-    "empMain": {
-      "occupation": "Ocupație",
-      "employer": "Angajator",
-      "employedSince": "Angajat din",
-      "income": "Venit lunar"
-    },
-    "empCo": {
-      "occupation": "Ocupație",
-      "employer": "Angajator",
-      "employedSince": "Angajat din",
-      "income": "Venit lunar"
-    },
-    "housingMain": {
-      "currentLandlord": "Proprietar actual",
-      "livingSince": "Locuiește acolo din",
-      "prevRent": "Chiria anterioară",
-      "moveReason": "Motivul mutării"
-    },
-    "housingCo": {
-      "currentLandlord": "Proprietar actual",
-      "livingSince": "Locuiește acolo din",
-      "prevRent": "Chiria anterioară",
-      "moveReason": "Motivul mutării"
-    },
-    "refMain": {
-      "employerName": "Referință angajator nume",
-      "employerPhone": "Referință angajator telefon",
-      "employerEmail": "Referință angajator email",
-      "landlordName": "Referință proprietar nume",
-      "landlordPhone": "Referință proprietar telefon"
-    },
-    "refCo": {
-      "employerName": "Referință angajator nume",
-      "employerPhone": "Referință angajator telefon",
-      "employerEmail": "Referință angajator email",
-      "landlordName": "Referință proprietar nume",
-      "landlordPhone": "Referință proprietar telefon"
-    },
-    "add": {
-      "pets": "Animale de companie (tip și număr)",
-      "instruments": "Instrumente muzicale (tip)",
-      "bankAccount": "Cont bancar pe numele",
-      "iban": "IBAN",
-      "remarks": "Observații",
-      "nameplate": "Inscripția dorită pe plăcuța nominală",
-      "adultCount": "Număr de adulți",
-      "childCount": "Număr de copii",
-      "childYears": "Anii de naștere ai copiilor"
-    },
-    "doc": {
-      "idCopy": "Copie act de identitate / permis de ședere",
-      "debtExtract": "Extras de executare silită (max 3 luni)",
-      "date": "Data",
-      "signatureMain": "Semnătură — Solicitant principal",
-      "signatureCo": "Semnătură — Co-solicitant"
-    }
+    "noFormData": "Nu există date de formular disponibile"
   }
 }

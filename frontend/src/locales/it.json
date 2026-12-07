@@ -1,4 +1,5 @@
 {
+  "inputRefused": "Non salvato: un valore non è consentito.",
   "appTitle": "Gestore Appartamenti",
   "loading": "Caricamento...",
   "logout": "Disconnetti",
@@ -66,11 +67,6 @@
     "noMetadata": "Nessun metadato ancora.",
     "metadataPlaceholder": "es. nome inquilino, numero contratto, codice fatturazione...",
     "statusLabel": "Stato",
-    "status": {
-      "RENTED": "Affittato",
-      "AVAILABLE_IMMEDIATELY": "Disponibile subito",
-      "AVAILABLE_FROM": "Disponibile dal"
-    },
     "availableFromDate": "Disponibile dal"
   },
 
@@ -83,10 +79,6 @@
     "sqm": "m²",
     "tenant": "Inquilino",
     "documents": "Documenti",
-    "handoverProtocol": "Verbale di consegna",
-    "bills": "Bollette",
-    "photos": "Foto",
-    "other": "Altro",
     "uploading": "Caricamento...",
     "upload": "+ Carica",
     "noDocuments": "Nessun documento caricato ancora.",
@@ -114,9 +106,6 @@
     "username": "Nome utente",
     "password": "Password",
     "email": "Email",
-    "owner": "Proprietario",
-    "admin": "Amministratore",
-    "tenant": "Inquilino",
     "createUser": "Crea utente",
     "noApartment": "Nessun appartamento",
     "deleteConfirm": "Eliminare questo utente?",
@@ -134,17 +123,11 @@
     "describeIssue": "Descrivi il problema...",
     "submitTicket": "Invia ticket",
     "addPhotos": "+ Aggiungi foto",
-    "photosSelected": "{{count}} foto selezionate (max 5)",
+    "photosSelected": "{{count}} foto selezionate (max {{max}})",
     "noTickets": "Nessun ticket trovato.",
     "apt": "App.:",
     "by": "Di:",
-    "addPhoto": "+ Foto",
-    "status": {
-      "NEW": "Nuovo",
-      "IN_PROGRESS": "In corso",
-      "DONE": "Fatto",
-      "REJECTED": "Rifiutato"
-    }
+    "addPhoto": "+ Foto"
   },
 
   "presentation": {
@@ -198,19 +181,11 @@
     "photoGallery": "Carica foto",
     "addRow": "+ Aggiungi riga",
     "status": "Stato",
-    "new": "Nuovo",
-    "normal": "Normale",
-    "defect": "Difetto",
-    "missing": "Mancante",
     "confirmations": "Conferme",
     "confirmationsPlaceholder": "Una conferma per riga",
     "signatures": "Firme",
     "signatureRole": "Nome",
     "signatureName": "Nome",
-    "roleMovingIn": "Inquilino in entrata",
-    "roleMovingOut": "Inquilino in uscita",
-    "roleAdmin": "Amministratore",
-    "roleOwner": "Proprietario",
     "signHere": "Firma qui",
     "clearSignature": "Cancella",
     "addSignature": "+ Aggiungi firma",
@@ -229,36 +204,7 @@
     "downloadPhotos": "Scarica foto",
     "downloadingPhotos": "Download...",
     "downloadPhotosFailed": "Download foto fallito",
-    "createNew": "Nuova ispezione",
-    "pdf": {
-      "datePrefix": "del",
-      "outTenant": "Inquilino in uscita",
-      "inTenant": "Inquilino in entrata",
-      "firstName": "Nome",
-      "name": "Cognome",
-      "address": "Indirizzo",
-      "postalCode": "CAP",
-      "city": "Città",
-      "phone": "Telefono",
-      "email": "Email",
-      "property": "Proprietà",
-      "objectNumber": "N. oggetto",
-      "rentalObject": "Oggetto locato",
-      "incomingParty": "Parte entrante",
-      "detail": "Dettaglio",
-      "text": "Testo",
-      "photos": "Foto",
-      "new": "Nuovo",
-      "normal": "Normale",
-      "defect": "Difetto",
-      "missing": "Mancante",
-      "costShare": "Quota parte",
-      "confirmations": "Conferme",
-      "signatures": "Firme",
-      "cityPrefix": "Città:",
-      "page": "Pagina",
-      "photoIndex": "Indice foto"
-    }
+    "createNew": "Nuova ispezione"
   },
 
   "auditLog": {
@@ -328,9 +274,6 @@
   "presentationList": {
     "title": "I Nostri Appartamenti",
     "subtitle": "Trova la tua casa perfetta",
-    "rented": "Affittato",
-    "availableNow": "Disponibile subito",
-    "availableFrom": "Disponibile dal",
     "availableFromDate": "Disponibile dal",
     "status": "Stato",
     "viewDetails": "Vedi dettagli",
@@ -351,122 +294,11 @@
   },
 
   "application": {
+    "requiredName": "Inserisca il nome o il cognome",
+    "invalidEmail": "Inserisca un indirizzo e-mail valido",
     "yes": "Sì",
     "requiredFile": "Carica un documento",
     "pdfOnly": "Sono consentiti solo file PDF",
-    "noFormData": "Nessun dato del modulo disponibile",
-    "section": {
-      "property": "Dettagli della proprietà",
-      "mainApplicant": "Richiedente principale",
-      "coApplicant": "Co-richiedente",
-      "employmentMain": "Occupazione — Richiedente principale",
-      "employmentCo": "Occupazione — Co-richiedente",
-      "housingMain": "Abitazione attuale — Richiedente principale",
-      "housingCo": "Abitazione attuale — Co-richiedente",
-      "referencesMain": "Referenze — Richiedente principale",
-      "referencesCo": "Referenze — Co-richiedente",
-      "additional": "Dettagli aggiuntivi",
-      "documents": "Documenti & Conferma"
-    },
-    "property": {
-      "location": "Proprietà / Luogo",
-      "abaRef": "N. abaRef",
-      "apartment": "Appartamento",
-      "rent": "Affitto spese incluse",
-      "indoorParking": "Posti auto coperti",
-      "outdoorParking": "Posti auto scoperti",
-      "desiredStart": "Data di inizio desiderata",
-      "licensePlate": "N. targa",
-      "prevTenant": "Ex inquilino",
-      "usage": "Uso (familiare / secondario / non coniugati / cohousing)"
-    },
-    "main": {
-      "salutation": "Titolo (Sig. / Sig.ra)",
-      "role": "Ruolo (Richiedente / Coniuge / Partner / Garante solidale)",
-      "lastName": "Cognome",
-      "firstName": "Nome",
-      "street": "Via / N.",
-      "city": "CAP / Località",
-      "phonePrivate": "Telefono privato",
-      "phoneBusiness": "Telefono lavoro",
-      "phoneMobile": "Cellulare",
-      "email": "Email",
-      "birthDate": "Data di nascita",
-      "maritalStatus": "Stato civile",
-      "hometown": "Luogo d'origine / Paese",
-      "residencePermit": "Permesso di soggiorno (A / B / C / F)"
-    },
-    "co": {
-      "salutation": "Titolo (Sig. / Sig.ra)",
-      "role": "Ruolo (Coniuge / Partner / Garante solidale)",
-      "lastName": "Cognome",
-      "firstName": "Nome",
-      "street": "Via / N.",
-      "city": "CAP / Località",
-      "phonePrivate": "Telefono privato",
-      "phoneBusiness": "Telefono lavoro",
-      "phoneMobile": "Cellulare",
-      "email": "Email",
-      "birthDate": "Data di nascita",
-      "maritalStatus": "Stato civile",
-      "hometown": "Luogo d'origine / Paese",
-      "residencePermit": "Permesso di soggiorno (A / B / C / F)"
-    },
-    "empMain": {
-      "occupation": "Professione",
-      "employer": "Datore di lavoro",
-      "employedSince": "Impiegato dal",
-      "income": "Reddito mensile"
-    },
-    "empCo": {
-      "occupation": "Professione",
-      "employer": "Datore di lavoro",
-      "employedSince": "Impiegato dal",
-      "income": "Reddito mensile"
-    },
-    "housingMain": {
-      "currentLandlord": "Proprietario attuale",
-      "livingSince": "Vi abita dal",
-      "prevRent": "Affitto precedente",
-      "moveReason": "Motivo del cambio"
-    },
-    "housingCo": {
-      "currentLandlord": "Proprietario attuale",
-      "livingSince": "Vi abita dal",
-      "prevRent": "Affitto precedente",
-      "moveReason": "Motivo del cambio"
-    },
-    "refMain": {
-      "employerName": "Referenza datore di lavoro nome",
-      "employerPhone": "Referenza datore di lavoro telefono",
-      "employerEmail": "Referenza datore di lavoro email",
-      "landlordName": "Referenza proprietario nome",
-      "landlordPhone": "Referenza proprietario telefono"
-    },
-    "refCo": {
-      "employerName": "Referenza datore di lavoro nome",
-      "employerPhone": "Referenza datore di lavoro telefono",
-      "employerEmail": "Referenza datore di lavoro email",
-      "landlordName": "Referenza proprietario nome",
-      "landlordPhone": "Referenza proprietario telefono"
-    },
-    "add": {
-      "pets": "Animali domestici (tipo e numero)",
-      "instruments": "Strumenti musicali (tipo)",
-      "bankAccount": "Conto corrente intestato a",
-      "iban": "N. IBAN",
-      "remarks": "Osservazioni",
-      "nameplate": "Scritta desiderata sulla targhetta",
-      "adultCount": "Numero di adulti",
-      "childCount": "Numero di bambini",
-      "childYears": "Anni di nascita dei bambini"
-    },
-    "doc": {
-      "idCopy": "Copia del documento d'identità / permesso di soggiorno",
-      "debtExtract": "Estratto esecutivo (max 3 mesi)",
-      "date": "Data",
-      "signatureMain": "Firma — Richiedente principale",
-      "signatureCo": "Firma — Co-richiedente"
-    }
+    "noFormData": "Nessun dato del modulo disponibile"
   }
 }

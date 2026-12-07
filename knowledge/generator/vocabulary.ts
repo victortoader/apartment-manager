@@ -29,9 +29,55 @@ export interface Currency {
   promptExampleOrder: number | null;
 }
 
+export interface RowStatus {
+  key: string;
+  labels: Record<string, string>;
+}
+
+export interface SignatureRole {
+  key: string;
+  apiValue: string;
+  defaultOrder: number | null;
+  labels: Record<string, string>;
+}
+
+export interface ApartmentStatus {
+  key: string;
+  messageKey: string;
+  publicOrder: number;
+  requiresDate: boolean;
+  labels: Record<string, string>;
+  publicLabels: Record<string, string>;
+}
+
+export interface ApartmentDocumentKind {
+  key: string;
+  messageKey: string;
+  labels: Record<string, string>;
+}
+
 export interface Constraint {
   allowed?: string[];
   min?: number;
+  required?: boolean;
+  pattern?: string;
+}
+
+export interface Role {
+  key: string;
+  messageKey: string;
+  mayHaveApartment: boolean;
+  labels: Record<string, string>;
+}
+
+export interface ApplicationField {
+  name: string;
+  section: string;
+  messageKey: string;
+  type: string | null;
+  onForm: boolean;
+  contactRole: string | null;
+  labels: Record<string, string>;
 }
 
 export interface Vocabulary {
@@ -40,6 +86,15 @@ export interface Vocabulary {
   documentTypes: DocumentType[];
   billTypes: BillType[];
   currencies: Currency[];
+  rowStatuses: RowStatus[];
+  signatureRoles: SignatureRole[];
+  pdfLabels: Record<string, Record<string, string>>;
+  apartmentStatuses: ApartmentStatus[];
+  apartmentDocumentKinds: ApartmentDocumentKind[];
+  ticketStatuses: RowStatus[];
+  applicationSections: RowStatus[];
+  applicationFields: ApplicationField[];
+  roles: Role[];
   rules: Record<string, number>;
   constraints: Record<string, Constraint>;
 }
@@ -85,9 +140,9 @@ function readRules(store: Store): Record<string, number> {
 
 /** The property shapes of shapes.ttl: the allowed values (sh:class) or the minimum (sh:minInclusive) of each field. */
 function readConstraints(store: Store): Record<string, Constraint> {
-  const rows = select(store, `SELECT ?path ?class ?min WHERE {
+  const rows = select(store, `SELECT ?path ?class ?min ?in ?count ?pattern WHERE {
     ?shape a sh:NodeShape ; sh:property ?property . ?property sh:path ?path .
-    OPTIONAL { ?property sh:class ?class } OPTIONAL { ?property sh:minInclusive ?min }
+    OPTIONAL { ?property sh:class ?class } OPTIONAL { ?property sh:minInclusive ?min } OPTIONAL { ?property sh:in ?in } OPTIONAL { ?property sh:minCount ?count } OPTIONAL { ?property sh:pattern ?pattern }
   } ORDER BY ?path`);
   const constraints: Record<string, Constraint> = {};
   for (const row of rows) {
@@ -101,6 +156,12 @@ function readConstraints(store: Store): Record<string, Constraint> {
       } ORDER BY ?order`).map((item) => (item.get('value') as Term).value);
     }
     if (min) constraint.min = Number(min.value);
+    const values = row.get('in') as Term | undefined;
+    if (values) constraint.allowed = readList(store, values);
+    const count = row.get('count') as Term | undefined;
+    if (count && Number(count.value) > 0) constraint.required = true;
+    const pattern = row.get('pattern') as Term | undefined;
+    if (pattern) constraint.pattern = pattern.value;
     constraints[field] = constraint;
   }
   return constraints;
@@ -143,12 +204,84 @@ export function buildVocabulary(): Vocabulary {
     };
   });
 
+  const rowStatuses = individuals(store, 'RowStatus').map(({ subject }) => ({
+    key: one(store, subject, iri('key')),
+    labels: inLanguageOrder(byLanguage(store, subject, PREF_LABEL), languages),
+  }));
+
+  const signatureRoles = individuals(store, 'SignatureRole').map(({ subject }) => {
+    const preset = objects(store, subject, iri('defaultOrder'))[0];
+    return {
+      key: one(store, subject, iri('key')),
+      apiValue: one(store, subject, iri('apiValue')),
+      defaultOrder: preset ? Number(preset.value) : null,
+      labels: inLanguageOrder(byLanguage(store, subject, PREF_LABEL), languages),
+    };
+  });
+
+  const pdfLabels = Object.fromEntries(individuals(store, 'PdfLabel').map(({ subject }) => [
+    one(store, subject, iri('key')),
+    inLanguageOrder(byLanguage(store, subject, iri('pdfLabel')), languages),
+  ]));
+
+  const apartmentStatuses = individuals(store, 'ApartmentStatus').map(({ subject }) => ({
+    key: one(store, subject, iri('key')),
+    messageKey: one(store, subject, iri('messageKey')),
+    publicOrder: Number(one(store, subject, iri('publicOrder'))),
+    requiresDate: flag(subject, 'requiresDate'),
+    labels: inLanguageOrder(byLanguage(store, subject, PREF_LABEL), languages),
+    publicLabels: inLanguageOrder(byLanguage(store, subject, iri('publicLabel')), languages),
+  }));
+
+  const apartmentDocumentKinds = individuals(store, 'ApartmentDocumentKind').map(({ subject }) => ({
+    key: one(store, subject, iri('key')),
+    messageKey: one(store, subject, iri('messageKey')),
+    labels: inLanguageOrder(byLanguage(store, subject, PREF_LABEL), languages),
+  }));
+
+  const ticketStatuses = individuals(store, 'TicketStatus').map(({ subject }) => ({
+    key: one(store, subject, iri('key')),
+    labels: inLanguageOrder(byLanguage(store, subject, PREF_LABEL), languages),
+  }));
+
+  const applicationSections = individuals(store, 'ApplicationSection').map(({ subject }) => ({
+    key: one(store, subject, iri('key')),
+    labels: inLanguageOrder(byLanguage(store, subject, PREF_LABEL), languages),
+  }));
+
+  const optional = (subject: Term, predicate: string) => objects(store, subject, iri(predicate))[0]?.value ?? null;
+  const applicationFields = individuals(store, 'ApplicationField').map(({ subject }) => ({
+    name: one(store, subject, iri('key')),
+    section: one(store, objects(store, subject, iri('section'))[0], iri('key')),
+    messageKey: one(store, subject, iri('messageKey')),
+    type: optional(subject, 'inputType'),
+    onForm: optional(subject, 'onForm') !== 'false',
+    contactRole: optional(subject, 'contactRole'),
+    labels: inLanguageOrder(byLanguage(store, subject, PREF_LABEL), languages),
+  }));
+
+  const roles = individuals(store, 'Role').map(({ subject }) => ({
+    key: one(store, subject, iri('key')),
+    messageKey: one(store, subject, iri('messageKey')),
+    mayHaveApartment: flag(subject, 'mayHaveApartment'),
+    labels: inLanguageOrder(byLanguage(store, subject, PREF_LABEL), languages),
+  }));
+
   return {
     _generated: generatedNote,
     languages,
     documentTypes,
     billTypes,
     currencies,
+    rowStatuses,
+    signatureRoles,
+    pdfLabels,
+    apartmentStatuses,
+    apartmentDocumentKinds,
+    ticketStatuses,
+    applicationSections,
+    applicationFields,
+    roles,
     rules: readRules(store),
     constraints: readConstraints(store),
   };

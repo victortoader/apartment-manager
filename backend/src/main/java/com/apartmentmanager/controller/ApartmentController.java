@@ -28,6 +28,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.time.LocalDate;
+import com.apartmentmanager.model.ApartmentStatus;
+import com.apartmentmanager.service.ApartmentConstraints;
 import java.util.List;
 
 @RestController
@@ -99,6 +102,8 @@ public class ApartmentController {
     @PostMapping
     @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public Apartment create(@Valid @RequestBody Apartment apartment) {
+        ApartmentConstraints.checkNumbers(apartment.getPrice(), apartment.getRooms(), apartment.getArea());
+        ApartmentConstraints.checkDate(apartment.getStatus(), apartment.getAvailableFrom());
         Apartment saved = apartmentService.save(apartment);
         return saved;
     }
@@ -305,18 +310,23 @@ public class ApartmentController {
     @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public ResponseEntity<Apartment> updateDetails(@PathVariable Long id, @RequestBody java.util.Map<String, Object> body) {
         Apartment apartment = apartmentService.findById(id);
+        // Read and check everything before changing anything.
+        Double price = body.containsKey("price") ? ApartmentConstraints.price(body.get("price")) : apartment.getPrice();
+        ApartmentStatus status = body.containsKey("status") ? ApartmentConstraints.status(body.get("status")) : apartment.getStatus();
+        LocalDate availableFrom = body.containsKey("availableFrom")
+                ? ApartmentConstraints.date(body.get("availableFrom")) : apartment.getAvailableFrom();
         if (body.containsKey("price")) {
-            apartment.setPrice(body.get("price") != null ? Double.parseDouble(body.get("price").toString()) : null);
+            ApartmentConstraints.checkNumbers(price, null, null);
         }
+        if (body.containsKey("status") || body.containsKey("availableFrom")) {
+            ApartmentConstraints.checkDate(status, availableFrom);
+        }
+
+        apartment.setPrice(price);
+        apartment.setStatus(status);
+        apartment.setAvailableFrom(availableFrom);
         if (body.containsKey("description")) {
             apartment.setDescription((String) body.get("description"));
-        }
-        if (body.containsKey("status")) {
-            apartment.setStatus(com.apartmentmanager.model.ApartmentStatus.valueOf((String) body.get("status")));
-        }
-        if (body.containsKey("availableFrom")) {
-            String val = (String) body.get("availableFrom");
-            apartment.setAvailableFrom(val != null && !val.isEmpty() ? java.time.LocalDate.parse(val) : null);
         }
         apartmentService.save(apartment);
         return ResponseEntity.ok(apartment);

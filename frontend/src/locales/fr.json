@@ -1,4 +1,5 @@
 {
+  "inputRefused": "Non enregistré : une valeur n’est pas autorisée.",
   "appTitle": "Gestionnaire d'Appartements",
   "loading": "Chargement...",
   "logout": "Déconnexion",
@@ -66,11 +67,6 @@
     "noMetadata": "Aucune métadonnée pour le moment.",
     "metadataPlaceholder": "ex. nom du locataire, numéro de contrat, code de facturation...",
     "statusLabel": "Statut",
-    "status": {
-      "RENTED": "Loué",
-      "AVAILABLE_IMMEDIATELY": "Disponible immédiatement",
-      "AVAILABLE_FROM": "Disponible à partir du"
-    },
     "availableFromDate": "Disponible à partir du"
   },
 
@@ -83,10 +79,6 @@
     "sqm": "m²",
     "tenant": "Locataire",
     "documents": "Documents",
-    "handoverProtocol": "Procès-verbal de remise",
-    "bills": "Factures",
-    "photos": "Photos",
-    "other": "Autre",
     "uploading": "Téléchargement...",
     "upload": "+ Télécharger",
     "noDocuments": "Aucun document téléchargé pour le moment.",
@@ -114,9 +106,6 @@
     "username": "Nom d'utilisateur",
     "password": "Mot de passe",
     "email": "Email",
-    "owner": "Propriétaire",
-    "admin": "Administrateur",
-    "tenant": "Locataire",
     "createUser": "Créer un utilisateur",
     "noApartment": "Aucun appartement",
     "deleteConfirm": "Supprimer cet utilisateur ?",
@@ -134,17 +123,11 @@
     "describeIssue": "Décrivez le problème...",
     "submitTicket": "Soumettre le ticket",
     "addPhotos": "+ Ajouter des photos",
-    "photosSelected": "{{count}} photo(s) sélectionnée(s) (max 5)",
+    "photosSelected": "{{count}} photo(s) sélectionnée(s) (max {{max}})",
     "noTickets": "Aucun ticket trouvé.",
     "apt": "App. :",
     "by": "Par :",
-    "addPhoto": "+ Photo",
-    "status": {
-      "NEW": "Nouveau",
-      "IN_PROGRESS": "En cours",
-      "DONE": "Terminé",
-      "REJECTED": "Rejeté"
-    }
+    "addPhoto": "+ Photo"
   },
 
   "presentation": {
@@ -198,19 +181,11 @@
     "photoGallery": "Télécharger photo",
     "addRow": "+ Ajouter ligne",
     "status": "Statut",
-    "new": "Neuf",
-    "normal": "Normal",
-    "defect": "Défaut",
-    "missing": "Manquant",
     "confirmations": "Confirmations",
     "confirmationsPlaceholder": "Une confirmation par ligne",
     "signatures": "Signatures",
     "signatureRole": "Nom",
     "signatureName": "Nom",
-    "roleMovingIn": "Locataire entrant",
-    "roleMovingOut": "Locataire sortant",
-    "roleAdmin": "Administrateur",
-    "roleOwner": "Propriétaire",
     "signHere": "Signez ici",
     "clearSignature": "Effacer",
     "addSignature": "+ Ajouter signature",
@@ -229,36 +204,7 @@
     "downloadPhotos": "Télécharger les photos",
     "downloadingPhotos": "Téléchargement...",
     "downloadPhotosFailed": "Échec du téléchargement des photos",
-    "createNew": "Nouvelle inspection",
-    "pdf": {
-      "datePrefix": "du",
-      "outTenant": "Locataire sortant",
-      "inTenant": "Locataire entrant",
-      "firstName": "Prénom",
-      "name": "Nom",
-      "address": "Adresse",
-      "postalCode": "Code postal",
-      "city": "Ville",
-      "phone": "Téléphone",
-      "email": "Email",
-      "property": "Bien",
-      "objectNumber": "N° objet",
-      "rentalObject": "Objet loué",
-      "incomingParty": "Partie entrante",
-      "detail": "Détail",
-      "text": "Texte",
-      "photos": "Photos",
-      "new": "Neuf",
-      "normal": "Normal",
-      "defect": "Défaut",
-      "missing": "Manquant",
-      "costShare": "Quote-part",
-      "confirmations": "Confirmations",
-      "signatures": "Signatures",
-      "cityPrefix": "Ville:",
-      "page": "Page",
-      "photoIndex": "Index des photos"
-    }
+    "createNew": "Nouvelle inspection"
   },
 
   "auditLog": {
@@ -328,9 +274,6 @@
   "presentationList": {
     "title": "Nos Appartements",
     "subtitle": "Trouvez votre maison idéale",
-    "rented": "Loué",
-    "availableNow": "Disponible immédiatement",
-    "availableFrom": "Disponible à partir du",
     "availableFromDate": "Disponible à partir du",
     "status": "Statut",
     "viewDetails": "Voir les détails",
@@ -351,122 +294,11 @@
   },
 
   "application": {
+    "requiredName": "Veuillez saisir votre prénom ou votre nom",
+    "invalidEmail": "Veuillez saisir une adresse e-mail valide",
     "yes": "Oui",
     "requiredFile": "Veuillez télécharger un document",
     "pdfOnly": "Seuls les fichiers PDF sont autorisés",
-    "noFormData": "Aucune donnée de formulaire disponible",
-    "section": {
-      "property": "Détails de la propriété",
-      "mainApplicant": "Candidat principal",
-      "coApplicant": "Co-candidat",
-      "employmentMain": "Emploi — Candidat principal",
-      "employmentCo": "Emploi — Co-candidat",
-      "housingMain": "Logement actuel — Candidat principal",
-      "housingCo": "Logement actuel — Co-candidat",
-      "referencesMain": "Références — Candidat principal",
-      "referencesCo": "Références — Co-candidat",
-      "additional": "Détails supplémentaires",
-      "documents": "Documents & Confirmation"
-    },
-    "property": {
-      "location": "Propriété / Lieu",
-      "abaRef": "N° abaRef",
-      "apartment": "Appartement",
-      "rent": "Loyer charges comprises",
-      "indoorParking": "Places de parking intérieur",
-      "outdoorParking": "Places de parking extérieur",
-      "desiredStart": "Date d'entrée souhaitée",
-      "licensePlate": "N° de plaque d'immatriculation",
-      "prevTenant": "Ancien locataire",
-      "usage": "Usage (familial / secondaire / non-mariés / colocation)"
-    },
-    "main": {
-      "salutation": "Civilité (M. / Mme)",
-      "role": "Rôle (Candidat / Conjoint / Partenaire / Cautions solidaire)",
-      "lastName": "Nom de famille",
-      "firstName": "Prénom",
-      "street": "Rue / N°",
-      "city": "NPA / Ville",
-      "phonePrivate": "Téléphone privé",
-      "phoneBusiness": "Téléphone professionnel",
-      "phoneMobile": "Téléphone mobile",
-      "email": "Email",
-      "birthDate": "Date de naissance",
-      "maritalStatus": "État civil",
-      "hometown": "Lieu d'origine / Pays",
-      "residencePermit": "Permis de séjour (A / B / C / F)"
-    },
-    "co": {
-      "salutation": "Civilité (M. / Mme)",
-      "role": "Rôle (Conjoint / Partenaire / Cautions solidaire)",
-      "lastName": "Nom de famille",
-      "firstName": "Prénom",
-      "street": "Rue / N°",
-      "city": "NPA / Ville",
-      "phonePrivate": "Téléphone privé",
-      "phoneBusiness": "Téléphone professionnel",
-      "phoneMobile": "Téléphone mobile",
-      "email": "Email",
-      "birthDate": "Date de naissance",
-      "maritalStatus": "État civil",
-      "hometown": "Lieu d'origine / Pays",
-      "residencePermit": "Permis de séjour (A / B / C / F)"
-    },
-    "empMain": {
-      "occupation": "Profession",
-      "employer": "Employeur",
-      "employedSince": "Employé depuis",
-      "income": "Revenu mensuel"
-    },
-    "empCo": {
-      "occupation": "Profession",
-      "employer": "Employeur",
-      "employedSince": "Employé depuis",
-      "income": "Revenu mensuel"
-    },
-    "housingMain": {
-      "currentLandlord": "Propriétaire actuel",
-      "livingSince": "Y habite depuis",
-      "prevRent": "Loyer précédent",
-      "moveReason": "Motif du déménagement"
-    },
-    "housingCo": {
-      "currentLandlord": "Propriétaire actuel",
-      "livingSince": "Y habite depuis",
-      "prevRent": "Loyer précédent",
-      "moveReason": "Motif du déménagement"
-    },
-    "refMain": {
-      "employerName": "Référence employeur nom",
-      "employerPhone": "Référence employeur téléphone",
-      "employerEmail": "Référence employeur email",
-      "landlordName": "Référence propriétaire nom",
-      "landlordPhone": "Référence propriétaire téléphone"
-    },
-    "refCo": {
-      "employerName": "Référence employeur nom",
-      "employerPhone": "Référence employeur téléphone",
-      "employerEmail": "Référence employeur email",
-      "landlordName": "Référence propriétaire nom",
-      "landlordPhone": "Référence propriétaire téléphone"
-    },
-    "add": {
-      "pets": "Animaux (type et nombre)",
-      "instruments": "Instruments de musique (type)",
-      "bankAccount": "Compte bancaire au nom de",
-      "iban": "N° IBAN",
-      "remarks": "Remarques",
-      "nameplate": "Inscription souhaitée sur la plaque nominative",
-      "adultCount": "Nombre d'adultes",
-      "childCount": "Nombre d'enfants",
-      "childYears": "Années de naissance des enfants"
-    },
-    "doc": {
-      "idCopy": "Copie de la pièce d'identité / permis de séjour",
-      "debtExtract": "Extrait de poursuite (max 3 mois)",
-      "date": "Date",
-      "signatureMain": "Signature — Candidat principal",
-      "signatureCo": "Signature — Co-candidat"
-    }
+    "noFormData": "Aucune donnée de formulaire disponible"
   }
 }

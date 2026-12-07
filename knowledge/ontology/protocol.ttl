@@ -1,0 +1,118 @@
+@prefix :     <https://apartment-manager.example/vocab#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+
+# Facts about the handover protocol, copied from what the locale files and the code said before.
+# skos:prefLabel is the word on screen; :pdfLabel the word printed in the protocol, which must stay within the
+# characters of the PDF's font (hence Romanian without diacritics there).
+
+# ---- the condition of a row; the PDF has one tick column for each ----------------------------------------------
+
+:StatusNew a :RowStatus ; :key "new" ; sh:order 1 ;
+    skos:prefLabel "New"@en, "Neu"@de, "Nuovo"@it, "Neuf"@fr, "Nou"@ro .
+
+:StatusNormal a :RowStatus ; :key "normal" ; sh:order 2 ;
+    skos:prefLabel "Normal"@en, "Normal"@de, "Normale"@it, "Normal"@fr, "Normal"@ro .
+
+:StatusDefect a :RowStatus ; :key "defect" ; sh:order 3 ;
+    skos:prefLabel "Defect"@en, "Mangel"@de, "Difetto"@it, "Défaut"@fr, "Defect"@ro .
+
+:StatusMissing a :RowStatus ; :key "missing" ; sh:order 4 ;
+    skos:prefLabel "Missing"@en, "Fehlt"@de, "Mancante"@it, "Manquant"@fr, "Lipsește"@ro .
+
+# ---- who signs: the roles offered in the form. Other role texts are accepted. :defaultOrder = preset in a new one ----
+
+:RoleMovingIn a :SignatureRole ; :key "movingIn" ; :apiValue "Moving in tenant" ; sh:order 1 ; :defaultOrder 1 ;
+    skos:prefLabel "Moving in tenant"@en, "Einziehender Mieter"@de, "Inquilino in entrata"@it, "Locataire entrant"@fr, "Chiriaș care se mută în"@ro .
+
+:RoleMovingOut a :SignatureRole ; :key "movingOut" ; :apiValue "Moving out tenant" ; sh:order 2 ;
+    skos:prefLabel "Moving out tenant"@en, "Ausziehender Mieter"@de, "Inquilino in uscita"@it, "Locataire sortant"@fr, "Chiriaș care se mută afară"@ro .
+
+:RoleAdmin a :SignatureRole ; :key "admin" ; :apiValue "admin" ; sh:order 3 ; :defaultOrder 2 ;
+    skos:prefLabel "Admin"@en, "Admin"@de, "Amministratore"@it, "Administrateur"@fr, "Administrator"@ro .
+
+:RoleOwner a :SignatureRole ; :key "owner" ; :apiValue "owner" ; sh:order 4 ;
+    skos:prefLabel "Owner"@en, "Eigentümer"@de, "Proprietario"@it, "Propriétaire"@fr, "Proprietar"@ro .
+
+# ---- the words printed in the protocol PDF; German is also the fallback when a request sends none -------------
+
+:PdfDatePrefix a :PdfLabel ; :key "datePrefix" ; sh:order 1 ;
+    :pdfLabel "on"@en, "vom"@de, "del"@it, "du"@fr, "din"@ro .
+
+:PdfOutTenant a :PdfLabel ; :key "outTenant" ; sh:order 2 ;
+    :pdfLabel "Moving out Tenant"@en, "Ausziehender Mieter"@de, "Inquilino in uscita"@it, "Locataire sortant"@fr, "Chirias care se muta afara"@ro .
+
+:PdfInTenant a :PdfLabel ; :key "inTenant" ; sh:order 3 ;
+    :pdfLabel "Moving in Tenant"@en, "Einziehender Mieter"@de, "Inquilino in entrata"@it, "Locataire entrant"@fr, "Chirias care se muta in"@ro .
+
+:PdfFirstName a :PdfLabel ; :key "firstName" ; sh:order 4 ;
+    :pdfLabel "First Name"@en, "Vorname"@de, "Nome"@it, "Prénom"@fr, "Prenume"@ro .
+
+:PdfName a :PdfLabel ; :key "name" ; sh:order 5 ;
+    :pdfLabel "Name"@en, "Name"@de, "Cognome"@it, "Nom"@fr, "Nume"@ro .
+
+:PdfAddress a :PdfLabel ; :key "address" ; sh:order 6 ;
+    :pdfLabel "Address"@en, "Adresse"@de, "Indirizzo"@it, "Adresse"@fr, "Adresa"@ro .
+
+:PdfPostalCode a :PdfLabel ; :key "postalCode" ; sh:order 7 ;
+    :pdfLabel "Postal Code"@en, "PLZ"@de, "CAP"@it, "Code postal"@fr, "Cod postal"@ro .
+
+:PdfCity a :PdfLabel ; :key "city" ; sh:order 8 ;
+    :pdfLabel "City"@en, "Ort"@de, "Città"@it, "Ville"@fr, "Oras"@ro .
+
+:PdfPhone a :PdfLabel ; :key "phone" ; sh:order 9 ;
+    :pdfLabel "Phone"@en, "Telefon"@de, "Telefono"@it, "Téléphone"@fr, "Telefon"@ro .
+
+:PdfEmail a :PdfLabel ; :key "email" ; sh:order 10 ;
+    :pdfLabel "Email"@en, "E-Mail"@de, "Email"@it, "Email"@fr, "Email"@ro .
+
+:PdfProperty a :PdfLabel ; :key "property" ; sh:order 11 ;
+    :pdfLabel "Property"@en, "Liegenschaft"@de, "Proprietà"@it, "Bien"@fr, "Proprietate"@ro .
+
+:PdfObjectNumber a :PdfLabel ; :key "objectNumber" ; sh:order 12 ;
+    :pdfLabel "Object No."@en, "Objekt-Nr."@de, "N. oggetto"@it, "N° objet"@fr, "Nr. obiect"@ro .
+
+:PdfRentalObject a :PdfLabel ; :key "rentalObject" ; sh:order 13 ;
+    :pdfLabel "Rental Object"@en, "Mietobjekt"@de, "Oggetto locato"@it, "Objet loué"@fr, "Obiect inchiriere"@ro .
+
+:PdfIncomingParty a :PdfLabel ; :key "incomingParty" ; sh:order 14 ;
+    :pdfLabel "Incoming Party"@en, "Einziehende Partei"@de, "Parte entrante"@it, "Partie entrante"@fr, "Partea care intra"@ro .
+
+:PdfDetail a :PdfLabel ; :key "detail" ; sh:order 15 ;
+    :pdfLabel "Detail"@en, "Detail"@de, "Dettaglio"@it, "Détail"@fr, "Detaliu"@ro .
+
+:PdfText a :PdfLabel ; :key "text" ; sh:order 16 ;
+    :pdfLabel "Text"@en, "Text"@de, "Testo"@it, "Texte"@fr, "Text"@ro .
+
+:PdfPhotos a :PdfLabel ; :key "photos" ; sh:order 17 ;
+    :pdfLabel "Photos"@en, "Bilder"@de, "Foto"@it, "Photos"@fr, "Foto"@ro .
+
+:PdfNew a :PdfLabel ; :key "new" ; sh:order 18 ;
+    :pdfLabel "New"@en, "Neu"@de, "Nuovo"@it, "Neuf"@fr, "Nou"@ro .
+
+:PdfNormal a :PdfLabel ; :key "normal" ; sh:order 19 ;
+    :pdfLabel "Normal"@en, "Normal"@de, "Normale"@it, "Normal"@fr, "Normal"@ro .
+
+:PdfDefect a :PdfLabel ; :key "defect" ; sh:order 20 ;
+    :pdfLabel "Defect"@en, "Mangel"@de, "Difetto"@it, "Défaut"@fr, "Defect"@ro .
+
+:PdfMissing a :PdfLabel ; :key "missing" ; sh:order 21 ;
+    :pdfLabel "Missing"@en, "Fehlt"@de, "Mancante"@it, "Manquant"@fr, "Lipseste"@ro .
+
+:PdfCostShare a :PdfLabel ; :key "costShare" ; sh:order 22 ;
+    :pdfLabel "Cost share"@en, "Kostenanteil"@de, "Quota parte"@it, "Quote-part"@fr, "Cota parte"@ro .
+
+:PdfConfirmations a :PdfLabel ; :key "confirmations" ; sh:order 23 ;
+    :pdfLabel "Confirmations"@en, "Bestaetigungen"@de, "Conferme"@it, "Confirmations"@fr, "Confirmari"@ro .
+
+:PdfSignatures a :PdfLabel ; :key "signatures" ; sh:order 24 ;
+    :pdfLabel "Signatures"@en, "Unterschriften"@de, "Firme"@it, "Signatures"@fr, "Semnaturi"@ro .
+
+:PdfCityPrefix a :PdfLabel ; :key "cityPrefix" ; sh:order 25 ;
+    :pdfLabel "City:"@en, "Ort:"@de, "Città:"@it, "Ville:"@fr, "Oras:"@ro .
+
+:PdfPage a :PdfLabel ; :key "page" ; sh:order 26 ;
+    :pdfLabel "Page"@en, "Seite"@de, "Pagina"@it, "Page"@fr, "Pagina"@ro .
+
+:PdfPhotoIndex a :PdfLabel ; :key "photoIndex" ; sh:order 27 ;
+    :pdfLabel "Photo Index"@en, "Bildverzeichnis"@de, "Indice foto"@it, "Index des photos"@fr, "Index foto"@ro .

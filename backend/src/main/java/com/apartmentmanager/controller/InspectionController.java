@@ -4,6 +4,7 @@ import com.apartmentmanager.model.*;
 import com.apartmentmanager.service.InspectionImageService;
 import com.apartmentmanager.service.InspectionService;
 import com.apartmentmanager.service.PdfLabels;
+import com.apartmentmanager.service.Vocabulary;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -116,7 +117,8 @@ public class InspectionController {
         try {
             if (labels != null) {
                 labels.keySet().removeIf(key -> !PdfLabels.isValidLabelKey(key));
-                labels.replaceAll((k, v) -> v != null && v.length() > 200 ? v.substring(0, 200) : v);
+                int max = Vocabulary.get().pdfLabelMaxLength();
+                labels.replaceAll((k, v) -> v != null && v.length() > max ? v.substring(0, max) : v);
             }
             HandoverProtocol protocol = inspectionService.generatePdf(id, labels);
             return ResponseEntity.ok(protocol);

@@ -57,6 +57,25 @@ test.describe('Presentation pages', () => {
     await expect(counter).toHaveText(`1 / ${total}`);
   });
 
+  test('a refused value keeps the presentation in edit mode', async ({ page }) => {
+    test.setTimeout(120000);
+    await loginAs(page, 'owner', DEFAULT_PASSWORD);
+    await page.goto('/presentations');
+    await page.waitForSelector('.pl-card', { timeout: 15000 });
+    await page.locator('.pl-card').filter({ hasText: 'Sunny Studio' }).getByRole('link', { name: /view details/i }).click();
+    await page.waitForSelector('.pres-hero', { timeout: 15000 });
+    await page.getByRole('button', { name: /edit presentation/i }).click();
+    const price = page.locator('input.pres-price-input[type="number"]');
+    await price.fill('-5');
+
+    let message = '';
+    page.once('dialog', async (dialog) => { message = dialog.message(); await dialog.accept(); });
+    await page.getByRole('button', { name: /^save$/i }).click();
+
+    await expect.poll(() => message).toContain('Not saved');
+    await expect(price).toHaveValue('-5');
+  });
+
   test('owner can edit the presentation and save the changes', async ({ page }) => {
     test.setTimeout(120000);
     await loginAs(page, 'owner', DEFAULT_PASSWORD);

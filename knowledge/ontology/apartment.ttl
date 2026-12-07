@@ -1,0 +1,35 @@
+@prefix :     <https://apartment-manager.example/vocab#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+
+# Facts about apartments and apartment documents, copied from what the locale files and the code said before.
+# :key is the value of the Java enum (a test keeps the two the same); :messageKey the translation key in the UI.
+
+# ---- whether an apartment can be rented ------------------------------------------------------------------------
+# skos:prefLabel on the dashboard, :publicLabel on the public pages (English words them differently).
+
+:ApartmentRented a :ApartmentStatus ; :key "RENTED" ; sh:order 1 ; :publicOrder 3 ; :messageKey "rented" ;
+    skos:prefLabel "Rented"@en, "Vermietet"@de, "Affittato"@it, "Loué"@fr, "Închiriat"@ro ;
+    :publicLabel "Rented"@en, "Vermietet"@de, "Affittato"@it, "Loué"@fr, "Închiriat"@ro .
+
+:ApartmentAvailableImmediately a :ApartmentStatus ; :key "AVAILABLE_IMMEDIATELY" ; sh:order 2 ; :publicOrder 1 ; :messageKey "availableNow" ;
+    skos:prefLabel "Available Now"@en, "Sofort frei"@de, "Disponibile subito"@it, "Disponible immédiatement"@fr, "Disponibil imediat"@ro ;
+    :publicLabel "Available Immediately"@en, "Sofort frei"@de, "Disponibile subito"@it, "Disponible immédiatement"@fr, "Disponibil imediat"@ro .
+
+:ApartmentAvailableFrom a :ApartmentStatus ; :key "AVAILABLE_FROM" ; sh:order 3 ; :publicOrder 2 ; :messageKey "availableFrom" ; :requiresDate true ;
+    skos:prefLabel "Available from"@en, "Verfügbar ab"@de, "Disponibile dal"@it, "Disponible à partir du"@fr, "Disponibil din"@ro ;
+    :publicLabel "Available from"@en, "Verfügbar ab"@de, "Disponibile dal"@it, "Disponible à partir du"@fr, "Disponibil din"@ro .
+
+# ---- the kinds of apartment document (not billing documents) ---------------------------------------------------
+
+:KindHandoverProtocol a :ApartmentDocumentKind ; :key "HANDOVER_PROTOCOL" ; sh:order 1 ; :messageKey "handoverProtocol" ;
+    skos:prefLabel "Handover Protocol"@en, "Übergabeprotokoll"@de, "Verbale di consegna"@it, "Procès-verbal de remise"@fr, "Protocol de predare-primire"@ro .
+
+:KindBills a :ApartmentDocumentKind ; :key "BILLS" ; sh:order 2 ; :messageKey "bills" ;
+    skos:prefLabel "Bills"@en, "Rechnungen"@de, "Bollette"@it, "Factures"@fr, "Facturi"@ro .
+
+:KindPhotos a :ApartmentDocumentKind ; :key "PHOTOS" ; sh:order 3 ; :messageKey "photos" ;
+    skos:prefLabel "Photos"@en, "Fotos"@de, "Foto"@it, "Photos"@fr, "Fotografii"@ro .
+
+:KindOther a :ApartmentDocumentKind ; :key "OTHER" ; sh:order 4 ; :messageKey "other" ;
+    skos:prefLabel "Other"@en, "Sonstiges"@de, "Altro"@it, "Autre"@fr, "Altele"@ro .
