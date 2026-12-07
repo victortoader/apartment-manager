@@ -152,10 +152,16 @@ Backend only: `./gradlew :backend:bootRun` (H2), or with `--args='--spring.profi
 
 Four classes in `service/`, split by job: `InspectionService` (sections, rows, saving, and storing the generated protocol), `InspectionPdfService` (draws the PDF: page flow, tables, text), `InspectionImageService` (row photos: upload, delete, zip; and the pictures inside the PDF: signatures above their lines, the photo index two per row) and `PdfLayout` (page geometry, fonts, text measuring shared by the two PDF classes). Layout is covered by `InspectionTest`, which reads where PDFBox actually draws the pictures.
 
+## Billing vocabulary
+
+`service/Vocabulary` (static `Vocabulary.get()`) reads `vocabulary.json`, which is generated from `knowledge/ontology/` (see `knowledge/README.md`). Use it instead of literals: `isDocumentType`, `billTypeApiValue` / `fallbackBillTypeApiValue` (the string stored in `bill_payments.bill_type`), `currencyCodes`, `canonicalCurrency`, `defaultCurrency`. `BillExtractionService.PROMPT` is built from it; `VocabularyTest` pins the prompt to `src/test/resources/golden-bill-prompt.txt` and the stored strings, so a change there is deliberate. The one literal left is the `billType` default of the upload endpoint (an annotation needs a constant); `VocabularyTest` checks it.
+
+The ontology also holds the thresholds (`Vocabulary.rules()`) and what a person may send: unknown `documentType` or `billType` on upload, and an unknown currency, a non-number or a negative amount on `PUT /bills/{id}/amount`, give 400 `{ error }`. The model's answer is not rejected. An amount entered by a person sets `amountConfirmed`; extraction and re-analysis then keep amount and currency. `BillingCasesTest` runs the backend half of `knowledge/cases/billing.json`.
+
 ## Known quirks
 
 1. `TicketStatus` is `NEW`, `IN_PROGRESS`, `DONE`, `REJECTED` (no `RESOLVED`).
 2. Apartment document kinds (`DocumentType`): `HANDOVER_PROTOCOL`, `BILLS`, `PHOTOS`, `OTHER`. A `BILLS` apartment document is not a billing document.
-3. A billing document's bill type is a free-form string (e.g. "Monthly Maintenance Fee"), and its document type is the string `"bill"` or `"proof"`.
+3. A billing document's bill type is a string column (e.g. "Monthly Maintenance Fee"); uploads accept only the ontology's values, older rows may hold others. Its document type is the string `"bill"` or `"proof"`.
 4. Tenant 403 bodies are inconsistent: empty in most controllers, `{ error: "Access denied" }` in tickets.
 5. `findByUsername(...).orElseThrow()` gives a 500 if a still-valid token's user was deleted.

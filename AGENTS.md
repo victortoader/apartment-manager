@@ -39,7 +39,7 @@ Backend internals (auth flow, authorization patterns, full API surface, file sto
 
 ### Models
 - `backend/src/main/java/com/apartmentmanager/model/Apartment.java` - Apartment entity with title, description, location, price, rooms, area, photoPaths, metadata, presentation
-- `backend/src/main/java/com/apartmentmanager/model/BillPayment.java` - Bill entity with originalFileName, storedFileName, contentType, billType, documentType, extractedAmount, extractedCurrency, ocrConfidence, ocrFailed
+- `backend/src/main/java/com/apartmentmanager/model/BillPayment.java` - Bill entity with originalFileName, storedFileName, contentType, billType, documentType, extractedAmount, extractedCurrency, ocrConfidence, ocrFailed, amountConfirmed
 - `backend/src/main/java/com/apartmentmanager/model/User.java` - User entity with username, password, role, email, apartment reference
 
 ### Services
@@ -76,6 +76,9 @@ Backend internals (auth flow, authorization patterns, full API surface, file sto
 - A bill and a proof of payment with the same amount and currency are matched in the UI (`frontend/src/billMatching.js`, computed client-side, not stored) and shown together in a green box with a "Paid" badge, in the bill's month. Equal amounts pair by closest upload time; each document is in at most one pair
 - Balances in another currency also show their value in EUR in parentheses, at the official BNR (National Bank of Romania) reference rate. `ExchangeRateService` reads `https://curs.bnr.ro/nbrfxrates.xml` (the old www.bnr.ro address redirects to the home page), caches it for 4 hours and keeps the last rates if a refresh fails; `GET /api/exchange-rates` serves it. Config: `app.exchange-rates.enabled` (`EXCHANGE_RATES_ENABLED`), off in tests
 - The apartment page shows only the newest month of billing documents with a link to `/apartments/:id/payments`, the payment history page (same header bar via `ApartmentHeader`, every month). The summary below covers all months
+- The billing vocabulary (document types bill/proof, bill types, currencies, their labels in 5 languages, the words in the Bedrock prompt) is **generated** from the ontology in `knowledge/ontology/` into `vocabulary.json` (backend resource and `frontend/src/generated/`). Never edit those files or hard-code these values: change `knowledge/ontology/billing.ttl`, run `npm run generate` in `knowledge/`, commit both JSON files. CI checks that they are up to date. See `knowledge/README.md`
+- The ontology also holds the billing rules (`rules.ttl`) and input constraints (`shapes.ttl`); `knowledge/cases/billing.json` tests both backend and frontend against them
+- An amount corrected by hand is kept when the document is analyzed again. Totals over different currencies are converted to EUR, or listed per currency without a rate
 - Bill list shows per-month balance (green=overpaid, red=unpaid)
 - Summary section below bill list: Total Bills, Total Paid, Balance
 - Photos are downscaled client-side (max 1920px longest side, JPEG q0.85) before upload via `frontend/src/imageUtils.js` (`prepareImage`); HEIC/HEIF from iPhones are converted in-browser via `heic2any`. Applied to apartment, inspection-row, and ticket photo uploads. PDF/protocol/bill document uploads are NOT resized.

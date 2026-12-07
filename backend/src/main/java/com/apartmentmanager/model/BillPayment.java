@@ -34,6 +34,9 @@ public class BillPayment {
 
     private Double extractedAmount;
 
+    /** True once a person has entered the amount; analysis then keeps amount and currency. Null on older rows. */
+    private Boolean amountConfirmed = false;
+
     private String extractedCurrency;
 
     private Double ocrConfidence;

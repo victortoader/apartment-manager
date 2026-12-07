@@ -1,0 +1,16 @@
+@prefix :   <https://apartment-manager.example/vocab#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+# What a person may send for a billing document (SHACL). The backend rejects anything else with 400.
+# The model's own answer is not rejected: it is read leniently (see BillExtractionService.parse).
+#
+# Oxigraph does not validate SHACL. The generator understands only sh:property, sh:path, sh:class and
+# sh:minInclusive, and `npm run verify` fails on any other sh: term, so nothing here is silently ignored.
+# sh:class here means: the value is one of the individuals of the class, named by its :identifiedBy property.
+
+:BillingDocumentShape a sh:NodeShape ;
+    sh:property
+        [ sh:path :documentType ; sh:class :DocumentType ] ,
+        [ sh:path :billType ;     sh:class :BillType ] ,
+        [ sh:path :currency ;     sh:class :Currency ] ,
+        [ sh:path :amount ;       sh:minInclusive 0 ] .

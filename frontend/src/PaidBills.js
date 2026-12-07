@@ -3,24 +3,18 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from './AuthContext';
 import { matchBillsToProofs } from './billMatching';
+import { summarize } from './billBalance';
+import { billTypeKeyOf, constraints, defaultCurrency, rules, selectableCurrencies } from './vocabulary';
 
 const API = process.env.REACT_APP_API_URL || '';
-
-const BILL_TYPES = [
-  { key: 'maintenance', apiValue: 'Monthly Maintenance Fee' },
-  { key: 'electricity', apiValue: 'Electricity Bill' },
-  { key: 'internet', apiValue: 'Internet Subscription' },
-  { key: 'other', apiValue: 'Other Payments' }
-];
 
 const OCR_POLL_MS = 2000;
 const OCR_POLL_MAX_MS = 210000;
 
-const BILL_TYPE_TO_KEY = Object.fromEntries(BILL_TYPES.map(bt => [bt.apiValue, bt.key]));
-
 // Groups documents by upload month. A proof of payment that matches a bill (same amount and
 // currency, see billMatching.js) is shown together with its bill, in the bill's month, so the
-// pair's balance cancels out. Each item is either { doc } or { bill, proof }.
+// pair's balance cancels out. Each item is either { doc } or { bill, proof }; docs lists every
+// document of the month for its totals (see billBalance.js).
 function groupByMonth(bills, t) {
   const groups = {};
   const { proofOfBill, billOfProof } = matchBillsToProofs(bills);
@@ -35,24 +29,11 @@ function groupByMonth(bills, t) {
     const order = date.getFullYear() * 12 + date.getMonth();
     const monthName = t(`paidBills.months.${date.getMonth()}`);
     const label = `${monthName} ${date.getFullYear()}`;
-    if (!groups[key]) groups[key] = { label, order, items: [], totalBills: 0, totalPaid: 0, balance: 0, currency: null };
+    if (!groups[key]) groups[key] = { label, order, items: [], docs: [] };
     groups[key].items.push(proof ? { bill: doc, proof } : { doc });
+    groups[key].docs.push(...[doc, proof].filter(Boolean));
+  });
 
-    [doc, proof].filter(Boolean).forEach(d => {
-      const amount = d.extractedAmount || 0;
-      if (!groups[key].currency) groups[key].currency = d.extractedCurrency || 'EUR';
-      if (d.documentType === 'proof') {
-        groups[key].totalPaid += Math.abs(amount);
-      } else {
-        groups[key].totalBills += amount;
-      }
-    });
-  });
-  
-  Object.values(groups).forEach(group => {
-    group.balance = group.totalBills - group.totalPaid;
-  });
-  
   return Object.values(groups).sort((a, b) => b.order - a.order); // newest month first
 }
 
@@ -73,6 +54,7 @@ function PaidBills({ apartmentId, showAll = false }) {
   const [editingId, setEditingId] = useState(null);
   const [editAmount, setEditAmount] = useState('');
   const [editCurrency, setEditCurrency] = useState('');
+  const [editError, setEditError] = useState(false);
   const [ocrPending, setOcrPending] = useState(false);
   const [rates, setRates] = useState(null); // BNR rates, 1 EUR = rates.rates[currency]
   const pollDeadlineRef = useRef(null);
@@ -159,6 +141,10 @@ function PaidBills({ apartmentId, showAll = false }) {
         headers: { ...authHeader(), 'Content-Type': 'application/json' },
         body: JSON.stringify({ amount, currency })
       });
+      if (res.status === 400) {
+        setEditError(true); // keep the editor open: the value was refused
+        return;
+      }
       if (res.ok) {
         const updated = await res.json();
         setBills(prev => prev.map(b => b.id === billId ? { ...b, extractedAmount: updated.extractedAmount, extractedCurrency: updated.extractedCurrency } : b));
@@ -191,8 +177,11 @@ function PaidBills({ apartmentId, showAll = false }) {
 
   const startEditAmount = (bill) => {
     setEditingId(bill.id);
+    setEditError(false);
     setEditAmount(bill.extractedAmount != null ? bill.extractedAmount.toString() : '');
-    setEditCurrency(bill.extractedCurrency || 'EUR');
+    // A currency the model read but nobody can pick (e.g. HUF) would be refused on save.
+    const pickable = selectableCurrencies.some(currency => currency.code === bill.extractedCurrency);
+    setEditCurrency(pickable ? bill.extractedCurrency : defaultCurrency);
   };
 
   const openBillFile = async (storedFileName) => {
@@ -209,8 +198,8 @@ function PaidBills({ apartmentId, showAll = false }) {
   };
 
   const getConfidenceColor = (confidence) => {
-    if (confidence >= 0.85) return 'confidence-high';
-    if (confidence >= 0.60) return 'confidence-medium';
+    if (confidence >= rules.confidenceHighFrom) return 'confidence-high';
+    if (confidence >= rules.confidenceMediumFrom) return 'confidence-medium';
     return 'confidence-low';
   };
 
@@ -235,10 +224,10 @@ function PaidBills({ apartmentId, showAll = false }) {
   };
 
   const visibleGroups = showAll ? grouped : grouped.slice(0, 1);
-  const totalBills = grouped.reduce((sum, g) => sum + g.totalBills, 0);
-  const totalPaid = grouped.reduce((sum, g) => sum + g.totalPaid, 0);
-  const grandBalance = totalBills - totalPaid;
-  const mainCurrency = grouped.find(g => g.currency)?.currency || 'EUR';
+  const overall = summarize(bills, rates?.rates);
+  const sign = (value) => (value > 0 ? 'positive' : value < 0 ? 'negative' : 'zero');
+  const convertedTitle = (converted) =>
+    converted ? t('paidBills.convertedTooltip', { source: rates.source, date: rates.date }) : undefined;
 
   const renderDoc = (bill) => (
     <li key={bill.id} className="paid-bills-item">
@@ -253,7 +242,7 @@ function PaidBills({ apartmentId, showAll = false }) {
       </button>
       <span className="paid-bills-format">{getFileExtension(bill.originalFileName)}</span>
       {bill.documentType !== 'proof' && (
-        <span className="paid-bills-type">{t(`paidBills.billTypes.${BILL_TYPE_TO_KEY[bill.billType] || 'other'}`)}</span>
+        <span className="paid-bills-type">{t(`paidBills.billTypes.${billTypeKeyOf(bill.billType)}`)}</span>
       )}
       <a
         href="#"
@@ -276,14 +265,14 @@ function PaidBills({ apartmentId, showAll = false }) {
               value={editCurrency}
               onChange={e => setEditCurrency(e.target.value)}
             >
-              <option value="RON">RON</option>
-              <option value="EUR">EUR</option>
-              <option value="CHF">CHF</option>
-              <option value="USD">USD</option>
+              {selectableCurrencies.map(currency => (
+                <option key={currency.code} value={currency.code}>{currency.code}</option>
+              ))}
             </select>
             <input
               type="number"
               step="0.01"
+              min={constraints.amount.min}
               className="ocr-amount-input"
               value={editAmount}
               onChange={e => setEditAmount(e.target.value)}
@@ -291,11 +280,12 @@ function PaidBills({ apartmentId, showAll = false }) {
             />
             <button className="btn-save tiny" onClick={() => handleUpdateAmount(bill.id)}>✓</button>
             <button className="btn-cancel tiny" onClick={() => setEditingId(null)}>×</button>
+            {editError && <span className="ocr-failed">{t('paidBills.invalidAmount')}</span>}
           </span>
         ) : bill.extractedAmount != null ? (
           <span className="ocr-result">
             <span className={`ocr-amount ${getConfidenceColor(bill.ocrConfidence)}`}>
-              {bill.extractedAmount.toFixed(2)} {bill.extractedCurrency || 'EUR'}
+              {bill.extractedAmount.toFixed(2)} {bill.extractedCurrency || defaultCurrency}
             </span>
             {bill.ocrConfidence != null && (
               <span className="ocr-confidence" title={t('paidBills.ocr.confidence')}>
@@ -358,12 +348,14 @@ function PaidBills({ apartmentId, showAll = false }) {
             <div key={group.label} className="paid-bills-month">
               <div className="paid-bills-month-header">
                 <h4 className="paid-bills-month-label">{group.label}</h4>
-                <span className={`paid-bills-month-balance ${group.balance > 0 ? 'positive' : group.balance < 0 ? 'negative' : 'zero'}`}>
-                  {group.balance >= 0 ? '+' : ''}{group.balance.toFixed(2)} {group.currency}
-                  {eurAmount(group.balance, group.currency, true) && (
-                    <span className="paid-bills-eur" title={rateTitle(group.currency)}> {eurAmount(group.balance, group.currency, true)}</span>
-                  )}
-                </span>
+                {(({ totals, converted }) => totals.map(({ currency, balance }) => (
+                  <span key={currency} className={`paid-bills-month-balance ${sign(balance)}`} title={convertedTitle(converted)}>
+                    {balance >= 0 ? '+' : ''}{balance.toFixed(2)} {currency}
+                    {eurAmount(balance, currency, true) && (
+                      <span className="paid-bills-eur" title={rateTitle(currency)}> {eurAmount(balance, currency, true)}</span>
+                    )}
+                  </span>
+                )))(summarize(group.docs, rates?.rates))}
               </div>
               <ul className="paid-bills-list">
                 {group.items.map(item => item.doc ? renderDoc(item.doc) : (
@@ -391,20 +383,26 @@ function PaidBills({ apartmentId, showAll = false }) {
         <div className="paid-bills-summary">
           <div className="summary-row">
             <span className="summary-label">{t('paidBills.summary.totalBills')}</span>
-            <span className="summary-value positive">{totalBills.toFixed(2)} {mainCurrency}</span>
+            <span className="summary-value positive" title={convertedTitle(overall.converted)}>
+              {overall.totals.map(({ currency, bills: sum }) => `${sum.toFixed(2)} ${currency}`).join(' · ')}
+            </span>
           </div>
           <div className="summary-row">
             <span className="summary-label">{t('paidBills.summary.totalPaid')}</span>
-            <span className="summary-value negative">-{totalPaid.toFixed(2)} {mainCurrency}</span>
+            <span className="summary-value negative" title={convertedTitle(overall.converted)}>
+              {overall.totals.map(({ currency, paid }) => `-${paid.toFixed(2)} ${currency}`).join(' · ')}
+            </span>
           </div>
           <div className="summary-row total">
             <span className="summary-label">{t('paidBills.summary.balance')}</span>
-            <span className={`summary-value ${grandBalance > 0 ? 'positive' : grandBalance < 0 ? 'negative' : 'zero'}`}>
-              {grandBalance.toFixed(2)} {mainCurrency}
-              {eurAmount(grandBalance, mainCurrency, false) && (
-                <span className="paid-bills-eur" title={rateTitle(mainCurrency)}> {eurAmount(grandBalance, mainCurrency, false)}</span>
-              )}
-            </span>
+            {overall.totals.map(({ currency, balance }) => (
+              <span key={currency} className={`summary-value ${sign(balance)}`} title={convertedTitle(overall.converted)}>
+                {balance.toFixed(2)} {currency}
+                {eurAmount(balance, currency, false) && (
+                  <span className="paid-bills-eur" title={rateTitle(currency)}> {eurAmount(balance, currency, false)}</span>
+                )}
+              </span>
+            ))}
           </div>
         </div>
       )}

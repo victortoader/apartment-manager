@@ -1,0 +1,39 @@
+@prefix :        <https://apartment-manager.example/vocab#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# The numbers behind the behaviour of billing documents. The algorithms stay in code and read these values; the
+# order of pairing (oldest bill first, closest upload time, lowest id) is an algorithm and is not written here.
+# :key is the name in vocabulary.json, dcterms:source the code that obeys the rule.
+
+:MatchTolerance a :Rule ; :key "matchTolerance" ; :value 0.005 ;
+    rdfs:comment "A proof of payment matches a bill when the currencies are equal and the amounts differ by less than this."@en ;
+    dcterms:source "frontend/src/billMatching.js" .
+
+:MatchBillAmount a :Rule ; :key "matchBillAmountAbove" ; :value 0 ;
+    rdfs:comment "Only a bill with an amount above this can be matched."@en ;
+    dcterms:source "frontend/src/billMatching.js" .
+
+:MatchProofAmount a :Rule ; :key "matchProofAmountOtherThan" ; :value 0 ;
+    rdfs:comment "A proof of payment can be matched unless its amount is this; its sign is ignored."@en ;
+    dcterms:source "frontend/src/billMatching.js" .
+
+:TypeConfirmation a :Rule ; :key "typeConfirmedFrom" ; :value 0.7 ;
+    rdfs:comment "A detected document type is no longer flagged as unsure from this confidence on."@en ;
+    dcterms:source "backend BillPaymentService.applyResult" .
+
+:ConfidenceMissing a :Rule ; :key "confidenceWhenMissing" ; :value 0.5 ;
+    rdfs:comment "The confidence assumed when the model states none."@en ;
+    dcterms:source "backend BillExtractionService.parse" .
+
+:ConfidenceWithoutAmount a :Rule ; :key "confidenceCapWithoutAmount" ; :value 0.3 ;
+    rdfs:comment "The highest confidence of a reading that found no amount."@en ;
+    dcterms:source "backend BillExtractionService.parse" .
+
+:ConfidenceHigh a :Rule ; :key "confidenceHighFrom" ; :value 0.85 ;
+    rdfs:comment "From this confidence on an amount is coloured as reliable."@en ;
+    dcterms:source "frontend/src/PaidBills.js" .
+
+:ConfidenceMedium a :Rule ; :key "confidenceMediumFrom" ; :value 0.60 ;
+    rdfs:comment "From this confidence on an amount is coloured as medium; below it as low."@en ;
+    dcterms:source "frontend/src/PaidBills.js" .

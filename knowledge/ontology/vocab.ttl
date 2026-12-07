@@ -1,0 +1,58 @@
+@prefix :     <https://apartment-manager.example/vocab#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+
+# The words the other files use. Like the reference repo: this file says what KINDS of things exist,
+# billing.ttl says which ones there are. Nothing here decides anything; the behaviour (what to do with a
+# bill, how to ask the model) stays in the code.
+
+:Application a rdfs:Class ;
+    rdfs:comment "The app itself: its facts that are not about one thing in particular."@en .
+
+:DocumentType a rdfs:Class ;
+    rdfs:comment "What a billing document is: a bill that asks for payment, or the proof that it was paid. (Not the apartment document kind of the DocumentType enum.)"@en .
+
+:BillType a rdfs:Class ;
+    rdfs:comment "What a bill is for. The stored value of a billing document is the :apiValue of one of these."@en .
+
+# A sub-class: RDFS makes the fallback a :BillType too, so every query for :BillType finds it.
+:FallbackBillType rdfs:subClassOf :BillType ;
+    rdfs:comment "The bill type used when none fits, and the default of an upload."@en .
+
+:Currency a rdfs:Class ;
+    rdfs:comment "A currency a billing document can be in."@en .
+
+:Rule a rdfs:Class ;
+    rdfs:comment "A number that the behaviour of billing documents depends on (see rules.ttl)."@en .
+
+:value a rdf:Property ;
+    rdfs:comment "The number of a rule."@en .
+:identifiedBy a rdf:Property ;
+    rdfs:comment "The property of a class's individuals that is their value in data (what a SHACL sh:class constraint allows)."@en .
+
+:DocumentType :identifiedBy :key .
+:BillType :identifiedBy :apiValue .
+:Currency :identifiedBy :code .
+
+:languages a rdf:Property ;
+    rdfs:comment "The UI languages, in the order of the app's language switcher (an RDF list of language codes)."@en .
+:key a rdf:Property ;
+    rdfs:comment "The stable identifier shared by backend, frontend and prompt (never translated, never changed)."@en .
+:apiValue a rdf:Property ;
+    rdfs:comment "The string persisted in the database for a bill type."@en .
+:keywords a rdf:Property ;
+    rdfs:comment "Words that tell the model what a document type looks like (an ordered RDF list)."@en .
+:hints a rdf:Property ;
+    rdfs:comment "Words that tell the model what a bill type looks like (an ordered RDF list)."@en .
+:code a rdf:Property ;
+    rdfs:comment "The ISO 4217 code of a currency."@en .
+:alias a rdf:Property ;
+    rdfs:comment "Another spelling of a currency that is read as this currency (LEI means RON)."@en .
+:selectable a rdf:Property ;
+    rdfs:comment "True when the user can pick this currency when correcting an amount."@en .
+:isDefault a rdf:Property ;
+    rdfs:comment "True for the currency assumed when a document names none."@en .
+:promptExampleOrder a rdf:Property ;
+    rdfs:comment "Position in the list of example codes shown to the model; a currency without it is not an example."@en .

@@ -300,22 +300,14 @@
       "10": "November",
       "11": "Dezember"
     },
-    "billTypes": {
-      "maintenance": "Monatliche Nebenkosten",
-      "electricity": "Stromrechnung",
-      "internet": "TV-/Internet-Abonnement",
-      "other": "Sonstige Kosten"
-    },
     "historyTitle": "Zahlungsverlauf",
     "allPayments": "Alle Zahlungen anzeigen →",
+    "convertedTooltip": "Verschiedene Währungen zum {{source}}-Kurs vom {{date}} in EUR umgerechnet",
+    "invalidAmount": "Betrag oder Währung nicht akzeptiert",
     "rateTooltip": "Wechselkurs: 1 EUR = {{rate}} {{currency}} ({{source}}, {{date}})",
     "matchedPair": "Bezahlt",
     "checkType": "Automatisch erkannt, bitte prüfen. Zum Ändern klicken.",
     "changeType": "Klicken, um zwischen Rechnung und Zahlungsnachweis zu wechseln",
-    "documentTypes": {
-      "bill": "Rechnung",
-      "proof": "Zahlungsnachweis"
-    },
     "ocr": {
       "analyze": "Analysieren",
       "analyzing": "Analysiere...",

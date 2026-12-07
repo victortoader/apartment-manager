@@ -300,22 +300,14 @@
       "10": "Novembre",
       "11": "Décembre"
     },
-    "billTypes": {
-      "maintenance": "Charges d'entretien mensuelles",
-      "electricity": "Facture d'électricité",
-      "internet": "Abonnement TV/Internet",
-      "other": "Autres frais"
-    },
     "historyTitle": "Historique des paiements",
     "allPayments": "Voir tous les paiements →",
+    "convertedTooltip": "Devises différentes converties en EUR au cours {{source}} du {{date}}",
+    "invalidAmount": "Montant ou devise non acceptés",
     "rateTooltip": "Taux de change : 1 EUR = {{rate}} {{currency}} ({{source}}, {{date}})",
     "matchedPair": "Payée",
     "checkType": "Détecté automatiquement, veuillez vérifier. Cliquez pour modifier.",
     "changeType": "Cliquez pour passer de Facture à Preuve de paiement",
-    "documentTypes": {
-      "bill": "Facture",
-      "proof": "Preuve de paiement"
-    },
     "ocr": {
       "analyze": "Analyser",
       "analyzing": "Analyse en cours...",

@@ -7,7 +7,7 @@ Frontend-specific context. Project-wide context (tech stack, roles, key files, i
 - Create React App (`react-scripts` 5.0.1), plain JavaScript. `typescript` is a devDependency but unused (no `.ts`/`.tsx`, no `tsconfig.json`).
 - No state library: React Context (`AuthContext`) + `useState`.
 - One global stylesheet, `src/App.css` (~3700 lines, no CSS modules).
-- Scripts: `start`, `build`, `test:e2e` (Playwright, `playwright.config.cjs`), `screenshots` (regenerates `docs/screenshots/` for the README from a seeded app, with fake bills). No lint or unit-test script.
+- Scripts: `start`, `build`, `test` (Jest, `src/*.test.js`), `test:e2e` (Playwright, `playwright.config.cjs`), `screenshots` (regenerates `docs/screenshots/` for the README from a seeded app, with fake bills). No lint script.
 
 ## Source layout
 
@@ -24,6 +24,7 @@ frontend/src/
 ├── PaymentHistory.js        # /apartments/:id/payments, every month of billing documents
 ├── PaidBills.js             # Billing documents, embedded in ApartmentDetail (latest month) and PaymentHistory (all)
 ├── billMatching.js          # Pairs a bill with the proof of the same amount (pure function)
+├── billBalance.js           # Month and overall totals, converting mixed currencies (pure function)
 ├── ManagePhotos.js          # Apartment photo upload/delete/set main
 ├── Tickets.js
 ├── InspectionForm.js        # Handover inspection (OWNER/ADMIN), uses SignaturePad
@@ -115,6 +116,12 @@ These only hide controls; the backend enforces access (see `backend/AGENTS.md`).
 - Buttons: `.btn-primary`, `.btn-back`, `.btn-upload`, `.btn-delete`, `.btn-manage`, `.btn-presentation`; size modifiers `.small`, `.large`, `.tiny`.
 - Prefixes: `.pres-*` (presentation), `.paid-bills-*` (billing documents), `.row-*` (dashboard rows).
 - Breakpoints: `max-width: 768px` and `600px`.
+
+## Vocabulary
+
+`src/vocabulary.js` reads `src/generated/vocabulary.json` (generated from `knowledge/ontology/`, do not edit). It gives `billTypeKeyOf`, `selectableCurrencies`, `defaultCurrency`. The labels `paidBills.billTypes.*` and `paidBills.documentTypes.*` are merged into the i18n resources in `i18n.js` and are **not** in the locale files any more; `npm run verify` in `knowledge/` fails if they come back. `rules` (matching tolerance, confidence colours) and `constraints` come from the same file.
+
+Totals are computed in `src/billBalance.js`: never add amounts of different currencies; they are converted to EUR, or kept per currency when a rate is missing. `npm test` runs `src/billing.test.js` against `knowledge/cases/billing.json`.
 
 ## i18n
 

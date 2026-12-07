@@ -184,6 +184,38 @@ test.describe('Balance in EUR', () => {
       .toHaveAttribute('title', /1 EUR = 5\.3489 RON \(BNR, 2026-12-04\)/);
   });
 
+  test('amounts in different currencies are converted to one EUR balance', async ({ page }) => {
+    test.setTimeout(120000);
+    await loginAs(page, 'tenant', DEFAULT_PASSWORD);
+    await mock(page, [
+      doc(9103, 'ron-fee.pdf', 'bill', 534.89, 'RON'),
+      doc(9104, 'eur-rent.pdf', 'bill', 50, 'EUR'),
+    ]);
+    await openFirstApartmentDetail(page);
+
+    // 534.89 / 5.3489 = 100.00, plus 50 EUR
+    await expect(page.locator('.paid-bills-month-balance')).toHaveText('+150.00 EUR');
+    await expect(page.locator('.paid-bills-summary .summary-row.total')).toContainText('150.00 EUR');
+    await expect(page.locator('.paid-bills-month-balance')).toHaveAttribute('title', /BNR rate of 2026-12-04/);
+    await page.locator('.paid-bills-section').screenshot({ path: 'test-results/mixed-currencies.png' });
+  });
+
+  test('a refused amount keeps the editor open with a message', async ({ page }) => {
+    test.setTimeout(120000);
+    await loginAs(page, 'tenant', DEFAULT_PASSWORD);
+    await mock(page, [doc(9105, 'typo-fee.pdf', 'bill', 80, 'EUR')]);
+    await page.route(/\/api\/bills\/9105\/amount$/, (route) => route.fulfill({ status: 400, json: { error: 'amount' } }));
+    await openFirstApartmentDetail(page);
+
+    const item = page.locator('.paid-bills-item').filter({ hasText: 'typo-fee.pdf' });
+    await item.locator('.btn-edit.tiny').click();
+    await item.locator('.ocr-amount-input').fill('-5');
+    await item.locator('.btn-save.tiny').click();
+
+    await expect(item).toContainText('Amount or currency not accepted');
+    await expect(item.locator('.ocr-amount-input')).toHaveValue('-5');
+  });
+
   test('a balance already in EUR shows no extra conversion', async ({ page }) => {
     test.setTimeout(120000);
     await loginAs(page, 'tenant', DEFAULT_PASSWORD);

@@ -1,0 +1,234 @@
+{
+  "_generated": "Generated from knowledge/ontology/*.ttl by knowledge/generator/generate.ts. Do not edit; change the ontology and run `npm run generate` in knowledge/.",
+  "languages": [
+    "en",
+    "de",
+    "it",
+    "fr",
+    "ro"
+  ],
+  "documentTypes": [
+    {
+      "key": "bill",
+      "order": 1,
+      "labels": {
+        "en": "Bill",
+        "de": "Rechnung",
+        "it": "Fattura",
+        "fr": "Facture",
+        "ro": "Factură"
+      },
+      "definition": "an invoice or bill that the tenant still has to pay",
+      "keywords": [
+        "invoice",
+        "Rechnung",
+        "factură",
+        "facture",
+        "fattura",
+        "maintenance or utility statement with an amount due"
+      ]
+    },
+    {
+      "key": "proof",
+      "order": 2,
+      "labels": {
+        "en": "Proof of Payment",
+        "de": "Zahlungsnachweis",
+        "it": "Prova di pagamento",
+        "fr": "Preuve de paiement",
+        "ro": "Dovadă de plată"
+      },
+      "definition": "proof that a payment was already made",
+      "keywords": [
+        "bank transfer confirmation",
+        "payment receipt",
+        "Überweisung",
+        "ordin de plată",
+        "chitanță",
+        "extras de cont showing the debit"
+      ]
+    }
+  ],
+  "billTypes": [
+    {
+      "key": "maintenance",
+      "order": 1,
+      "apiValue": "Monthly Maintenance Fee",
+      "fallback": false,
+      "labels": {
+        "en": "Monthly Maintenance Costs",
+        "de": "Monatliche Nebenkosten",
+        "it": "Spese di manutenzione mensili",
+        "fr": "Charges d'entretien mensuelles",
+        "ro": "Întreținere lunară"
+      },
+      "definition": "the monthly building maintenance / common costs charged by the owners' association or building administration",
+      "hints": [
+        "întreținere",
+        "cotă de întreținere",
+        "asociația de proprietari",
+        "fond de rulment",
+        "Hausgeld",
+        "Nebenkosten",
+        "Betriebskosten",
+        "charges de copropriété",
+        "spese condominiali"
+      ]
+    },
+    {
+      "key": "electricity",
+      "order": 2,
+      "apiValue": "Electricity Bill",
+      "fallback": false,
+      "labels": {
+        "en": "Electricity Bill",
+        "de": "Stromrechnung",
+        "it": "Bolletta elettricità",
+        "fr": "Facture d'électricité",
+        "ro": "Factură de electricitate"
+      },
+      "definition": "an electricity supplier's invoice",
+      "hints": [
+        "energie electrică",
+        "curent electric",
+        "Strom",
+        "Stromrechnung",
+        "électricité",
+        "energia elettrica",
+        "kWh consumption"
+      ]
+    },
+    {
+      "key": "internet",
+      "order": 3,
+      "apiValue": "Internet Subscription",
+      "fallback": false,
+      "labels": {
+        "en": "TV/Internet Subscription",
+        "de": "TV-/Internet-Abonnement",
+        "it": "Abbonamento TV/Internet",
+        "fr": "Abonnement TV/Internet",
+        "ro": "Abonament TV/Internet"
+      },
+      "definition": "a TV, internet or phone subscription",
+      "hints": [
+        "abonament internet",
+        "TV",
+        "telefonie",
+        "Digi",
+        "RCS & RDS",
+        "Vodafone",
+        "Orange",
+        "Telekom",
+        "Internet-Abonnement",
+        "abonnement TV/Internet",
+        "abbonamento TV/Internet"
+      ]
+    },
+    {
+      "key": "other",
+      "order": 4,
+      "apiValue": "Other Payments",
+      "fallback": true,
+      "labels": {
+        "en": "Other Costs",
+        "de": "Sonstige Kosten",
+        "it": "Altre spese",
+        "fr": "Autres frais",
+        "ro": "Alte costuri"
+      },
+      "definition": "anything else",
+      "hints": [
+        "gas",
+        "water",
+        "rent",
+        "repairs",
+        "fines",
+        "..."
+      ]
+    }
+  ],
+  "currencies": [
+    {
+      "code": "RON",
+      "order": 1,
+      "selectable": true,
+      "isDefault": false,
+      "aliases": [
+        "LEI",
+        "LEU"
+      ],
+      "promptExampleOrder": 2
+    },
+    {
+      "code": "EUR",
+      "order": 2,
+      "selectable": true,
+      "isDefault": true,
+      "aliases": [],
+      "promptExampleOrder": 1
+    },
+    {
+      "code": "CHF",
+      "order": 3,
+      "selectable": true,
+      "isDefault": false,
+      "aliases": [],
+      "promptExampleOrder": 4
+    },
+    {
+      "code": "USD",
+      "order": 4,
+      "selectable": true,
+      "isDefault": false,
+      "aliases": [],
+      "promptExampleOrder": 3
+    },
+    {
+      "code": "GBP",
+      "order": 5,
+      "selectable": true,
+      "isDefault": false,
+      "aliases": [],
+      "promptExampleOrder": null
+    }
+  ],
+  "rules": {
+    "confidenceCapWithoutAmount": 0.3,
+    "confidenceHighFrom": 0.85,
+    "confidenceMediumFrom": 0.6,
+    "confidenceWhenMissing": 0.5,
+    "matchBillAmountAbove": 0,
+    "matchProofAmountOtherThan": 0,
+    "matchTolerance": 0.005,
+    "typeConfirmedFrom": 0.7
+  },
+  "constraints": {
+    "amount": {
+      "min": 0
+    },
+    "billType": {
+      "allowed": [
+        "Monthly Maintenance Fee",
+        "Electricity Bill",
+        "Internet Subscription",
+        "Other Payments"
+      ]
+    },
+    "currency": {
+      "allowed": [
+        "RON",
+        "EUR",
+        "CHF",
+        "USD",
+        "GBP"
+      ]
+    },
+    "documentType": {
+      "allowed": [
+        "bill",
+        "proof"
+      ]
+    }
+  }
+}

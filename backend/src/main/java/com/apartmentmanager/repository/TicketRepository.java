@@ -3,7 +3,9 @@ package com.apartmentmanager.repository;
 import com.apartmentmanager.model.Ticket;
 import com.apartmentmanager.model.TicketStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -32,4 +34,11 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
 
     @Query("SELECT t FROM Ticket t LEFT JOIN FETCH t.apartment LEFT JOIN FETCH t.createdBy WHERE t NOT IN (SELECT t2 FROM Ticket t2 JOIN t2.readBy u WHERE u.id = :userId) ORDER BY t.createdAt DESC")
     List<Ticket> findUnreadForUser(Long userId);
+
+    @Modifying
+    @Transactional
+    @Query(value = "INSERT INTO ticket_read_by (ticket_id, user_id) SELECT :ticketId, :userId "
+            + "WHERE NOT EXISTS (SELECT 1 FROM ticket_read_by WHERE ticket_id = :ticketId AND user_id = :userId)",
+            nativeQuery = true)
+    void insertReadMarker(Long ticketId, Long userId);
 }

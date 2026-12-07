@@ -300,22 +300,14 @@
       "10": "Noiembrie",
       "11": "Decembrie"
     },
-    "billTypes": {
-      "maintenance": "Întreținere lunară",
-      "electricity": "Factură de electricitate",
-      "internet": "Abonament TV/Internet",
-      "other": "Alte costuri"
-    },
     "historyTitle": "Istoricul plăților",
     "allPayments": "Vezi toate plățile →",
+    "convertedTooltip": "Monede diferite convertite în EUR la cursul {{source}} din {{date}}",
+    "invalidAmount": "Suma sau moneda nu a fost acceptată",
     "rateTooltip": "Curs: 1 EUR = {{rate}} {{currency}} ({{source}}, {{date}})",
     "matchedPair": "Plătită",
     "checkType": "Detectat automat, vă rugăm verificați. Click pentru a schimba.",
     "changeType": "Click pentru a comuta între Factură și Dovadă de plată",
-    "documentTypes": {
-      "bill": "Factură",
-      "proof": "Dovadă de plată"
-    },
     "ocr": {
       "analyze": "Analizează",
       "analyzing": "Se analizează...",

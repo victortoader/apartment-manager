@@ -1,0 +1,100 @@
+{
+  "_about": "Cases that tie the code to the ontology's rules and constraints. Read by backend/src/test/java/com/apartmentmanager/BillingCasesTest.java and frontend/src/billing.test.js.",
+  "matching": [
+    {
+      "name": "same amount and currency match",
+      "docs": [
+        { "id": 1, "documentType": "bill", "extractedAmount": 100, "extractedCurrency": "RON", "uploadDate": "2026-03-01T10:00:00" },
+        { "id": 2, "documentType": "proof", "extractedAmount": 100, "extractedCurrency": "RON", "uploadDate": "2026-03-02T10:00:00" }
+      ],
+      "pairs": [[1, 2]]
+    },
+    {
+      "name": "another currency does not match",
+      "docs": [
+        { "id": 1, "documentType": "bill", "extractedAmount": 100, "extractedCurrency": "RON", "uploadDate": "2026-03-01T10:00:00" },
+        { "id": 2, "documentType": "proof", "extractedAmount": 100, "extractedCurrency": "EUR", "uploadDate": "2026-03-02T10:00:00" }
+      ],
+      "pairs": []
+    },
+    {
+      "name": "a difference of one cent does not match",
+      "docs": [
+        { "id": 1, "documentType": "bill", "extractedAmount": 100, "extractedCurrency": "EUR", "uploadDate": "2026-03-01T10:00:00" },
+        { "id": 2, "documentType": "proof", "extractedAmount": 100.01, "extractedCurrency": "EUR", "uploadDate": "2026-03-02T10:00:00" }
+      ],
+      "pairs": []
+    },
+    {
+      "name": "the sign of a proof is ignored, a bill of zero is never matched",
+      "docs": [
+        { "id": 1, "documentType": "bill", "extractedAmount": 40, "extractedCurrency": "EUR", "uploadDate": "2026-03-01T10:00:00" },
+        { "id": 2, "documentType": "proof", "extractedAmount": -40, "extractedCurrency": "EUR", "uploadDate": "2026-03-02T10:00:00" },
+        { "id": 3, "documentType": "bill", "extractedAmount": 0, "extractedCurrency": "EUR", "uploadDate": "2026-03-03T10:00:00" },
+        { "id": 4, "documentType": "proof", "extractedAmount": 0, "extractedCurrency": "EUR", "uploadDate": "2026-03-04T10:00:00" }
+      ],
+      "pairs": [[1, 2]]
+    }
+  ],
+  "balances": [
+    {
+      "name": "one currency stays in that currency",
+      "rates": { "RON": 5 },
+      "docs": [
+        { "documentType": "bill", "extractedAmount": 300, "extractedCurrency": "RON" },
+        { "documentType": "proof", "extractedAmount": 100, "extractedCurrency": "RON" }
+      ],
+      "converted": false,
+      "totals": [{ "currency": "RON", "bills": 300, "paid": 100, "balance": 200 }]
+    },
+    {
+      "name": "mixed currencies are converted to EUR",
+      "rates": { "RON": 5 },
+      "docs": [
+        { "documentType": "bill", "extractedAmount": 100, "extractedCurrency": "RON" },
+        { "documentType": "bill", "extractedAmount": 100, "extractedCurrency": "EUR" },
+        { "documentType": "proof", "extractedAmount": 50, "extractedCurrency": "RON" }
+      ],
+      "converted": true,
+      "totals": [{ "currency": "EUR", "bills": 120, "paid": 10, "balance": 110 }]
+    },
+    {
+      "name": "without a rate the currencies are kept apart",
+      "rates": {},
+      "docs": [
+        { "documentType": "bill", "extractedAmount": 100, "extractedCurrency": "RON" },
+        { "documentType": "bill", "extractedAmount": 100, "extractedCurrency": "EUR" }
+      ],
+      "converted": false,
+      "totals": [
+        { "currency": "RON", "bills": 100, "paid": 0, "balance": 100 },
+        { "currency": "EUR", "bills": 100, "paid": 0, "balance": 100 }
+      ]
+    },
+    {
+      "name": "a document without an amount does not decide the currency",
+      "rates": { "RON": 5 },
+      "docs": [
+        { "documentType": "bill", "extractedAmount": null, "extractedCurrency": null },
+        { "documentType": "bill", "extractedAmount": 10, "extractedCurrency": "RON" }
+      ],
+      "converted": false,
+      "totals": [{ "currency": "RON", "bills": 10, "paid": 0, "balance": 10 }]
+    }
+  ],
+  "typeConfirmation": [
+    { "detected": "proof", "confidence": 0.69, "stillUncertain": true },
+    { "detected": "proof", "confidence": 0.7, "stillUncertain": false },
+    { "detected": null, "confidence": 0.99, "stillUncertain": true }
+  ],
+  "rejectedUploads": [
+    { "documentType": "receipt" },
+    { "billType": "Gas" }
+  ],
+  "rejectedAmountUpdates": [
+    "{\"amount\": -1}",
+    "{\"amount\": \"12\"}",
+    "{\"amount\": 1, \"currency\": \"HUF\"}",
+    "{\"amount\": 1, \"currency\": 5}"
+  ]
+}

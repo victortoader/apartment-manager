@@ -74,11 +74,16 @@ public class TicketService {
     }
 
     public void markAsRead(Long ticketId, Long userId) {
-        Ticket ticket = ticketRepository.findById(ticketId)
-                .orElseThrow(() -> new RuntimeException("Ticket not found"));
-        com.apartmentmanager.model.User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
-        ticket.getReadBy().add(user);
-        ticketRepository.save(ticket);
+        if (!ticketRepository.existsById(ticketId)) {
+            throw new RuntimeException("Ticket not found");
+        }
+        if (!userRepository.existsById(userId)) {
+            throw new RuntimeException("User not found");
+        }
+        try {
+            ticketRepository.insertReadMarker(ticketId, userId);
+        } catch (org.springframework.dao.DataIntegrityViolationException e) {
+            // A concurrent request marked it read first: the ticket is read, which is the goal.
+        }
     }
 }

@@ -25,6 +25,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Classifies an uploaded billing document (bill or proof of payment) and reads its amount with
@@ -38,9 +39,9 @@ public class BillExtractionService {
     /** Bedrock Converse accepts at most 4.5 MB per document or image. */
     static final long MAX_BYTES = 4_500_000L;
 
-    public static final String OTHER_BILL_TYPE = "Other Payments";
+    public static final String OTHER_BILL_TYPE = Vocabulary.get().fallbackBillTypeApiValue();
 
-    private static final Set<String> CURRENCIES = Set.of("EUR", "RON", "USD", "GBP", "CHF");
+    private static final Set<String> CURRENCIES = Vocabulary.get().currencyCodes();
 
     private final boolean enabled;
     private final String modelId;
@@ -85,31 +86,41 @@ public class BillExtractionService {
         return parse(text);
     }
 
-    public static final String PROMPT = "You are reading a document uploaded for a rented apartment. "
-            + "First classify it: \"bill\" = an invoice or bill that the tenant still has to pay "
-            + "(invoice, Rechnung, factură, facture, fattura, maintenance or utility statement with an amount due); "
-            + "\"proof\" = proof that a payment was already made (bank transfer confirmation, payment receipt, "
-            + "Überweisung, ordin de plată, chitanță, extras de cont showing the debit); "
-            + "\"unknown\" = you cannot tell. An invoice that is stamped as paid is still a \"bill\". "
-            + "Then extract the amount: for a bill the total amount that NEEDS TO BE PAID "
-            + "(the amount due / payable total, not a subtotal, VAT line or previous balance); "
-            + "for a proof the amount that was PAID. The document may be in Romanian, German, English, French or Italian. "
-            + "Also decide what the document is for, from its content (issuer, line items, wording): "
-            + "\"maintenance\" = the monthly building maintenance / common costs charged by the owners' association or "
-            + "building administration (întreținere, cotă de întreținere, asociația de proprietari, fond de rulment, "
-            + "Hausgeld, Nebenkosten, Betriebskosten, charges de copropriété, spese condominiali); "
-            + "\"electricity\" = an electricity supplier's invoice (energie electrică, curent electric, Strom, "
-            + "Stromrechnung, électricité, energia elettrica, kWh consumption); "
-            + "\"internet\" = a TV, internet or phone subscription (abonament internet, TV, telefonie, Digi, RCS & RDS, "
-            + "Vodafone, Orange, Telekom, Internet-Abonnement, abonnement TV/Internet, abbonamento TV/Internet); "
-            + "\"other\" = anything else (gas, water, rent, repairs, fines, ...). "
-            + "For a proof of payment, use what the payment was made for. "
-            + "Reply with ONLY a JSON object, no markdown: "
-            + "{\"documentType\": \"bill\" | \"proof\" | \"unknown\", "
-            + "\"billType\": \"maintenance\" | \"electricity\" | \"internet\" | \"other\", "
-            + "\"amount\": <positive number using a dot as decimal separator, or null if not found>, "
-            + "\"currency\": \"<ISO 4217 code, e.g. EUR, RON, USD, CHF>\", "
-            + "\"confidence\": <number between 0 and 1 for how sure you are about the amount and the type>}";
+    /**
+     * The prompt for the model. The instructions (amount due versus amount paid, "a paid invoice is still a bill",
+     * JSON only) are written here because they are behaviour; the vocabulary (what a bill, a proof and each bill
+     * type look like, the allowed values, the currency examples) comes from the ontology through {@link Vocabulary}.
+     */
+    public static final String PROMPT = buildPrompt(Vocabulary.get());
+
+    static String buildPrompt(Vocabulary vocabulary) {
+        String documentTypes = vocabulary.documentTypes().stream()
+                .map(type -> "\"" + type.key() + "\" = " + type.definition() + " (" + String.join(", ", type.keywords()) + ")")
+                .collect(Collectors.joining("; "));
+        String billTypes = vocabulary.billTypes().stream()
+                .map(type -> "\"" + type.key() + "\" = " + type.definition() + " (" + String.join(", ", type.hints()) + ")")
+                .collect(Collectors.joining("; "));
+        String documentTypeKeys = vocabulary.documentTypes().stream()
+                .map(type -> "\"" + type.key() + "\"").collect(Collectors.joining(" | "));
+        String billTypeKeys = vocabulary.billTypes().stream()
+                .map(type -> "\"" + type.key() + "\"").collect(Collectors.joining(" | "));
+
+        return "You are reading a document uploaded for a rented apartment. "
+                + "First classify it: " + documentTypes + "; "
+                + "\"unknown\" = you cannot tell. An invoice that is stamped as paid is still a \"bill\". "
+                + "Then extract the amount: for a bill the total amount that NEEDS TO BE PAID "
+                + "(the amount due / payable total, not a subtotal, VAT line or previous balance); "
+                + "for a proof the amount that was PAID. The document may be in Romanian, German, English, French or Italian. "
+                + "Also decide what the document is for, from its content (issuer, line items, wording): "
+                + billTypes + ". "
+                + "For a proof of payment, use what the payment was made for. "
+                + "Reply with ONLY a JSON object, no markdown: "
+                + "{\"documentType\": " + documentTypeKeys + " | \"unknown\", "
+                + "\"billType\": " + billTypeKeys + ", "
+                + "\"amount\": <positive number using a dot as decimal separator, or null if not found>, "
+                + "\"currency\": \"<ISO 4217 code, e.g. " + String.join(", ", vocabulary.promptExampleCurrencies()) + ">\", "
+                + "\"confidence\": <number between 0 and 1 for how sure you are about the amount and the type>}";
+    }
 
     public static ExtractionResult parse(String text) throws IOException {
         int start = text.indexOf('{');
@@ -124,7 +135,7 @@ public class BillExtractionService {
             throw new IOException("Bedrock answer is not valid JSON", e);
         }
         String documentType = json.hasNonNull("documentType") ? json.get("documentType").asString().trim().toLowerCase(Locale.ROOT) : null;
-        if (!"bill".equals(documentType) && !"proof".equals(documentType)) documentType = null;
+        if (!Vocabulary.get().isDocumentType(documentType)) documentType = null;
 
         String billType = billTypeLabel(json.hasNonNull("billType") ? json.get("billType").asString() : null);
 
@@ -134,32 +145,26 @@ public class BillExtractionService {
         String currency = json.hasNonNull("currency") ? json.get("currency").asString().trim().toUpperCase(Locale.ROOT) : null;
         if (currency == null || currency.isEmpty()) {
             currency = null;
-        } else if (currency.equals("LEI") || currency.equals("LEU")) {
-            currency = "RON";
+        } else {
+            currency = Vocabulary.get().canonicalCurrency(currency);
         }
 
         double confidence = json.hasNonNull("confidence") && json.get("confidence").isNumber()
                 ? Math.max(0.0, Math.min(1.0, json.get("confidence").asDouble()))
-                : 0.5;
+                : Vocabulary.get().rules().confidenceWhenMissing();
         if (amount == null) {
-            return new ExtractionResult(documentType, billType, null, currency, Math.min(confidence, 0.3));
+            return new ExtractionResult(documentType, billType, null, currency, Math.min(confidence, Vocabulary.get().rules().confidenceCapWithoutAmount()));
         }
         if (currency == null || !CURRENCIES.contains(currency)) {
-            log.info("Unrecognised currency '{}', defaulting to EUR", currency);
-            currency = currency == null ? "EUR" : currency;
+            log.info("Unrecognised currency '{}', defaulting to {}", currency, Vocabulary.get().defaultCurrency());
+            currency = currency == null ? Vocabulary.get().defaultCurrency() : currency;
         }
         return new ExtractionResult(documentType, billType, amount, currency, confidence);
     }
 
     /** Maps the model's bill type to the label stored on the billing document (the frontend maps these back to translations). */
     static String billTypeLabel(String raw) {
-        if (raw == null) return OTHER_BILL_TYPE;
-        return switch (raw.trim().toLowerCase(Locale.ROOT)) {
-            case "maintenance" -> "Monthly Maintenance Fee";
-            case "electricity" -> "Electricity Bill";
-            case "internet" -> "Internet Subscription";
-            default -> OTHER_BILL_TYPE;
-        };
+        return Vocabulary.get().billTypeApiValue(raw);
     }
 
     private static ContentBlock fileBlock(byte[] data, String contentType, String fileName) throws IOException {
