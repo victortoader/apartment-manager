@@ -2,132 +2,16 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from './AuthContext';
+import { applicationFields, applicationSections } from './vocabulary';
 
 const API = process.env.REACT_APP_API_URL || '';
 
-const FORM_LABELS = {
-  'Liegenschaft/Ort': 'application.property.location',
-  'abaRef.-Nr.': 'application.property.abaRef',
-  'Wohnung': 'application.property.apartment',
-  'MZ Wohnung inkl. NK': 'application.property.rent',
-  'Anz. Einstellplätze': 'application.property.indoorParking',
-  'Anz. Aussen-Parkplätze': 'application.property.outdoorParking',
-  'Gewünschter Mietbeginn': 'application.property.desiredStart',
-  'Kontrollschild-Nr.': 'application.property.licensePlate',
-  'Ex-Mieter': 'application.property.prevTenant',
-  'Nutzung als (Familienwohnung / Neben-/Zweitwohnung / Wohnung von Unverheirateten / Wohngemeinschaft)': 'application.property.usage',
+const SECTIONS = applicationSections.map(({ key }) => ({ key, labelKey: `application.section.${key}` }));
 
-  'Mietinteressent/in Anrede (Herr / Frau)': 'application.main.salutation',
-  'Mietinteressent/in Rolle (Mietinteressent/in / Ehepartner/in / Partner/in / Solidarhafter/in)': 'application.main.role',
-  'Mietinteressent/in Familienname': 'application.main.lastName',
-  'Mietinteressent/in Vorname': 'application.main.firstName',
-  'Mietinteressent/in Strasse / Nr.': 'application.main.street',
-  'Mietinteressent/in PLZ/Ort': 'application.main.city',
-  'Mietinteressent/in Telefon Privat': 'application.main.phonePrivate',
-  'Mietinteressent/in Telefon Geschäft': 'application.main.phoneBusiness',
-  'Mietinteressent/in Mobiltelefon': 'application.main.phoneMobile',
-  'Mietinteressent/in E-Mail': 'application.main.email',
-  'Mietinteressent/in Geburtsdatum': 'application.main.birthDate',
-  'Mietinteressent/in Zivilstand': 'application.main.maritalStatus',
-  'Mietinteressent/in Heimatort/Land': 'application.main.hometown',
-  'Mietinteressent/in Aufenthaltsbewilligung (A / B / C / F)': 'application.main.residencePermit',
-
-  'Co-Mietinteressent/in Anrede (Herr / Frau)': 'application.co.salutation',
-  'Co-Mietinteressent/in Rolle (Ehepartner/in / Partner/in / Solidarhafter/in)': 'application.co.role',
-  'Co-Mietinteressent/in Familienname': 'application.co.lastName',
-  'Co-Mietinteressent/in Vorname': 'application.co.firstName',
-  'Co-Mietinteressent/in Strasse / Nr.': 'application.co.street',
-  'Co-Mietinteressent/in PLZ/Ort': 'application.co.city',
-  'Co-Mietinteressent/in Telefon Privat': 'application.co.phonePrivate',
-  'Co-Mietinteressent/in Telefon Geschäft': 'application.co.phoneBusiness',
-  'Co-Mietinteressent/in Mobiltelefon': 'application.co.phoneMobile',
-  'Co-Mietinteressent/in E-Mail': 'application.co.email',
-  'Co-Mietinteressent/in Geburtsdatum': 'application.co.birthDate',
-  'Co-Mietinteressent/in Zivilstand': 'application.co.maritalStatus',
-  'Co-Mietinteressent/in Heimatort/Land': 'application.co.hometown',
-  'Co-Mietinteressent/in Aufenthaltsbewilligung (A / B / C / F)': 'application.co.residencePermit',
-
-  'Mietinteressent/in Beruf': 'application.empMain.occupation',
-  'Mietinteressent/in Arbeitgeber': 'application.empMain.employer',
-  'Mietinteressent/in Dort beschäftigt seit': 'application.empMain.employedSince',
-  'Mietinteressent/in Einkommen pro Monat': 'application.empMain.income',
-
-  'Co-Mietinteressent/in Beruf': 'application.empCo.occupation',
-  'Co-Mietinteressent/in Arbeitgeber': 'application.empCo.employer',
-  'Co-Mietinteressent/in Dort beschäftigt seit': 'application.empCo.employedSince',
-  'Co-Mietinteressent/in Einkommen pro Monat': 'application.empCo.income',
-
-  'Mietinteressent/in Heutiger Vermieter': 'application.housingMain.currentLandlord',
-  'Mietinteressent/in Dort wohnhaft seit': 'application.housingMain.livingSince',
-  'Mietinteressent/in Bisheriger Mietzins': 'application.housingMain.prevRent',
-  'Mietinteressent/in Grund für Wechsel': 'application.housingMain.moveReason',
-
-  'Co-Mietinteressent/in Heutiger Vermieter': 'application.housingCo.currentLandlord',
-  'Co-Mietinteressent/in Dort wohnhaft seit': 'application.housingCo.livingSince',
-  'Co-Mietinteressent/in Bisheriger Mietzins': 'application.housingCo.prevRent',
-  'Co-Mietinteressent/in Grund für Wechsel': 'application.housingCo.moveReason',
-
-  'Mietinteressent/in Referenz Name Arbeitgeber': 'application.refMain.employerName',
-  'Mietinteressent/in Referenz Arbeitgeber Telefon': 'application.refMain.employerPhone',
-  'Mietinteressent/in Referenz Arbeitgeber E-Mail': 'application.refMain.employerEmail',
-  'Mietinteressent/in Referenz Name Vermieter': 'application.refMain.landlordName',
-  'Mietinteressent/in Referenz Vermieter Telefon': 'application.refMain.landlordPhone',
-
-  'Co-Mietinteressent/in Referenz Name Arbeitgeber': 'application.refCo.employerName',
-  'Co-Mietinteressent/in Referenz Arbeitgeber Telefon': 'application.refCo.employerPhone',
-  'Co-Mietinteressent/in Referenz Arbeitgeber E-Mail': 'application.refCo.employerEmail',
-  'Co-Mietinteressent/in Referenz Name Vermieter': 'application.refCo.landlordName',
-  'Co-Mietinteressent/in Referenz Vermieter Telefon': 'application.refCo.landlordPhone',
-
-  'Haustiere (Art und Anzahl)': 'application.add.pets',
-  'Musikinstrumente (Art)': 'application.add.instruments',
-  'Bankverbindung lautend auf': 'application.add.bankAccount',
-  'IBAN-Nr.': 'application.add.iban',
-  'Bemerkungen': 'application.add.remarks',
-  'Gewünschte Beschriftung der Namensschilder': 'application.add.nameplate',
-  'Personenzahl Erwachsene': 'application.add.adultCount',
-  'Personenzahl Kinder': 'application.add.childCount',
-  'Geburtsjahre der Kinder': 'application.add.childYears',
-
-  'Kopie des Ausländerausweises / ID': 'application.doc.idCopy',
-  'Betreibungsauszug (max. 3 Monate alt)': 'application.doc.debtExtract',
-  'Datum': 'application.doc.date',
-  'Unterschrift Mietinteressent/in': 'application.doc.signatureMain',
-  'Unterschrift Co-Mietinteressent/in': 'application.doc.signatureCo',
-};
-
-const SECTIONS = [
-  { key: 'property', labelKey: 'application.section.property' },
-  { key: 'mainApplicant', labelKey: 'application.section.mainApplicant' },
-  { key: 'coApplicant', labelKey: 'application.section.coApplicant' },
-  { key: 'employmentMain', labelKey: 'application.section.employmentMain' },
-  { key: 'employmentCo', labelKey: 'application.section.employmentCo' },
-  { key: 'housingMain', labelKey: 'application.section.housingMain' },
-  { key: 'housingCo', labelKey: 'application.section.housingCo' },
-  { key: 'referencesMain', labelKey: 'application.section.referencesMain' },
-  { key: 'referencesCo', labelKey: 'application.section.referencesCo' },
-  { key: 'additional', labelKey: 'application.section.additional' },
-  { key: 'documents', labelKey: 'application.section.documents' },
-];
-
-const FIELD_NAMES_BY_SECTION = {};
-Object.keys(FORM_LABELS).forEach(key => {
-  const section = (() => {
-    if (key.startsWith('Co-Mietinteressent/in Referenz')) return 'referencesCo';
-    if (key.startsWith('Mietinteressent/in Referenz')) return 'referencesMain';
-    if (key.startsWith('Co-Mietinteressent/in Einkommen') || key.startsWith('Co-Mietinteressent/in Beruf') || key.startsWith('Co-Mietinteressent/in Arbeitgeber') || key.startsWith('Co-Mietinteressent/in Dort beschäftigt')) return 'employmentCo';
-    if (key.startsWith('Mietinteressent/in Einkommen') || key.startsWith('Mietinteressent/in Beruf') || key.startsWith('Mietinteressent/in Arbeitgeber') || key.startsWith('Mietinteressent/in Dort beschäftigt')) return 'employmentMain';
-    if (key.startsWith('Co-Mietinteressent/in Heutiger') || key.startsWith('Co-Mietinteressent/in Dort wohnhaft') || key.startsWith('Co-Mietinteressent/in Bisheriger') || key.startsWith('Co-Mietinteressent/in Grund')) return 'housingCo';
-    if (key.startsWith('Mietinteressent/in Heutiger') || key.startsWith('Mietinteressent/in Dort wohnhaft') || key.startsWith('Mietinteressent/in Bisheriger') || key.startsWith('Mietinteressent/in Grund')) return 'housingMain';
-    if (key.startsWith('Co-Mietinteressent/in')) return 'coApplicant';
-    if (key.startsWith('Mietinteressent/in')) return 'mainApplicant';
-    if (key.startsWith('Kopie') || key.startsWith('Betreibungsauszug') || key.startsWith('Datum') || key.startsWith('Unterschrift')) return 'documents';
-    if (key.startsWith('Haustiere') || key.startsWith('Musikinstrumente') || key.startsWith('Bankverbindung') || key.startsWith('IBAN') || key.startsWith('Bemerkungen') || key.startsWith('Gewünschte') || key.startsWith('Personenzahl') || key.startsWith('Geburtsjahre')) return 'additional';
-    return 'property';
-  })();
-  if (!FIELD_NAMES_BY_SECTION[section]) FIELD_NAMES_BY_SECTION[section] = [];
-  FIELD_NAMES_BY_SECTION[section].push(key);
-});
+// stored field name -> translation key, and the stored names of each section, in the order of the form
+const FORM_LABELS = Object.fromEntries(applicationFields.map((field) => [field.name, `application.${field.messageKey}`]));
+const FIELD_NAMES_BY_SECTION = Object.fromEntries(applicationSections.map(({ key }) =>
+  [key, applicationFields.filter((field) => field.section === key).map((field) => field.name)]));
 
 function ApartmentApplications() {
   const { t } = useTranslation();

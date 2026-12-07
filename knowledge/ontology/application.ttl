@@ -1,0 +1,357 @@
+@prefix :     <https://apartment-manager.example/vocab#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+
+# The rental application form. :key of a field is the German name under which the answer is STORED in
+# applications.form_data: never change one, or stored answers are no longer shown.
+# :onForm false marks a field the review screen shows but the form does not ask. :contactRole marks the fields the
+# applicant's name, e-mail and phone are taken from. sh:order is the order within the whole form.
+
+# ---- the sections ----------------------------------------------------------------------------------------------
+
+:SectionProperty a :ApplicationSection ; :key "property" ; sh:order 1 ;
+    skos:prefLabel "Property Details"@en, "Angaben zur Liegenschaft"@de, "Dettagli della proprietà"@it, "Détails de la propriété"@fr, "Detalii proprietate"@ro .
+
+:SectionMainApplicant a :ApplicationSection ; :key "mainApplicant" ; sh:order 2 ;
+    skos:prefLabel "Main Applicant"@en, "Mietinteressent/in"@de, "Richiedente principale"@it, "Candidat principal"@fr, "Solicitant principal"@ro .
+
+:SectionCoApplicant a :ApplicationSection ; :key "coApplicant" ; sh:order 3 ;
+    skos:prefLabel "Co-Applicant"@en, "Co-Mietinteressent/in"@de, "Co-richiedente"@it, "Co-candidat"@fr, "Co-solicitant"@ro .
+
+:SectionEmploymentMain a :ApplicationSection ; :key "employmentMain" ; sh:order 4 ;
+    skos:prefLabel "Employment — Main Applicant"@en, "Arbeitsverhältnis — Mietinteressent/in"@de, "Occupazione — Richiedente principale"@it, "Emploi — Candidat principal"@fr, "Ocupație — Solicitant principal"@ro .
+
+:SectionEmploymentCo a :ApplicationSection ; :key "employmentCo" ; sh:order 5 ;
+    skos:prefLabel "Employment — Co-Applicant"@en, "Arbeitsverhältnis — Co-Mietinteressent/in"@de, "Occupazione — Co-richiedente"@it, "Emploi — Co-candidat"@fr, "Ocupație — Co-solicitant"@ro .
+
+:SectionHousingMain a :ApplicationSection ; :key "housingMain" ; sh:order 6 ;
+    skos:prefLabel "Current Housing — Main Applicant"@en, "Derzeitige Wohnsituation — Mietinteressent/in"@de, "Abitazione attuale — Richiedente principale"@it, "Logement actuel — Candidat principal"@fr, "Locuință actuală — Solicitant principal"@ro .
+
+:SectionHousingCo a :ApplicationSection ; :key "housingCo" ; sh:order 7 ;
+    skos:prefLabel "Current Housing — Co-Applicant"@en, "Derzeitige Wohnsituation — Co-Mietinteressent/in"@de, "Abitazione attuale — Co-richiedente"@it, "Logement actuel — Co-candidat"@fr, "Locuință actuală — Co-solicitant"@ro .
+
+:SectionReferencesMain a :ApplicationSection ; :key "referencesMain" ; sh:order 8 ;
+    skos:prefLabel "References — Main Applicant"@en, "Referenzen — Mietinteressent/in"@de, "Referenze — Richiedente principale"@it, "Références — Candidat principal"@fr, "Referințe — Solicitant principal"@ro .
+
+:SectionReferencesCo a :ApplicationSection ; :key "referencesCo" ; sh:order 9 ;
+    skos:prefLabel "References — Co-Applicant"@en, "Referenzen — Co-Mietinteressent/in"@de, "Referenze — Co-richiedente"@it, "Références — Co-candidat"@fr, "Referințe — Co-solicitant"@ro .
+
+:SectionAdditional a :ApplicationSection ; :key "additional" ; sh:order 10 ;
+    skos:prefLabel "Additional Details"@en, "Zusätzliche Angaben"@de, "Dettagli aggiuntivi"@it, "Détails supplémentaires"@fr, "Detalii suplimentare"@ro .
+
+:SectionDocuments a :ApplicationSection ; :key "documents" ; sh:order 11 ;
+    skos:prefLabel "Documents & Confirmation"@en, "Dokumente & Bestätigung"@de, "Documenti & Conferma"@it, "Documents & Confirmation"@fr, "Documente & Confirmare"@ro .
+
+# ---- the fields ------------------------------------------------------------------------------------------------
+
+:FieldPropertyLocation a :ApplicationField ; sh:order 1 ; :section :SectionProperty ;
+    :key "Liegenschaft/Ort" ; :messageKey "property.location" ;
+    skos:prefLabel "Property / Location"@en, "Liegenschaft/Ort"@de, "Proprietà / Luogo"@it, "Propriété / Lieu"@fr, "Proprietate / Locație"@ro .
+
+:FieldPropertyAbaRef a :ApplicationField ; sh:order 2 ; :section :SectionProperty ;
+    :key "abaRef.-Nr." ; :messageKey "property.abaRef" ;
+    skos:prefLabel "abaRef No."@en, "abaRef.-Nr."@de, "N. abaRef"@it, "N° abaRef"@fr, "Nr. abaRef"@ro .
+
+:FieldPropertyApartment a :ApplicationField ; sh:order 3 ; :section :SectionProperty ;
+    :key "Wohnung" ; :messageKey "property.apartment" ;
+    skos:prefLabel "Apartment"@en, "Wohnung"@de, "Appartamento"@it, "Appartement"@fr, "Apartament"@ro .
+
+:FieldPropertyRent a :ApplicationField ; sh:order 4 ; :section :SectionProperty ;
+    :key "MZ Wohnung inkl. NK" ; :messageKey "property.rent" ;
+    skos:prefLabel "Rent incl. utilities"@en, "MZ Wohnung inkl. NK"@de, "Affitto spese incluse"@it, "Loyer charges comprises"@fr, "Chirie incl. utilități"@ro .
+
+:FieldPropertyIndoorParking a :ApplicationField ; sh:order 5 ; :section :SectionProperty ;
+    :key "Anz. Einstellplätze" ; :messageKey "property.indoorParking" ; :inputType "number" ;
+    skos:prefLabel "Indoor parking spaces"@en, "Anz. Einstellplätze"@de, "Posti auto coperti"@it, "Places de parking intérieur"@fr, "Locuri parcare interioare"@ro .
+
+:FieldPropertyOutdoorParking a :ApplicationField ; sh:order 6 ; :section :SectionProperty ;
+    :key "Anz. Aussen-Parkplätze" ; :messageKey "property.outdoorParking" ; :inputType "number" ;
+    skos:prefLabel "Outdoor parking spaces"@en, "Anz. Aussen-Parkplätze"@de, "Posti auto scoperti"@it, "Places de parking extérieur"@fr, "Locuri parcare exterioare"@ro .
+
+:FieldPropertyDesiredStart a :ApplicationField ; sh:order 7 ; :section :SectionProperty ;
+    :key "Gewünschter Mietbeginn" ; :messageKey "property.desiredStart" ; :inputType "date" ;
+    skos:prefLabel "Desired move-in date"@en, "Gewünschter Mietbeginn"@de, "Data di inizio desiderata"@it, "Date d'entrée souhaitée"@fr, "Data de începere dorită"@ro .
+
+:FieldPropertyLicensePlate a :ApplicationField ; sh:order 8 ; :section :SectionProperty ;
+    :key "Kontrollschild-Nr." ; :messageKey "property.licensePlate" ;
+    skos:prefLabel "License plate no."@en, "Kontrollschild-Nr."@de, "N. targa"@it, "N° de plaque d'immatriculation"@fr, "Nr. de înmatriculare"@ro .
+
+:FieldPropertyPrevTenant a :ApplicationField ; sh:order 9 ; :section :SectionProperty ;
+    :key "Ex-Mieter" ; :messageKey "property.prevTenant" ;
+    skos:prefLabel "Previous tenant"@en, "Ex-Mieter"@de, "Ex inquilino"@it, "Ancien locataire"@fr, "Fost chiriaș"@ro .
+
+:FieldPropertyUsage a :ApplicationField ; sh:order 10 ; :section :SectionProperty ;
+    :key "Nutzung als (Familienwohnung / Neben-/Zweitwohnung / Wohnung von Unverheirateten / Wohngemeinschaft)" ; :messageKey "property.usage" ;
+    skos:prefLabel "Usage (family / secondary / unmarried / shared)"@en, "Nutzung als (Familienwohnung / Neben-/Zweitwohnung / Wohnung von Unverheirateten / Wohngemeinschaft)"@de, "Uso (familiare / secondario / non coniugati / cohousing)"@it, "Usage (familial / secondaire / non-mariés / colocation)"@fr, "Utilizare (familial / secundar / necăsătoriți / locuință comună)"@ro .
+
+:FieldMainSalutation a :ApplicationField ; sh:order 11 ; :section :SectionMainApplicant ;
+    :key "Mietinteressent/in Anrede (Herr / Frau)" ; :messageKey "main.salutation" ;
+    skos:prefLabel "Salutation (Mr / Mrs)"@en, "Anrede (Herr / Frau)"@de, "Titolo (Sig. / Sig.ra)"@it, "Civilité (M. / Mme)"@fr, "Domnul / Doamna"@ro .
+
+:FieldMainRole a :ApplicationField ; sh:order 12 ; :section :SectionMainApplicant ;
+    :key "Mietinteressent/in Rolle (Mietinteressent/in / Ehepartner/in / Partner/in / Solidarhafter/in)" ; :messageKey "main.role" ;
+    skos:prefLabel "Role (Applicant / Spouse / Partner / Joint guarantor)"@en, "Rolle (Mietinteressent/in / Ehepartner/in / Partner/in / Solidarhafter/in)"@de, "Ruolo (Richiedente / Coniuge / Partner / Garante solidale)"@it, "Rôle (Candidat / Conjoint / Partenaire / Cautions solidaire)"@fr, "Rol (Solicitant / Soț/Soție / Partener / Garant solidar)"@ro .
+
+:FieldMainLastName a :ApplicationField ; sh:order 13 ; :section :SectionMainApplicant ;
+    :key "Mietinteressent/in Familienname" ; :messageKey "main.lastName" ; :contactRole "lastName" ;
+    skos:prefLabel "Last name"@en, "Familienname"@de, "Cognome"@it, "Nom de famille"@fr, "Nume de familie"@ro .
+
+:FieldMainFirstName a :ApplicationField ; sh:order 14 ; :section :SectionMainApplicant ;
+    :key "Mietinteressent/in Vorname" ; :messageKey "main.firstName" ; :contactRole "firstName" ;
+    skos:prefLabel "First name"@en, "Vorname"@de, "Nome"@it, "Prénom"@fr, "Prenume"@ro .
+
+:FieldMainStreet a :ApplicationField ; sh:order 15 ; :section :SectionMainApplicant ;
+    :key "Mietinteressent/in Strasse / Nr." ; :messageKey "main.street" ;
+    skos:prefLabel "Street / No."@en, "Strasse / Nr."@de, "Via / N."@it, "Rue / N°"@fr, "Strada / Nr."@ro .
+
+:FieldMainCity a :ApplicationField ; sh:order 16 ; :section :SectionMainApplicant ;
+    :key "Mietinteressent/in PLZ/Ort" ; :messageKey "main.city" ;
+    skos:prefLabel "ZIP / City"@en, "PLZ/Ort"@de, "CAP / Località"@it, "NPA / Ville"@fr, "CP / Localitate"@ro .
+
+:FieldMainPhonePrivate a :ApplicationField ; sh:order 17 ; :section :SectionMainApplicant ;
+    :key "Mietinteressent/in Telefon Privat" ; :messageKey "main.phonePrivate" ; :inputType "tel" ; :contactRole "privatePhone" ;
+    skos:prefLabel "Phone (private)"@en, "Telefon Privat"@de, "Telefono privato"@it, "Téléphone privé"@fr, "Telefon privat"@ro .
+
+:FieldMainPhoneBusiness a :ApplicationField ; sh:order 18 ; :section :SectionMainApplicant ;
+    :key "Mietinteressent/in Telefon Geschäft" ; :messageKey "main.phoneBusiness" ; :inputType "tel" ;
+    skos:prefLabel "Phone (work)"@en, "Telefon Geschäft"@de, "Telefono lavoro"@it, "Téléphone professionnel"@fr, "Telefon serviciu"@ro .
+
+:FieldMainPhoneMobile a :ApplicationField ; sh:order 19 ; :section :SectionMainApplicant ;
+    :key "Mietinteressent/in Mobiltelefon" ; :messageKey "main.phoneMobile" ; :inputType "tel" ; :contactRole "mobilePhone" ;
+    skos:prefLabel "Mobile phone"@en, "Mobiltelefon"@de, "Cellulare"@it, "Téléphone mobile"@fr, "Telefon mobil"@ro .
+
+:FieldMainEmail a :ApplicationField ; sh:order 20 ; :section :SectionMainApplicant ;
+    :key "Mietinteressent/in E-Mail" ; :messageKey "main.email" ; :inputType "email" ; :contactRole "email" ;
+    skos:prefLabel "Email"@en, "E-Mail"@de, "Email"@it, "Email"@fr, "Email"@ro .
+
+:FieldMainBirthDate a :ApplicationField ; sh:order 21 ; :section :SectionMainApplicant ;
+    :key "Mietinteressent/in Geburtsdatum" ; :messageKey "main.birthDate" ; :inputType "date" ;
+    skos:prefLabel "Date of birth"@en, "Geburtsdatum"@de, "Data di nascita"@it, "Date de naissance"@fr, "Data nașterii"@ro .
+
+:FieldMainMaritalStatus a :ApplicationField ; sh:order 22 ; :section :SectionMainApplicant ;
+    :key "Mietinteressent/in Zivilstand" ; :messageKey "main.maritalStatus" ;
+    skos:prefLabel "Marital status"@en, "Zivilstand"@de, "Stato civile"@it, "État civil"@fr, "Stare civilă"@ro .
+
+:FieldMainHometown a :ApplicationField ; sh:order 23 ; :section :SectionMainApplicant ;
+    :key "Mietinteressent/in Heimatort/Land" ; :messageKey "main.hometown" ;
+    skos:prefLabel "Hometown / Country"@en, "Heimatort/Land"@de, "Luogo d'origine / Paese"@it, "Lieu d'origine / Pays"@fr, "Localitatea de origine / Țara"@ro .
+
+:FieldMainResidencePermit a :ApplicationField ; sh:order 24 ; :section :SectionMainApplicant ;
+    :key "Mietinteressent/in Aufenthaltsbewilligung (A / B / C / F)" ; :messageKey "main.residencePermit" ;
+    skos:prefLabel "Residence permit (A / B / C / F)"@en, "Aufenthaltsbewilligung (A / B / C / F)"@de, "Permesso di soggiorno (A / B / C / F)"@it, "Permis de séjour (A / B / C / F)"@fr, "Permis de ședere (A / B / C / F)"@ro .
+
+:FieldCoSalutation a :ApplicationField ; sh:order 25 ; :section :SectionCoApplicant ;
+    :key "Co-Mietinteressent/in Anrede (Herr / Frau)" ; :messageKey "co.salutation" ;
+    skos:prefLabel "Salutation (Mr / Mrs)"@en, "Anrede (Herr / Frau)"@de, "Titolo (Sig. / Sig.ra)"@it, "Civilité (M. / Mme)"@fr, "Domnul / Doamna"@ro .
+
+:FieldCoRole a :ApplicationField ; sh:order 26 ; :section :SectionCoApplicant ;
+    :key "Co-Mietinteressent/in Rolle (Ehepartner/in / Partner/in / Solidarhafter/in)" ; :messageKey "co.role" ;
+    skos:prefLabel "Role (Spouse / Partner / Joint guarantor)"@en, "Rolle (Ehepartner/in / Partner/in / Solidarhafter/in)"@de, "Ruolo (Coniuge / Partner / Garante solidale)"@it, "Rôle (Conjoint / Partenaire / Cautions solidaire)"@fr, "Rol (Soț/Soție / Partener / Garant solidar)"@ro .
+
+:FieldCoLastName a :ApplicationField ; sh:order 27 ; :section :SectionCoApplicant ;
+    :key "Co-Mietinteressent/in Familienname" ; :messageKey "co.lastName" ;
+    skos:prefLabel "Last name"@en, "Familienname"@de, "Cognome"@it, "Nom de famille"@fr, "Nume de familie"@ro .
+
+:FieldCoFirstName a :ApplicationField ; sh:order 28 ; :section :SectionCoApplicant ;
+    :key "Co-Mietinteressent/in Vorname" ; :messageKey "co.firstName" ;
+    skos:prefLabel "First name"@en, "Vorname"@de, "Nome"@it, "Prénom"@fr, "Prenume"@ro .
+
+:FieldCoStreet a :ApplicationField ; sh:order 29 ; :section :SectionCoApplicant ;
+    :key "Co-Mietinteressent/in Strasse / Nr." ; :messageKey "co.street" ;
+    skos:prefLabel "Street / No."@en, "Strasse / Nr."@de, "Via / N."@it, "Rue / N°"@fr, "Strada / Nr."@ro .
+
+:FieldCoCity a :ApplicationField ; sh:order 30 ; :section :SectionCoApplicant ;
+    :key "Co-Mietinteressent/in PLZ/Ort" ; :messageKey "co.city" ;
+    skos:prefLabel "ZIP / City"@en, "PLZ/Ort"@de, "CAP / Località"@it, "NPA / Ville"@fr, "CP / Localitate"@ro .
+
+:FieldCoPhonePrivate a :ApplicationField ; sh:order 31 ; :section :SectionCoApplicant ;
+    :key "Co-Mietinteressent/in Telefon Privat" ; :messageKey "co.phonePrivate" ; :inputType "tel" ;
+    skos:prefLabel "Phone (private)"@en, "Telefon Privat"@de, "Telefono privato"@it, "Téléphone privé"@fr, "Telefon privat"@ro .
+
+:FieldCoPhoneBusiness a :ApplicationField ; sh:order 32 ; :section :SectionCoApplicant ;
+    :key "Co-Mietinteressent/in Telefon Geschäft" ; :messageKey "co.phoneBusiness" ; :inputType "tel" ;
+    skos:prefLabel "Phone (work)"@en, "Telefon Geschäft"@de, "Telefono lavoro"@it, "Téléphone professionnel"@fr, "Telefon serviciu"@ro .
+
+:FieldCoPhoneMobile a :ApplicationField ; sh:order 33 ; :section :SectionCoApplicant ;
+    :key "Co-Mietinteressent/in Mobiltelefon" ; :messageKey "co.phoneMobile" ; :inputType "tel" ;
+    skos:prefLabel "Mobile phone"@en, "Mobiltelefon"@de, "Cellulare"@it, "Téléphone mobile"@fr, "Telefon mobil"@ro .
+
+:FieldCoEmail a :ApplicationField ; sh:order 34 ; :section :SectionCoApplicant ;
+    :key "Co-Mietinteressent/in E-Mail" ; :messageKey "co.email" ; :inputType "email" ;
+    skos:prefLabel "Email"@en, "E-Mail"@de, "Email"@it, "Email"@fr, "Email"@ro .
+
+:FieldCoBirthDate a :ApplicationField ; sh:order 35 ; :section :SectionCoApplicant ;
+    :key "Co-Mietinteressent/in Geburtsdatum" ; :messageKey "co.birthDate" ; :inputType "date" ;
+    skos:prefLabel "Date of birth"@en, "Geburtsdatum"@de, "Data di nascita"@it, "Date de naissance"@fr, "Data nașterii"@ro .
+
+:FieldCoMaritalStatus a :ApplicationField ; sh:order 36 ; :section :SectionCoApplicant ;
+    :key "Co-Mietinteressent/in Zivilstand" ; :messageKey "co.maritalStatus" ;
+    skos:prefLabel "Marital status"@en, "Zivilstand"@de, "Stato civile"@it, "État civil"@fr, "Stare civilă"@ro .
+
+:FieldCoHometown a :ApplicationField ; sh:order 37 ; :section :SectionCoApplicant ;
+    :key "Co-Mietinteressent/in Heimatort/Land" ; :messageKey "co.hometown" ;
+    skos:prefLabel "Hometown / Country"@en, "Heimatort/Land"@de, "Luogo d'origine / Paese"@it, "Lieu d'origine / Pays"@fr, "Localitatea de origine / Țara"@ro .
+
+:FieldCoResidencePermit a :ApplicationField ; sh:order 38 ; :section :SectionCoApplicant ;
+    :key "Co-Mietinteressent/in Aufenthaltsbewilligung (A / B / C / F)" ; :messageKey "co.residencePermit" ;
+    skos:prefLabel "Residence permit (A / B / C / F)"@en, "Aufenthaltsbewilligung (A / B / C / F)"@de, "Permesso di soggiorno (A / B / C / F)"@it, "Permis de séjour (A / B / C / F)"@fr, "Permis de ședere (A / B / C / F)"@ro .
+
+:FieldEmpMainOccupation a :ApplicationField ; sh:order 39 ; :section :SectionEmploymentMain ;
+    :key "Mietinteressent/in Beruf" ; :messageKey "empMain.occupation" ;
+    skos:prefLabel "Occupation"@en, "Beruf"@de, "Professione"@it, "Profession"@fr, "Ocupație"@ro .
+
+:FieldEmpMainEmployer a :ApplicationField ; sh:order 40 ; :section :SectionEmploymentMain ;
+    :key "Mietinteressent/in Arbeitgeber" ; :messageKey "empMain.employer" ;
+    skos:prefLabel "Employer"@en, "Arbeitgeber"@de, "Datore di lavoro"@it, "Employeur"@fr, "Angajator"@ro .
+
+:FieldEmpMainEmployedSince a :ApplicationField ; sh:order 41 ; :section :SectionEmploymentMain ;
+    :key "Mietinteressent/in Dort beschäftigt seit" ; :messageKey "empMain.employedSince" ; :inputType "date" ;
+    skos:prefLabel "Employed since"@en, "Dort beschäftigt seit"@de, "Impiegato dal"@it, "Employé depuis"@fr, "Angajat din"@ro .
+
+:FieldEmpMainIncome a :ApplicationField ; sh:order 42 ; :section :SectionEmploymentMain ;
+    :key "Mietinteressent/in Einkommen pro Monat" ; :messageKey "empMain.income" ;
+    skos:prefLabel "Monthly income"@en, "Einkommen pro Monat"@de, "Reddito mensile"@it, "Revenu mensuel"@fr, "Venit lunar"@ro .
+
+:FieldEmpCoOccupation a :ApplicationField ; sh:order 43 ; :section :SectionEmploymentCo ;
+    :key "Co-Mietinteressent/in Beruf" ; :messageKey "empCo.occupation" ;
+    skos:prefLabel "Occupation"@en, "Beruf"@de, "Professione"@it, "Profession"@fr, "Ocupație"@ro .
+
+:FieldEmpCoEmployer a :ApplicationField ; sh:order 44 ; :section :SectionEmploymentCo ;
+    :key "Co-Mietinteressent/in Arbeitgeber" ; :messageKey "empCo.employer" ;
+    skos:prefLabel "Employer"@en, "Arbeitgeber"@de, "Datore di lavoro"@it, "Employeur"@fr, "Angajator"@ro .
+
+:FieldEmpCoEmployedSince a :ApplicationField ; sh:order 45 ; :section :SectionEmploymentCo ;
+    :key "Co-Mietinteressent/in Dort beschäftigt seit" ; :messageKey "empCo.employedSince" ; :inputType "date" ;
+    skos:prefLabel "Employed since"@en, "Dort beschäftigt seit"@de, "Impiegato dal"@it, "Employé depuis"@fr, "Angajat din"@ro .
+
+:FieldEmpCoIncome a :ApplicationField ; sh:order 46 ; :section :SectionEmploymentCo ;
+    :key "Co-Mietinteressent/in Einkommen pro Monat" ; :messageKey "empCo.income" ;
+    skos:prefLabel "Monthly income"@en, "Einkommen pro Monat"@de, "Reddito mensile"@it, "Revenu mensuel"@fr, "Venit lunar"@ro .
+
+:FieldHousingMainCurrentLandlord a :ApplicationField ; sh:order 47 ; :section :SectionHousingMain ;
+    :key "Mietinteressent/in Heutiger Vermieter" ; :messageKey "housingMain.currentLandlord" ;
+    skos:prefLabel "Current landlord"@en, "Heutiger Vermieter"@de, "Proprietario attuale"@it, "Propriétaire actuel"@fr, "Proprietar actual"@ro .
+
+:FieldHousingMainLivingSince a :ApplicationField ; sh:order 48 ; :section :SectionHousingMain ;
+    :key "Mietinteressent/in Dort wohnhaft seit" ; :messageKey "housingMain.livingSince" ; :inputType "date" ;
+    skos:prefLabel "Living there since"@en, "Dort wohnhaft seit"@de, "Vi abita dal"@it, "Y habite depuis"@fr, "Locuiește acolo din"@ro .
+
+:FieldHousingMainPrevRent a :ApplicationField ; sh:order 49 ; :section :SectionHousingMain ;
+    :key "Mietinteressent/in Bisheriger Mietzins" ; :messageKey "housingMain.prevRent" ;
+    skos:prefLabel "Previous rent"@en, "Bisheriger Mietzins"@de, "Affitto precedente"@it, "Loyer précédent"@fr, "Chiria anterioară"@ro .
+
+:FieldHousingMainMoveReason a :ApplicationField ; sh:order 50 ; :section :SectionHousingMain ;
+    :key "Mietinteressent/in Grund für Wechsel" ; :messageKey "housingMain.moveReason" ;
+    skos:prefLabel "Reason for moving"@en, "Grund für Wechsel"@de, "Motivo del cambio"@it, "Motif du déménagement"@fr, "Motivul mutării"@ro .
+
+:FieldHousingCoCurrentLandlord a :ApplicationField ; sh:order 51 ; :section :SectionHousingCo ;
+    :key "Co-Mietinteressent/in Heutiger Vermieter" ; :messageKey "housingCo.currentLandlord" ;
+    skos:prefLabel "Current landlord"@en, "Heutiger Vermieter"@de, "Proprietario attuale"@it, "Propriétaire actuel"@fr, "Proprietar actual"@ro .
+
+:FieldHousingCoLivingSince a :ApplicationField ; sh:order 52 ; :section :SectionHousingCo ;
+    :key "Co-Mietinteressent/in Dort wohnhaft seit" ; :messageKey "housingCo.livingSince" ; :inputType "date" ;
+    skos:prefLabel "Living there since"@en, "Dort wohnhaft seit"@de, "Vi abita dal"@it, "Y habite depuis"@fr, "Locuiește acolo din"@ro .
+
+:FieldHousingCoPrevRent a :ApplicationField ; sh:order 53 ; :section :SectionHousingCo ;
+    :key "Co-Mietinteressent/in Bisheriger Mietzins" ; :messageKey "housingCo.prevRent" ;
+    skos:prefLabel "Previous rent"@en, "Bisheriger Mietzins"@de, "Affitto precedente"@it, "Loyer précédent"@fr, "Chiria anterioară"@ro .
+
+:FieldHousingCoMoveReason a :ApplicationField ; sh:order 54 ; :section :SectionHousingCo ;
+    :key "Co-Mietinteressent/in Grund für Wechsel" ; :messageKey "housingCo.moveReason" ;
+    skos:prefLabel "Reason for moving"@en, "Grund für Wechsel"@de, "Motivo del cambio"@it, "Motif du déménagement"@fr, "Motivul mutării"@ro .
+
+:FieldRefMainEmployerName a :ApplicationField ; sh:order 55 ; :section :SectionReferencesMain ;
+    :key "Mietinteressent/in Referenz Name Arbeitgeber" ; :messageKey "refMain.employerName" ;
+    skos:prefLabel "Employer reference name"@en, "Referenz Name Arbeitgeber"@de, "Referenza datore di lavoro nome"@it, "Référence employeur nom"@fr, "Referință angajator nume"@ro .
+
+:FieldRefMainEmployerPhone a :ApplicationField ; sh:order 56 ; :section :SectionReferencesMain ;
+    :key "Mietinteressent/in Referenz Arbeitgeber Telefon" ; :messageKey "refMain.employerPhone" ; :inputType "tel" ;
+    skos:prefLabel "Employer reference phone"@en, "Referenz Arbeitgeber Telefon"@de, "Referenza datore di lavoro telefono"@it, "Référence employeur téléphone"@fr, "Referință angajator telefon"@ro .
+
+:FieldRefMainEmployerEmail a :ApplicationField ; sh:order 57 ; :section :SectionReferencesMain ;
+    :key "Mietinteressent/in Referenz Arbeitgeber E-Mail" ; :messageKey "refMain.employerEmail" ; :inputType "email" ;
+    skos:prefLabel "Employer reference email"@en, "Referenz Arbeitgeber E-Mail"@de, "Referenza datore di lavoro email"@it, "Référence employeur email"@fr, "Referință angajator email"@ro .
+
+:FieldRefMainLandlordName a :ApplicationField ; sh:order 58 ; :section :SectionReferencesMain ;
+    :key "Mietinteressent/in Referenz Name Vermieter" ; :messageKey "refMain.landlordName" ;
+    skos:prefLabel "Landlord reference name"@en, "Referenz Name Vermieter"@de, "Referenza proprietario nome"@it, "Référence propriétaire nom"@fr, "Referință proprietar nume"@ro .
+
+:FieldRefMainLandlordPhone a :ApplicationField ; sh:order 59 ; :section :SectionReferencesMain ;
+    :key "Mietinteressent/in Referenz Vermieter Telefon" ; :messageKey "refMain.landlordPhone" ; :inputType "tel" ;
+    skos:prefLabel "Landlord reference phone"@en, "Referenz Vermieter Telefon"@de, "Referenza proprietario telefono"@it, "Référence propriétaire téléphone"@fr, "Referință proprietar telefon"@ro .
+
+:FieldRefCoEmployerName a :ApplicationField ; sh:order 60 ; :section :SectionReferencesCo ;
+    :key "Co-Mietinteressent/in Referenz Name Arbeitgeber" ; :messageKey "refCo.employerName" ;
+    skos:prefLabel "Employer reference name"@en, "Referenz Name Arbeitgeber"@de, "Referenza datore di lavoro nome"@it, "Référence employeur nom"@fr, "Referință angajator nume"@ro .
+
+:FieldRefCoEmployerPhone a :ApplicationField ; sh:order 61 ; :section :SectionReferencesCo ;
+    :key "Co-Mietinteressent/in Referenz Arbeitgeber Telefon" ; :messageKey "refCo.employerPhone" ; :inputType "tel" ;
+    skos:prefLabel "Employer reference phone"@en, "Referenz Arbeitgeber Telefon"@de, "Referenza datore di lavoro telefono"@it, "Référence employeur téléphone"@fr, "Referință angajator telefon"@ro .
+
+:FieldRefCoEmployerEmail a :ApplicationField ; sh:order 62 ; :section :SectionReferencesCo ;
+    :key "Co-Mietinteressent/in Referenz Arbeitgeber E-Mail" ; :messageKey "refCo.employerEmail" ; :inputType "email" ;
+    skos:prefLabel "Employer reference email"@en, "Referenz Arbeitgeber E-Mail"@de, "Referenza datore di lavoro email"@it, "Référence employeur email"@fr, "Referință angajator email"@ro .
+
+:FieldRefCoLandlordName a :ApplicationField ; sh:order 63 ; :section :SectionReferencesCo ;
+    :key "Co-Mietinteressent/in Referenz Name Vermieter" ; :messageKey "refCo.landlordName" ;
+    skos:prefLabel "Landlord reference name"@en, "Referenz Name Vermieter"@de, "Referenza proprietario nome"@it, "Référence propriétaire nom"@fr, "Referință proprietar nume"@ro .
+
+:FieldRefCoLandlordPhone a :ApplicationField ; sh:order 64 ; :section :SectionReferencesCo ;
+    :key "Co-Mietinteressent/in Referenz Vermieter Telefon" ; :messageKey "refCo.landlordPhone" ; :inputType "tel" ;
+    skos:prefLabel "Landlord reference phone"@en, "Referenz Vermieter Telefon"@de, "Referenza proprietario telefono"@it, "Référence propriétaire téléphone"@fr, "Referință proprietar telefon"@ro .
+
+:FieldAddPets a :ApplicationField ; sh:order 65 ; :section :SectionAdditional ;
+    :key "Haustiere (Art und Anzahl)" ; :messageKey "add.pets" ;
+    skos:prefLabel "Pets (type and number)"@en, "Haustiere (Art und Anzahl)"@de, "Animali domestici (tipo e numero)"@it, "Animaux (type et nombre)"@fr, "Animale de companie (tip și număr)"@ro .
+
+:FieldAddInstruments a :ApplicationField ; sh:order 66 ; :section :SectionAdditional ;
+    :key "Musikinstrumente (Art)" ; :messageKey "add.instruments" ;
+    skos:prefLabel "Musical instruments (type)"@en, "Musikinstrumente (Art)"@de, "Strumenti musicali (tipo)"@it, "Instruments de musique (type)"@fr, "Instrumente muzicale (tip)"@ro .
+
+:FieldAddBankAccount a :ApplicationField ; sh:order 67 ; :section :SectionAdditional ;
+    :key "Bankverbindung lautend auf" ; :messageKey "add.bankAccount" ;
+    skos:prefLabel "Bank account in the name of"@en, "Bankverbindung lautend auf"@de, "Conto corrente intestato a"@it, "Compte bancaire au nom de"@fr, "Cont bancar pe numele"@ro .
+
+:FieldAddIban a :ApplicationField ; sh:order 68 ; :section :SectionAdditional ;
+    :key "IBAN-Nr." ; :messageKey "add.iban" ;
+    skos:prefLabel "IBAN no."@en, "IBAN-Nr."@de, "N. IBAN"@it, "N° IBAN"@fr, "IBAN"@ro .
+
+:FieldAddRemarks a :ApplicationField ; sh:order 69 ; :section :SectionAdditional ;
+    :key "Bemerkungen" ; :messageKey "add.remarks" ; :inputType "textarea" ;
+    skos:prefLabel "Remarks"@en, "Bemerkungen"@de, "Osservazioni"@it, "Remarques"@fr, "Observații"@ro .
+
+:FieldAddNameplate a :ApplicationField ; sh:order 70 ; :section :SectionAdditional ;
+    :key "Gewünschte Beschriftung der Namensschilder" ; :messageKey "add.nameplate" ;
+    skos:prefLabel "Desired nameplate inscription"@en, "Gewünschte Beschriftung der Namensschilder"@de, "Scritta desiderata sulla targhetta"@it, "Inscription souhaitée sur la plaque nominative"@fr, "Inscripția dorită pe plăcuța nominală"@ro .
+
+:FieldAddAdultCount a :ApplicationField ; sh:order 71 ; :section :SectionAdditional ;
+    :key "Personenzahl Erwachsene" ; :messageKey "add.adultCount" ; :inputType "number" ;
+    skos:prefLabel "Number of adults"@en, "Personenzahl Erwachsene"@de, "Numero di adulti"@it, "Nombre d'adultes"@fr, "Număr de adulți"@ro .
+
+:FieldAddChildCount a :ApplicationField ; sh:order 72 ; :section :SectionAdditional ;
+    :key "Personenzahl Kinder" ; :messageKey "add.childCount" ; :inputType "number" ;
+    skos:prefLabel "Number of children"@en, "Personenzahl Kinder"@de, "Numero di bambini"@it, "Nombre d'enfants"@fr, "Număr de copii"@ro .
+
+:FieldAddChildYears a :ApplicationField ; sh:order 73 ; :section :SectionAdditional ;
+    :key "Geburtsjahre der Kinder" ; :messageKey "add.childYears" ;
+    skos:prefLabel "Birth years of children"@en, "Geburtsjahre der Kinder"@de, "Anni di nascita dei bambini"@it, "Années de naissance des enfants"@fr, "Anii de naștere ai copiilor"@ro .
+
+:FieldDocIdCopy a :ApplicationField ; sh:order 74 ; :section :SectionDocuments ;
+    :key "Kopie des Ausländerausweises / ID" ; :messageKey "doc.idCopy" ; :inputType "checkbox" ;
+    skos:prefLabel "Copy of ID / residence permit"@en, "Kopie des Ausländerausweises / ID"@de, "Copia del documento d'identità / permesso di soggiorno"@it, "Copie de la pièce d'identité / permis de séjour"@fr, "Copie act de identitate / permis de ședere"@ro .
+
+:FieldDocDebtExtract a :ApplicationField ; sh:order 75 ; :section :SectionDocuments ;
+    :key "Betreibungsauszug (max. 3 Monate alt)" ; :messageKey "doc.debtExtract" ; :inputType "checkbox" ;
+    skos:prefLabel "Debt enforcement extract (max 3 months old)"@en, "Betreibungsauszug (max. 3 Monate alt)"@de, "Estratto esecutivo (max 3 mesi)"@it, "Extrait de poursuite (max 3 mois)"@fr, "Extras de executare silită (max 3 luni)"@ro .
+
+:FieldDocDate a :ApplicationField ; sh:order 76 ; :section :SectionDocuments ;
+    :key "Datum" ; :messageKey "doc.date" ; :inputType "date" ;
+    skos:prefLabel "Date"@en, "Datum"@de, "Data"@it, "Date"@fr, "Data"@ro .
+
+:FieldDocSignatureMain a :ApplicationField ; sh:order 77 ; :section :SectionDocuments ;
+    :key "Unterschrift Mietinteressent/in" ; :messageKey "doc.signatureMain" ; :onForm false ;
+    skos:prefLabel "Signature — Main applicant"@en, "Unterschrift Mietinteressent/in"@de, "Firma — Richiedente principale"@it, "Signature — Candidat principal"@fr, "Semnătură — Solicitant principal"@ro .
+
+:FieldDocSignatureCo a :ApplicationField ; sh:order 78 ; :section :SectionDocuments ;
+    :key "Unterschrift Co-Mietinteressent/in" ; :messageKey "doc.signatureCo" ; :onForm false ;
+    skos:prefLabel "Signature — Co-applicant"@en, "Unterschrift Co-Mietinteressent/in"@de, "Firma — Co-richiedente"@it, "Signature — Co-candidat"@fr, "Semnătură — Co-solicitant"@ro .

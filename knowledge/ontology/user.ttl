@@ -1,0 +1,15 @@
+@prefix :     <https://apartment-manager.example/vocab#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+
+# The roles of a user (the Role enum; a test keeps the two the same). Only a role with :mayHaveApartment can be
+# given an assigned apartment. What each role may do is in permissions.ttl.
+
+:RoleOwnerUser a :Role ; :key "OWNER" ; sh:order 1 ; :messageKey "owner" ;
+    skos:prefLabel "Owner"@en, "Eigentümer"@de, "Proprietario"@it, "Propriétaire"@fr, "Proprietar"@ro .
+
+:RoleAdminUser a :Role ; :key "ADMIN" ; sh:order 2 ; :messageKey "admin" ;
+    skos:prefLabel "Admin"@en, "Administrator"@de, "Amministratore"@it, "Administrateur"@fr, "Administrator"@ro .
+
+:RoleTenantUser a :Role ; :key "TENANT" ; sh:order 3 ; :messageKey "tenant" ; :mayHaveApartment true ;
+    skos:prefLabel "Tenant"@en, "Mieter"@de, "Inquilino"@it, "Locataire"@fr, "Chiriaș"@ro .

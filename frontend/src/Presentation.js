@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from './AuthContext';
 import './App.css';
+import { publicApartmentStatuses } from './vocabulary';
 
 function Presentation() {
   const { t } = useTranslation();
@@ -44,7 +45,7 @@ function Presentation() {
       body: draft
     });
 
-    await fetch(`/api/apartments/${id}/details`, {
+    const res = await fetch(`/api/apartments/${id}/details`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json', ...headers },
       body: JSON.stringify({
@@ -54,6 +55,11 @@ function Presentation() {
         availableFrom: draftAvailableFrom || null
       })
     });
+    if (!res.ok) {
+      alert(t('inputRefused'));
+      setSaving(false);
+      return; // keep editing: the details were not stored
+    }
 
     setContent(draft);
     setApt({ ...apt, presentation: draft, price: draftPrice !== '' ? parseFloat(draftPrice) : apt.price, description: draftDescription, status: draftStatus, availableFrom: draftAvailableFrom || null });
@@ -127,9 +133,11 @@ function Presentation() {
               <input type="number" step="0.01" value={draftPrice} onChange={e => setDraftPrice(e.target.value)} disabled={saving} placeholder={t('presentation.pricePlaceholder')} className="pres-price-input" />
               <label className="pres-field-label">{t('presentationList.status')}</label>
               <select value={draftStatus} onChange={e => setDraftStatus(e.target.value)} className="pres-select" disabled={saving}>
-                <option value="AVAILABLE_IMMEDIATELY">{t('presentationList.availableNow')}</option>
-                <option value="AVAILABLE_FROM">{t('presentationList.availableFromDate')}</option>
-                <option value="RENTED">{t('presentationList.rented')}</option>
+                {publicApartmentStatuses.map(status => (
+                  <option key={status.key} value={status.key}>
+                    {t(status.requiresDate ? 'presentationList.availableFromDate' : `presentationList.${status.messageKey}`)}
+                  </option>
+                ))}
               </select>
               {draftStatus === 'AVAILABLE_FROM' && (
                 <>

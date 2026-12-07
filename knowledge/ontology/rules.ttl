@@ -2,9 +2,17 @@
 @prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 
-# The numbers behind the behaviour of billing documents. The algorithms stay in code and read these values; the
+# The numbers behind the behaviour of billing documents and handover protocols. The algorithms stay in code and read these values; the
 # order of pairing (oldest bill first, closest upload time, lowest id) is an algorithm and is not written here.
 # :key is the name in vocabulary.json, dcterms:source the code that obeys the rule.
+
+:TicketPhotos a :Rule ; :key "ticketPhotoLimit" ; :value 5 ;
+    rdfs:comment "Photos on one ticket. The server holds tenants to it; the screen offers no more to anyone."@en ;
+    dcterms:source "backend TicketController.uploadPhoto, frontend/src/Tickets.js" .
+
+:PdfLabelLength a :Rule ; :key "pdfLabelMaxLength" ; :value 200 ;
+    rdfs:comment "A longer PDF label sent with a request is cut to this many characters."@en ;
+    dcterms:source "backend InspectionController.generatePdf" .
 
 :MatchTolerance a :Rule ; :key "matchTolerance" ; :value 0.005 ;
     rdfs:comment "A proof of payment matches a bill when the currencies are equal and the amounts differ by less than this."@en ;

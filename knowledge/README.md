@@ -12,6 +12,13 @@ is hand-written, the generator reads it with SPARQL and writes JSON, the JSON is
 knowledge/
   ontology/vocab.ttl      the kinds of things (classes) and their properties
   ontology/billing.ttl    the facts: document types, bill types, currencies, UI languages
+  ontology/protocol.ttl   handover protocol: row statuses, signature roles, the words printed in the PDF
+  ontology/apartment.ttl  apartment statuses and apartment document kinds
+  ontology/ticket.ttl     ticket statuses
+  ontology/application.ttl the rental application form: sections and fields
+  ontology/user.ttl       the roles
+  ontology/permissions.ttl who may call each route (described and tested, not enforced from here)
+  generated/permissions.json read only by RoutePermissionsTest
   ontology/rules.ttl      the numbers the behaviour depends on, each with an explanation and the code that obeys it
   ontology/shapes.ttl     SHACL: what a person may send (the backend answers 400 otherwise)
   cases/billing.json      examples that the backend and frontend tests run
@@ -70,7 +77,18 @@ what is missing). The locale JSON file and `i18n.js` are still needed for the re
 `npm run generate`. A new rule also needs the code that reads it and its key in `verify.ts`.
 
 **Constraints.** Oxigraph does not validate SHACL: the generator reads only `sh:path`, `sh:class` and
-`sh:minInclusive`, and `verify` fails on any other term. The checks themselves are in `BillPaymentController`.
+`sh:minInclusive`, `sh:in`, `sh:minCount` and `sh:pattern`, and `verify` fails on any other term. The checks themselves are in
+the controllers, `InspectionService`, `UserService` and `ApartmentConstraints`.
+
+**Change a protocol word.** Edit `:pdfLabel` (printed) or `skos:prefLabel` (screen) in `ontology/protocol.ttl`, then
+`npm run verify` and `npm run generate`. Printed words must stay within the PDF font (no `ș`, `ț`); `verify` checks it.
+
+**Add an application field.** Add an individual `a :ApplicationField` with `:key` (the name the answer is stored
+under), `:section`, `:messageKey`, `sh:order` and five labels. The form and the review screen follow.
+
+**Add or change an endpoint.** Add its row to `ontology/permissions.ttl`, run `npm run generate`, then the backend
+tests: `RoutePermissionsTest` calls every route as anonymous, owner, admin, the tenant of the apartment and another
+tenant.
 
 ## Differences from the reference repo
 

@@ -17,6 +17,15 @@ test.describe('Apartment applications', () => {
     await modal.locator('.apply-file-section input[type="file"]')
       .setInputFiles({ name: 'application.pdf', mimeType: 'application/pdf', buffer: PDF_BUFFER });
     await modal.getByRole('button', { name: /submit application/i }).click();
+    await expect(modal.locator('.login-error')).toContainText('first or last name');
+
+    const applicant = modal.locator('.apply-section').filter({ hasText: 'Main Applicant' });
+    await applicant.locator('.apply-field').filter({ hasText: 'Last name' }).locator('input').fill('Muster');
+    await modal.getByRole('button', { name: /submit application/i }).click();
+    await expect(modal.locator('.login-error')).toContainText('valid email address');
+
+    await applicant.locator('input[type="email"]').first().fill('muster@example.com');
+    await modal.getByRole('button', { name: /submit application/i }).click();
 
     await expect(modal.getByRole('heading', { name: /application submitted/i })).toBeVisible();
   });
@@ -33,6 +42,7 @@ test.describe('Apartment applications', () => {
 
     const mainSection = modal.locator('.apply-section').filter({ hasText: 'Main Applicant' });
     await mainSection.locator('.apply-field').filter({ hasText: 'First name' }).locator('input').fill(firstName);
+    await mainSection.locator('input[type="email"]').first().fill('first.e2e@example.com');
     await modal.locator('.apply-file-section input[type="file"]')
       .setInputFiles({ name: 'application.pdf', mimeType: 'application/pdf', buffer: PDF_BUFFER });
     await modal.getByRole('button', { name: /submit application/i }).click();

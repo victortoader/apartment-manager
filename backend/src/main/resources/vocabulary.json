@@ -193,6 +193,1761 @@
       "promptExampleOrder": null
     }
   ],
+  "rowStatuses": [
+    {
+      "key": "new",
+      "labels": {
+        "en": "New",
+        "de": "Neu",
+        "it": "Nuovo",
+        "fr": "Neuf",
+        "ro": "Nou"
+      }
+    },
+    {
+      "key": "normal",
+      "labels": {
+        "en": "Normal",
+        "de": "Normal",
+        "it": "Normale",
+        "fr": "Normal",
+        "ro": "Normal"
+      }
+    },
+    {
+      "key": "defect",
+      "labels": {
+        "en": "Defect",
+        "de": "Mangel",
+        "it": "Difetto",
+        "fr": "Défaut",
+        "ro": "Defect"
+      }
+    },
+    {
+      "key": "missing",
+      "labels": {
+        "en": "Missing",
+        "de": "Fehlt",
+        "it": "Mancante",
+        "fr": "Manquant",
+        "ro": "Lipsește"
+      }
+    }
+  ],
+  "signatureRoles": [
+    {
+      "key": "movingIn",
+      "apiValue": "Moving in tenant",
+      "defaultOrder": 1,
+      "labels": {
+        "en": "Moving in tenant",
+        "de": "Einziehender Mieter",
+        "it": "Inquilino in entrata",
+        "fr": "Locataire entrant",
+        "ro": "Chiriaș care se mută în"
+      }
+    },
+    {
+      "key": "movingOut",
+      "apiValue": "Moving out tenant",
+      "defaultOrder": null,
+      "labels": {
+        "en": "Moving out tenant",
+        "de": "Ausziehender Mieter",
+        "it": "Inquilino in uscita",
+        "fr": "Locataire sortant",
+        "ro": "Chiriaș care se mută afară"
+      }
+    },
+    {
+      "key": "admin",
+      "apiValue": "admin",
+      "defaultOrder": 2,
+      "labels": {
+        "en": "Admin",
+        "de": "Admin",
+        "it": "Amministratore",
+        "fr": "Administrateur",
+        "ro": "Administrator"
+      }
+    },
+    {
+      "key": "owner",
+      "apiValue": "owner",
+      "defaultOrder": null,
+      "labels": {
+        "en": "Owner",
+        "de": "Eigentümer",
+        "it": "Proprietario",
+        "fr": "Propriétaire",
+        "ro": "Proprietar"
+      }
+    }
+  ],
+  "pdfLabels": {
+    "datePrefix": {
+      "en": "on",
+      "de": "vom",
+      "it": "del",
+      "fr": "du",
+      "ro": "din"
+    },
+    "outTenant": {
+      "en": "Moving out Tenant",
+      "de": "Ausziehender Mieter",
+      "it": "Inquilino in uscita",
+      "fr": "Locataire sortant",
+      "ro": "Chirias care se muta afara"
+    },
+    "inTenant": {
+      "en": "Moving in Tenant",
+      "de": "Einziehender Mieter",
+      "it": "Inquilino in entrata",
+      "fr": "Locataire entrant",
+      "ro": "Chirias care se muta in"
+    },
+    "firstName": {
+      "en": "First Name",
+      "de": "Vorname",
+      "it": "Nome",
+      "fr": "Prénom",
+      "ro": "Prenume"
+    },
+    "name": {
+      "en": "Name",
+      "de": "Name",
+      "it": "Cognome",
+      "fr": "Nom",
+      "ro": "Nume"
+    },
+    "address": {
+      "en": "Address",
+      "de": "Adresse",
+      "it": "Indirizzo",
+      "fr": "Adresse",
+      "ro": "Adresa"
+    },
+    "postalCode": {
+      "en": "Postal Code",
+      "de": "PLZ",
+      "it": "CAP",
+      "fr": "Code postal",
+      "ro": "Cod postal"
+    },
+    "city": {
+      "en": "City",
+      "de": "Ort",
+      "it": "Città",
+      "fr": "Ville",
+      "ro": "Oras"
+    },
+    "phone": {
+      "en": "Phone",
+      "de": "Telefon",
+      "it": "Telefono",
+      "fr": "Téléphone",
+      "ro": "Telefon"
+    },
+    "email": {
+      "en": "Email",
+      "de": "E-Mail",
+      "it": "Email",
+      "fr": "Email",
+      "ro": "Email"
+    },
+    "property": {
+      "en": "Property",
+      "de": "Liegenschaft",
+      "it": "Proprietà",
+      "fr": "Bien",
+      "ro": "Proprietate"
+    },
+    "objectNumber": {
+      "en": "Object No.",
+      "de": "Objekt-Nr.",
+      "it": "N. oggetto",
+      "fr": "N° objet",
+      "ro": "Nr. obiect"
+    },
+    "rentalObject": {
+      "en": "Rental Object",
+      "de": "Mietobjekt",
+      "it": "Oggetto locato",
+      "fr": "Objet loué",
+      "ro": "Obiect inchiriere"
+    },
+    "incomingParty": {
+      "en": "Incoming Party",
+      "de": "Einziehende Partei",
+      "it": "Parte entrante",
+      "fr": "Partie entrante",
+      "ro": "Partea care intra"
+    },
+    "detail": {
+      "en": "Detail",
+      "de": "Detail",
+      "it": "Dettaglio",
+      "fr": "Détail",
+      "ro": "Detaliu"
+    },
+    "text": {
+      "en": "Text",
+      "de": "Text",
+      "it": "Testo",
+      "fr": "Texte",
+      "ro": "Text"
+    },
+    "photos": {
+      "en": "Photos",
+      "de": "Bilder",
+      "it": "Foto",
+      "fr": "Photos",
+      "ro": "Foto"
+    },
+    "new": {
+      "en": "New",
+      "de": "Neu",
+      "it": "Nuovo",
+      "fr": "Neuf",
+      "ro": "Nou"
+    },
+    "normal": {
+      "en": "Normal",
+      "de": "Normal",
+      "it": "Normale",
+      "fr": "Normal",
+      "ro": "Normal"
+    },
+    "defect": {
+      "en": "Defect",
+      "de": "Mangel",
+      "it": "Difetto",
+      "fr": "Défaut",
+      "ro": "Defect"
+    },
+    "missing": {
+      "en": "Missing",
+      "de": "Fehlt",
+      "it": "Mancante",
+      "fr": "Manquant",
+      "ro": "Lipseste"
+    },
+    "costShare": {
+      "en": "Cost share",
+      "de": "Kostenanteil",
+      "it": "Quota parte",
+      "fr": "Quote-part",
+      "ro": "Cota parte"
+    },
+    "confirmations": {
+      "en": "Confirmations",
+      "de": "Bestaetigungen",
+      "it": "Conferme",
+      "fr": "Confirmations",
+      "ro": "Confirmari"
+    },
+    "signatures": {
+      "en": "Signatures",
+      "de": "Unterschriften",
+      "it": "Firme",
+      "fr": "Signatures",
+      "ro": "Semnaturi"
+    },
+    "cityPrefix": {
+      "en": "City:",
+      "de": "Ort:",
+      "it": "Città:",
+      "fr": "Ville:",
+      "ro": "Oras:"
+    },
+    "page": {
+      "en": "Page",
+      "de": "Seite",
+      "it": "Pagina",
+      "fr": "Page",
+      "ro": "Pagina"
+    },
+    "photoIndex": {
+      "en": "Photo Index",
+      "de": "Bildverzeichnis",
+      "it": "Indice foto",
+      "fr": "Index des photos",
+      "ro": "Index foto"
+    }
+  },
+  "apartmentStatuses": [
+    {
+      "key": "RENTED",
+      "messageKey": "rented",
+      "publicOrder": 3,
+      "requiresDate": false,
+      "labels": {
+        "en": "Rented",
+        "de": "Vermietet",
+        "it": "Affittato",
+        "fr": "Loué",
+        "ro": "Închiriat"
+      },
+      "publicLabels": {
+        "en": "Rented",
+        "de": "Vermietet",
+        "it": "Affittato",
+        "fr": "Loué",
+        "ro": "Închiriat"
+      }
+    },
+    {
+      "key": "AVAILABLE_IMMEDIATELY",
+      "messageKey": "availableNow",
+      "publicOrder": 1,
+      "requiresDate": false,
+      "labels": {
+        "en": "Available Now",
+        "de": "Sofort frei",
+        "it": "Disponibile subito",
+        "fr": "Disponible immédiatement",
+        "ro": "Disponibil imediat"
+      },
+      "publicLabels": {
+        "en": "Available Immediately",
+        "de": "Sofort frei",
+        "it": "Disponibile subito",
+        "fr": "Disponible immédiatement",
+        "ro": "Disponibil imediat"
+      }
+    },
+    {
+      "key": "AVAILABLE_FROM",
+      "messageKey": "availableFrom",
+      "publicOrder": 2,
+      "requiresDate": true,
+      "labels": {
+        "en": "Available from",
+        "de": "Verfügbar ab",
+        "it": "Disponibile dal",
+        "fr": "Disponible à partir du",
+        "ro": "Disponibil din"
+      },
+      "publicLabels": {
+        "en": "Available from",
+        "de": "Verfügbar ab",
+        "it": "Disponibile dal",
+        "fr": "Disponible à partir du",
+        "ro": "Disponibil din"
+      }
+    }
+  ],
+  "apartmentDocumentKinds": [
+    {
+      "key": "HANDOVER_PROTOCOL",
+      "messageKey": "handoverProtocol",
+      "labels": {
+        "en": "Handover Protocol",
+        "de": "Übergabeprotokoll",
+        "it": "Verbale di consegna",
+        "fr": "Procès-verbal de remise",
+        "ro": "Protocol de predare-primire"
+      }
+    },
+    {
+      "key": "BILLS",
+      "messageKey": "bills",
+      "labels": {
+        "en": "Bills",
+        "de": "Rechnungen",
+        "it": "Bollette",
+        "fr": "Factures",
+        "ro": "Facturi"
+      }
+    },
+    {
+      "key": "PHOTOS",
+      "messageKey": "photos",
+      "labels": {
+        "en": "Photos",
+        "de": "Fotos",
+        "it": "Foto",
+        "fr": "Photos",
+        "ro": "Fotografii"
+      }
+    },
+    {
+      "key": "OTHER",
+      "messageKey": "other",
+      "labels": {
+        "en": "Other",
+        "de": "Sonstiges",
+        "it": "Altro",
+        "fr": "Autre",
+        "ro": "Altele"
+      }
+    }
+  ],
+  "ticketStatuses": [
+    {
+      "key": "NEW",
+      "labels": {
+        "en": "New",
+        "de": "Neu",
+        "it": "Nuovo",
+        "fr": "Nouveau",
+        "ro": "Nou"
+      }
+    },
+    {
+      "key": "IN_PROGRESS",
+      "labels": {
+        "en": "In Progress",
+        "de": "In Bearbeitung",
+        "it": "In corso",
+        "fr": "En cours",
+        "ro": "În lucru"
+      }
+    },
+    {
+      "key": "DONE",
+      "labels": {
+        "en": "Done",
+        "de": "Erledigt",
+        "it": "Fatto",
+        "fr": "Terminé",
+        "ro": "Finalizat"
+      }
+    },
+    {
+      "key": "REJECTED",
+      "labels": {
+        "en": "Rejected",
+        "de": "Abgelehnt",
+        "it": "Rifiutato",
+        "fr": "Rejeté",
+        "ro": "Respins"
+      }
+    }
+  ],
+  "applicationSections": [
+    {
+      "key": "property",
+      "labels": {
+        "en": "Property Details",
+        "de": "Angaben zur Liegenschaft",
+        "it": "Dettagli della proprietà",
+        "fr": "Détails de la propriété",
+        "ro": "Detalii proprietate"
+      }
+    },
+    {
+      "key": "mainApplicant",
+      "labels": {
+        "en": "Main Applicant",
+        "de": "Mietinteressent/in",
+        "it": "Richiedente principale",
+        "fr": "Candidat principal",
+        "ro": "Solicitant principal"
+      }
+    },
+    {
+      "key": "coApplicant",
+      "labels": {
+        "en": "Co-Applicant",
+        "de": "Co-Mietinteressent/in",
+        "it": "Co-richiedente",
+        "fr": "Co-candidat",
+        "ro": "Co-solicitant"
+      }
+    },
+    {
+      "key": "employmentMain",
+      "labels": {
+        "en": "Employment — Main Applicant",
+        "de": "Arbeitsverhältnis — Mietinteressent/in",
+        "it": "Occupazione — Richiedente principale",
+        "fr": "Emploi — Candidat principal",
+        "ro": "Ocupație — Solicitant principal"
+      }
+    },
+    {
+      "key": "employmentCo",
+      "labels": {
+        "en": "Employment — Co-Applicant",
+        "de": "Arbeitsverhältnis — Co-Mietinteressent/in",
+        "it": "Occupazione — Co-richiedente",
+        "fr": "Emploi — Co-candidat",
+        "ro": "Ocupație — Co-solicitant"
+      }
+    },
+    {
+      "key": "housingMain",
+      "labels": {
+        "en": "Current Housing — Main Applicant",
+        "de": "Derzeitige Wohnsituation — Mietinteressent/in",
+        "it": "Abitazione attuale — Richiedente principale",
+        "fr": "Logement actuel — Candidat principal",
+        "ro": "Locuință actuală — Solicitant principal"
+      }
+    },
+    {
+      "key": "housingCo",
+      "labels": {
+        "en": "Current Housing — Co-Applicant",
+        "de": "Derzeitige Wohnsituation — Co-Mietinteressent/in",
+        "it": "Abitazione attuale — Co-richiedente",
+        "fr": "Logement actuel — Co-candidat",
+        "ro": "Locuință actuală — Co-solicitant"
+      }
+    },
+    {
+      "key": "referencesMain",
+      "labels": {
+        "en": "References — Main Applicant",
+        "de": "Referenzen — Mietinteressent/in",
+        "it": "Referenze — Richiedente principale",
+        "fr": "Références — Candidat principal",
+        "ro": "Referințe — Solicitant principal"
+      }
+    },
+    {
+      "key": "referencesCo",
+      "labels": {
+        "en": "References — Co-Applicant",
+        "de": "Referenzen — Co-Mietinteressent/in",
+        "it": "Referenze — Co-richiedente",
+        "fr": "Références — Co-candidat",
+        "ro": "Referințe — Co-solicitant"
+      }
+    },
+    {
+      "key": "additional",
+      "labels": {
+        "en": "Additional Details",
+        "de": "Zusätzliche Angaben",
+        "it": "Dettagli aggiuntivi",
+        "fr": "Détails supplémentaires",
+        "ro": "Detalii suplimentare"
+      }
+    },
+    {
+      "key": "documents",
+      "labels": {
+        "en": "Documents & Confirmation",
+        "de": "Dokumente & Bestätigung",
+        "it": "Documenti & Conferma",
+        "fr": "Documents & Confirmation",
+        "ro": "Documente & Confirmare"
+      }
+    }
+  ],
+  "applicationFields": [
+    {
+      "name": "Liegenschaft/Ort",
+      "section": "property",
+      "messageKey": "property.location",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Property / Location",
+        "de": "Liegenschaft/Ort",
+        "it": "Proprietà / Luogo",
+        "fr": "Propriété / Lieu",
+        "ro": "Proprietate / Locație"
+      }
+    },
+    {
+      "name": "abaRef.-Nr.",
+      "section": "property",
+      "messageKey": "property.abaRef",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "abaRef No.",
+        "de": "abaRef.-Nr.",
+        "it": "N. abaRef",
+        "fr": "N° abaRef",
+        "ro": "Nr. abaRef"
+      }
+    },
+    {
+      "name": "Wohnung",
+      "section": "property",
+      "messageKey": "property.apartment",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Apartment",
+        "de": "Wohnung",
+        "it": "Appartamento",
+        "fr": "Appartement",
+        "ro": "Apartament"
+      }
+    },
+    {
+      "name": "MZ Wohnung inkl. NK",
+      "section": "property",
+      "messageKey": "property.rent",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Rent incl. utilities",
+        "de": "MZ Wohnung inkl. NK",
+        "it": "Affitto spese incluse",
+        "fr": "Loyer charges comprises",
+        "ro": "Chirie incl. utilități"
+      }
+    },
+    {
+      "name": "Anz. Einstellplätze",
+      "section": "property",
+      "messageKey": "property.indoorParking",
+      "type": "number",
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Indoor parking spaces",
+        "de": "Anz. Einstellplätze",
+        "it": "Posti auto coperti",
+        "fr": "Places de parking intérieur",
+        "ro": "Locuri parcare interioare"
+      }
+    },
+    {
+      "name": "Anz. Aussen-Parkplätze",
+      "section": "property",
+      "messageKey": "property.outdoorParking",
+      "type": "number",
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Outdoor parking spaces",
+        "de": "Anz. Aussen-Parkplätze",
+        "it": "Posti auto scoperti",
+        "fr": "Places de parking extérieur",
+        "ro": "Locuri parcare exterioare"
+      }
+    },
+    {
+      "name": "Gewünschter Mietbeginn",
+      "section": "property",
+      "messageKey": "property.desiredStart",
+      "type": "date",
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Desired move-in date",
+        "de": "Gewünschter Mietbeginn",
+        "it": "Data di inizio desiderata",
+        "fr": "Date d'entrée souhaitée",
+        "ro": "Data de începere dorită"
+      }
+    },
+    {
+      "name": "Kontrollschild-Nr.",
+      "section": "property",
+      "messageKey": "property.licensePlate",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "License plate no.",
+        "de": "Kontrollschild-Nr.",
+        "it": "N. targa",
+        "fr": "N° de plaque d'immatriculation",
+        "ro": "Nr. de înmatriculare"
+      }
+    },
+    {
+      "name": "Ex-Mieter",
+      "section": "property",
+      "messageKey": "property.prevTenant",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Previous tenant",
+        "de": "Ex-Mieter",
+        "it": "Ex inquilino",
+        "fr": "Ancien locataire",
+        "ro": "Fost chiriaș"
+      }
+    },
+    {
+      "name": "Nutzung als (Familienwohnung / Neben-/Zweitwohnung / Wohnung von Unverheirateten / Wohngemeinschaft)",
+      "section": "property",
+      "messageKey": "property.usage",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Usage (family / secondary / unmarried / shared)",
+        "de": "Nutzung als (Familienwohnung / Neben-/Zweitwohnung / Wohnung von Unverheirateten / Wohngemeinschaft)",
+        "it": "Uso (familiare / secondario / non coniugati / cohousing)",
+        "fr": "Usage (familial / secondaire / non-mariés / colocation)",
+        "ro": "Utilizare (familial / secundar / necăsătoriți / locuință comună)"
+      }
+    },
+    {
+      "name": "Mietinteressent/in Anrede (Herr / Frau)",
+      "section": "mainApplicant",
+      "messageKey": "main.salutation",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Salutation (Mr / Mrs)",
+        "de": "Anrede (Herr / Frau)",
+        "it": "Titolo (Sig. / Sig.ra)",
+        "fr": "Civilité (M. / Mme)",
+        "ro": "Domnul / Doamna"
+      }
+    },
+    {
+      "name": "Mietinteressent/in Rolle (Mietinteressent/in / Ehepartner/in / Partner/in / Solidarhafter/in)",
+      "section": "mainApplicant",
+      "messageKey": "main.role",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Role (Applicant / Spouse / Partner / Joint guarantor)",
+        "de": "Rolle (Mietinteressent/in / Ehepartner/in / Partner/in / Solidarhafter/in)",
+        "it": "Ruolo (Richiedente / Coniuge / Partner / Garante solidale)",
+        "fr": "Rôle (Candidat / Conjoint / Partenaire / Cautions solidaire)",
+        "ro": "Rol (Solicitant / Soț/Soție / Partener / Garant solidar)"
+      }
+    },
+    {
+      "name": "Mietinteressent/in Familienname",
+      "section": "mainApplicant",
+      "messageKey": "main.lastName",
+      "type": null,
+      "onForm": true,
+      "contactRole": "lastName",
+      "labels": {
+        "en": "Last name",
+        "de": "Familienname",
+        "it": "Cognome",
+        "fr": "Nom de famille",
+        "ro": "Nume de familie"
+      }
+    },
+    {
+      "name": "Mietinteressent/in Vorname",
+      "section": "mainApplicant",
+      "messageKey": "main.firstName",
+      "type": null,
+      "onForm": true,
+      "contactRole": "firstName",
+      "labels": {
+        "en": "First name",
+        "de": "Vorname",
+        "it": "Nome",
+        "fr": "Prénom",
+        "ro": "Prenume"
+      }
+    },
+    {
+      "name": "Mietinteressent/in Strasse / Nr.",
+      "section": "mainApplicant",
+      "messageKey": "main.street",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Street / No.",
+        "de": "Strasse / Nr.",
+        "it": "Via / N.",
+        "fr": "Rue / N°",
+        "ro": "Strada / Nr."
+      }
+    },
+    {
+      "name": "Mietinteressent/in PLZ/Ort",
+      "section": "mainApplicant",
+      "messageKey": "main.city",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "ZIP / City",
+        "de": "PLZ/Ort",
+        "it": "CAP / Località",
+        "fr": "NPA / Ville",
+        "ro": "CP / Localitate"
+      }
+    },
+    {
+      "name": "Mietinteressent/in Telefon Privat",
+      "section": "mainApplicant",
+      "messageKey": "main.phonePrivate",
+      "type": "tel",
+      "onForm": true,
+      "contactRole": "privatePhone",
+      "labels": {
+        "en": "Phone (private)",
+        "de": "Telefon Privat",
+        "it": "Telefono privato",
+        "fr": "Téléphone privé",
+        "ro": "Telefon privat"
+      }
+    },
+    {
+      "name": "Mietinteressent/in Telefon Geschäft",
+      "section": "mainApplicant",
+      "messageKey": "main.phoneBusiness",
+      "type": "tel",
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Phone (work)",
+        "de": "Telefon Geschäft",
+        "it": "Telefono lavoro",
+        "fr": "Téléphone professionnel",
+        "ro": "Telefon serviciu"
+      }
+    },
+    {
+      "name": "Mietinteressent/in Mobiltelefon",
+      "section": "mainApplicant",
+      "messageKey": "main.phoneMobile",
+      "type": "tel",
+      "onForm": true,
+      "contactRole": "mobilePhone",
+      "labels": {
+        "en": "Mobile phone",
+        "de": "Mobiltelefon",
+        "it": "Cellulare",
+        "fr": "Téléphone mobile",
+        "ro": "Telefon mobil"
+      }
+    },
+    {
+      "name": "Mietinteressent/in E-Mail",
+      "section": "mainApplicant",
+      "messageKey": "main.email",
+      "type": "email",
+      "onForm": true,
+      "contactRole": "email",
+      "labels": {
+        "en": "Email",
+        "de": "E-Mail",
+        "it": "Email",
+        "fr": "Email",
+        "ro": "Email"
+      }
+    },
+    {
+      "name": "Mietinteressent/in Geburtsdatum",
+      "section": "mainApplicant",
+      "messageKey": "main.birthDate",
+      "type": "date",
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Date of birth",
+        "de": "Geburtsdatum",
+        "it": "Data di nascita",
+        "fr": "Date de naissance",
+        "ro": "Data nașterii"
+      }
+    },
+    {
+      "name": "Mietinteressent/in Zivilstand",
+      "section": "mainApplicant",
+      "messageKey": "main.maritalStatus",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Marital status",
+        "de": "Zivilstand",
+        "it": "Stato civile",
+        "fr": "État civil",
+        "ro": "Stare civilă"
+      }
+    },
+    {
+      "name": "Mietinteressent/in Heimatort/Land",
+      "section": "mainApplicant",
+      "messageKey": "main.hometown",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Hometown / Country",
+        "de": "Heimatort/Land",
+        "it": "Luogo d'origine / Paese",
+        "fr": "Lieu d'origine / Pays",
+        "ro": "Localitatea de origine / Țara"
+      }
+    },
+    {
+      "name": "Mietinteressent/in Aufenthaltsbewilligung (A / B / C / F)",
+      "section": "mainApplicant",
+      "messageKey": "main.residencePermit",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Residence permit (A / B / C / F)",
+        "de": "Aufenthaltsbewilligung (A / B / C / F)",
+        "it": "Permesso di soggiorno (A / B / C / F)",
+        "fr": "Permis de séjour (A / B / C / F)",
+        "ro": "Permis de ședere (A / B / C / F)"
+      }
+    },
+    {
+      "name": "Co-Mietinteressent/in Anrede (Herr / Frau)",
+      "section": "coApplicant",
+      "messageKey": "co.salutation",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Salutation (Mr / Mrs)",
+        "de": "Anrede (Herr / Frau)",
+        "it": "Titolo (Sig. / Sig.ra)",
+        "fr": "Civilité (M. / Mme)",
+        "ro": "Domnul / Doamna"
+      }
+    },
+    {
+      "name": "Co-Mietinteressent/in Rolle (Ehepartner/in / Partner/in / Solidarhafter/in)",
+      "section": "coApplicant",
+      "messageKey": "co.role",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Role (Spouse / Partner / Joint guarantor)",
+        "de": "Rolle (Ehepartner/in / Partner/in / Solidarhafter/in)",
+        "it": "Ruolo (Coniuge / Partner / Garante solidale)",
+        "fr": "Rôle (Conjoint / Partenaire / Cautions solidaire)",
+        "ro": "Rol (Soț/Soție / Partener / Garant solidar)"
+      }
+    },
+    {
+      "name": "Co-Mietinteressent/in Familienname",
+      "section": "coApplicant",
+      "messageKey": "co.lastName",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Last name",
+        "de": "Familienname",
+        "it": "Cognome",
+        "fr": "Nom de famille",
+        "ro": "Nume de familie"
+      }
+    },
+    {
+      "name": "Co-Mietinteressent/in Vorname",
+      "section": "coApplicant",
+      "messageKey": "co.firstName",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "First name",
+        "de": "Vorname",
+        "it": "Nome",
+        "fr": "Prénom",
+        "ro": "Prenume"
+      }
+    },
+    {
+      "name": "Co-Mietinteressent/in Strasse / Nr.",
+      "section": "coApplicant",
+      "messageKey": "co.street",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Street / No.",
+        "de": "Strasse / Nr.",
+        "it": "Via / N.",
+        "fr": "Rue / N°",
+        "ro": "Strada / Nr."
+      }
+    },
+    {
+      "name": "Co-Mietinteressent/in PLZ/Ort",
+      "section": "coApplicant",
+      "messageKey": "co.city",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "ZIP / City",
+        "de": "PLZ/Ort",
+        "it": "CAP / Località",
+        "fr": "NPA / Ville",
+        "ro": "CP / Localitate"
+      }
+    },
+    {
+      "name": "Co-Mietinteressent/in Telefon Privat",
+      "section": "coApplicant",
+      "messageKey": "co.phonePrivate",
+      "type": "tel",
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Phone (private)",
+        "de": "Telefon Privat",
+        "it": "Telefono privato",
+        "fr": "Téléphone privé",
+        "ro": "Telefon privat"
+      }
+    },
+    {
+      "name": "Co-Mietinteressent/in Telefon Geschäft",
+      "section": "coApplicant",
+      "messageKey": "co.phoneBusiness",
+      "type": "tel",
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Phone (work)",
+        "de": "Telefon Geschäft",
+        "it": "Telefono lavoro",
+        "fr": "Téléphone professionnel",
+        "ro": "Telefon serviciu"
+      }
+    },
+    {
+      "name": "Co-Mietinteressent/in Mobiltelefon",
+      "section": "coApplicant",
+      "messageKey": "co.phoneMobile",
+      "type": "tel",
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Mobile phone",
+        "de": "Mobiltelefon",
+        "it": "Cellulare",
+        "fr": "Téléphone mobile",
+        "ro": "Telefon mobil"
+      }
+    },
+    {
+      "name": "Co-Mietinteressent/in E-Mail",
+      "section": "coApplicant",
+      "messageKey": "co.email",
+      "type": "email",
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Email",
+        "de": "E-Mail",
+        "it": "Email",
+        "fr": "Email",
+        "ro": "Email"
+      }
+    },
+    {
+      "name": "Co-Mietinteressent/in Geburtsdatum",
+      "section": "coApplicant",
+      "messageKey": "co.birthDate",
+      "type": "date",
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Date of birth",
+        "de": "Geburtsdatum",
+        "it": "Data di nascita",
+        "fr": "Date de naissance",
+        "ro": "Data nașterii"
+      }
+    },
+    {
+      "name": "Co-Mietinteressent/in Zivilstand",
+      "section": "coApplicant",
+      "messageKey": "co.maritalStatus",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Marital status",
+        "de": "Zivilstand",
+        "it": "Stato civile",
+        "fr": "État civil",
+        "ro": "Stare civilă"
+      }
+    },
+    {
+      "name": "Co-Mietinteressent/in Heimatort/Land",
+      "section": "coApplicant",
+      "messageKey": "co.hometown",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Hometown / Country",
+        "de": "Heimatort/Land",
+        "it": "Luogo d'origine / Paese",
+        "fr": "Lieu d'origine / Pays",
+        "ro": "Localitatea de origine / Țara"
+      }
+    },
+    {
+      "name": "Co-Mietinteressent/in Aufenthaltsbewilligung (A / B / C / F)",
+      "section": "coApplicant",
+      "messageKey": "co.residencePermit",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Residence permit (A / B / C / F)",
+        "de": "Aufenthaltsbewilligung (A / B / C / F)",
+        "it": "Permesso di soggiorno (A / B / C / F)",
+        "fr": "Permis de séjour (A / B / C / F)",
+        "ro": "Permis de ședere (A / B / C / F)"
+      }
+    },
+    {
+      "name": "Mietinteressent/in Beruf",
+      "section": "employmentMain",
+      "messageKey": "empMain.occupation",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Occupation",
+        "de": "Beruf",
+        "it": "Professione",
+        "fr": "Profession",
+        "ro": "Ocupație"
+      }
+    },
+    {
+      "name": "Mietinteressent/in Arbeitgeber",
+      "section": "employmentMain",
+      "messageKey": "empMain.employer",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Employer",
+        "de": "Arbeitgeber",
+        "it": "Datore di lavoro",
+        "fr": "Employeur",
+        "ro": "Angajator"
+      }
+    },
+    {
+      "name": "Mietinteressent/in Dort beschäftigt seit",
+      "section": "employmentMain",
+      "messageKey": "empMain.employedSince",
+      "type": "date",
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Employed since",
+        "de": "Dort beschäftigt seit",
+        "it": "Impiegato dal",
+        "fr": "Employé depuis",
+        "ro": "Angajat din"
+      }
+    },
+    {
+      "name": "Mietinteressent/in Einkommen pro Monat",
+      "section": "employmentMain",
+      "messageKey": "empMain.income",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Monthly income",
+        "de": "Einkommen pro Monat",
+        "it": "Reddito mensile",
+        "fr": "Revenu mensuel",
+        "ro": "Venit lunar"
+      }
+    },
+    {
+      "name": "Co-Mietinteressent/in Beruf",
+      "section": "employmentCo",
+      "messageKey": "empCo.occupation",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Occupation",
+        "de": "Beruf",
+        "it": "Professione",
+        "fr": "Profession",
+        "ro": "Ocupație"
+      }
+    },
+    {
+      "name": "Co-Mietinteressent/in Arbeitgeber",
+      "section": "employmentCo",
+      "messageKey": "empCo.employer",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Employer",
+        "de": "Arbeitgeber",
+        "it": "Datore di lavoro",
+        "fr": "Employeur",
+        "ro": "Angajator"
+      }
+    },
+    {
+      "name": "Co-Mietinteressent/in Dort beschäftigt seit",
+      "section": "employmentCo",
+      "messageKey": "empCo.employedSince",
+      "type": "date",
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Employed since",
+        "de": "Dort beschäftigt seit",
+        "it": "Impiegato dal",
+        "fr": "Employé depuis",
+        "ro": "Angajat din"
+      }
+    },
+    {
+      "name": "Co-Mietinteressent/in Einkommen pro Monat",
+      "section": "employmentCo",
+      "messageKey": "empCo.income",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Monthly income",
+        "de": "Einkommen pro Monat",
+        "it": "Reddito mensile",
+        "fr": "Revenu mensuel",
+        "ro": "Venit lunar"
+      }
+    },
+    {
+      "name": "Mietinteressent/in Heutiger Vermieter",
+      "section": "housingMain",
+      "messageKey": "housingMain.currentLandlord",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Current landlord",
+        "de": "Heutiger Vermieter",
+        "it": "Proprietario attuale",
+        "fr": "Propriétaire actuel",
+        "ro": "Proprietar actual"
+      }
+    },
+    {
+      "name": "Mietinteressent/in Dort wohnhaft seit",
+      "section": "housingMain",
+      "messageKey": "housingMain.livingSince",
+      "type": "date",
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Living there since",
+        "de": "Dort wohnhaft seit",
+        "it": "Vi abita dal",
+        "fr": "Y habite depuis",
+        "ro": "Locuiește acolo din"
+      }
+    },
+    {
+      "name": "Mietinteressent/in Bisheriger Mietzins",
+      "section": "housingMain",
+      "messageKey": "housingMain.prevRent",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Previous rent",
+        "de": "Bisheriger Mietzins",
+        "it": "Affitto precedente",
+        "fr": "Loyer précédent",
+        "ro": "Chiria anterioară"
+      }
+    },
+    {
+      "name": "Mietinteressent/in Grund für Wechsel",
+      "section": "housingMain",
+      "messageKey": "housingMain.moveReason",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Reason for moving",
+        "de": "Grund für Wechsel",
+        "it": "Motivo del cambio",
+        "fr": "Motif du déménagement",
+        "ro": "Motivul mutării"
+      }
+    },
+    {
+      "name": "Co-Mietinteressent/in Heutiger Vermieter",
+      "section": "housingCo",
+      "messageKey": "housingCo.currentLandlord",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Current landlord",
+        "de": "Heutiger Vermieter",
+        "it": "Proprietario attuale",
+        "fr": "Propriétaire actuel",
+        "ro": "Proprietar actual"
+      }
+    },
+    {
+      "name": "Co-Mietinteressent/in Dort wohnhaft seit",
+      "section": "housingCo",
+      "messageKey": "housingCo.livingSince",
+      "type": "date",
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Living there since",
+        "de": "Dort wohnhaft seit",
+        "it": "Vi abita dal",
+        "fr": "Y habite depuis",
+        "ro": "Locuiește acolo din"
+      }
+    },
+    {
+      "name": "Co-Mietinteressent/in Bisheriger Mietzins",
+      "section": "housingCo",
+      "messageKey": "housingCo.prevRent",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Previous rent",
+        "de": "Bisheriger Mietzins",
+        "it": "Affitto precedente",
+        "fr": "Loyer précédent",
+        "ro": "Chiria anterioară"
+      }
+    },
+    {
+      "name": "Co-Mietinteressent/in Grund für Wechsel",
+      "section": "housingCo",
+      "messageKey": "housingCo.moveReason",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Reason for moving",
+        "de": "Grund für Wechsel",
+        "it": "Motivo del cambio",
+        "fr": "Motif du déménagement",
+        "ro": "Motivul mutării"
+      }
+    },
+    {
+      "name": "Mietinteressent/in Referenz Name Arbeitgeber",
+      "section": "referencesMain",
+      "messageKey": "refMain.employerName",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Employer reference name",
+        "de": "Referenz Name Arbeitgeber",
+        "it": "Referenza datore di lavoro nome",
+        "fr": "Référence employeur nom",
+        "ro": "Referință angajator nume"
+      }
+    },
+    {
+      "name": "Mietinteressent/in Referenz Arbeitgeber Telefon",
+      "section": "referencesMain",
+      "messageKey": "refMain.employerPhone",
+      "type": "tel",
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Employer reference phone",
+        "de": "Referenz Arbeitgeber Telefon",
+        "it": "Referenza datore di lavoro telefono",
+        "fr": "Référence employeur téléphone",
+        "ro": "Referință angajator telefon"
+      }
+    },
+    {
+      "name": "Mietinteressent/in Referenz Arbeitgeber E-Mail",
+      "section": "referencesMain",
+      "messageKey": "refMain.employerEmail",
+      "type": "email",
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Employer reference email",
+        "de": "Referenz Arbeitgeber E-Mail",
+        "it": "Referenza datore di lavoro email",
+        "fr": "Référence employeur email",
+        "ro": "Referință angajator email"
+      }
+    },
+    {
+      "name": "Mietinteressent/in Referenz Name Vermieter",
+      "section": "referencesMain",
+      "messageKey": "refMain.landlordName",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Landlord reference name",
+        "de": "Referenz Name Vermieter",
+        "it": "Referenza proprietario nome",
+        "fr": "Référence propriétaire nom",
+        "ro": "Referință proprietar nume"
+      }
+    },
+    {
+      "name": "Mietinteressent/in Referenz Vermieter Telefon",
+      "section": "referencesMain",
+      "messageKey": "refMain.landlordPhone",
+      "type": "tel",
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Landlord reference phone",
+        "de": "Referenz Vermieter Telefon",
+        "it": "Referenza proprietario telefono",
+        "fr": "Référence propriétaire téléphone",
+        "ro": "Referință proprietar telefon"
+      }
+    },
+    {
+      "name": "Co-Mietinteressent/in Referenz Name Arbeitgeber",
+      "section": "referencesCo",
+      "messageKey": "refCo.employerName",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Employer reference name",
+        "de": "Referenz Name Arbeitgeber",
+        "it": "Referenza datore di lavoro nome",
+        "fr": "Référence employeur nom",
+        "ro": "Referință angajator nume"
+      }
+    },
+    {
+      "name": "Co-Mietinteressent/in Referenz Arbeitgeber Telefon",
+      "section": "referencesCo",
+      "messageKey": "refCo.employerPhone",
+      "type": "tel",
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Employer reference phone",
+        "de": "Referenz Arbeitgeber Telefon",
+        "it": "Referenza datore di lavoro telefono",
+        "fr": "Référence employeur téléphone",
+        "ro": "Referință angajator telefon"
+      }
+    },
+    {
+      "name": "Co-Mietinteressent/in Referenz Arbeitgeber E-Mail",
+      "section": "referencesCo",
+      "messageKey": "refCo.employerEmail",
+      "type": "email",
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Employer reference email",
+        "de": "Referenz Arbeitgeber E-Mail",
+        "it": "Referenza datore di lavoro email",
+        "fr": "Référence employeur email",
+        "ro": "Referință angajator email"
+      }
+    },
+    {
+      "name": "Co-Mietinteressent/in Referenz Name Vermieter",
+      "section": "referencesCo",
+      "messageKey": "refCo.landlordName",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Landlord reference name",
+        "de": "Referenz Name Vermieter",
+        "it": "Referenza proprietario nome",
+        "fr": "Référence propriétaire nom",
+        "ro": "Referință proprietar nume"
+      }
+    },
+    {
+      "name": "Co-Mietinteressent/in Referenz Vermieter Telefon",
+      "section": "referencesCo",
+      "messageKey": "refCo.landlordPhone",
+      "type": "tel",
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Landlord reference phone",
+        "de": "Referenz Vermieter Telefon",
+        "it": "Referenza proprietario telefono",
+        "fr": "Référence propriétaire téléphone",
+        "ro": "Referință proprietar telefon"
+      }
+    },
+    {
+      "name": "Haustiere (Art und Anzahl)",
+      "section": "additional",
+      "messageKey": "add.pets",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Pets (type and number)",
+        "de": "Haustiere (Art und Anzahl)",
+        "it": "Animali domestici (tipo e numero)",
+        "fr": "Animaux (type et nombre)",
+        "ro": "Animale de companie (tip și număr)"
+      }
+    },
+    {
+      "name": "Musikinstrumente (Art)",
+      "section": "additional",
+      "messageKey": "add.instruments",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Musical instruments (type)",
+        "de": "Musikinstrumente (Art)",
+        "it": "Strumenti musicali (tipo)",
+        "fr": "Instruments de musique (type)",
+        "ro": "Instrumente muzicale (tip)"
+      }
+    },
+    {
+      "name": "Bankverbindung lautend auf",
+      "section": "additional",
+      "messageKey": "add.bankAccount",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Bank account in the name of",
+        "de": "Bankverbindung lautend auf",
+        "it": "Conto corrente intestato a",
+        "fr": "Compte bancaire au nom de",
+        "ro": "Cont bancar pe numele"
+      }
+    },
+    {
+      "name": "IBAN-Nr.",
+      "section": "additional",
+      "messageKey": "add.iban",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "IBAN no.",
+        "de": "IBAN-Nr.",
+        "it": "N. IBAN",
+        "fr": "N° IBAN",
+        "ro": "IBAN"
+      }
+    },
+    {
+      "name": "Bemerkungen",
+      "section": "additional",
+      "messageKey": "add.remarks",
+      "type": "textarea",
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Remarks",
+        "de": "Bemerkungen",
+        "it": "Osservazioni",
+        "fr": "Remarques",
+        "ro": "Observații"
+      }
+    },
+    {
+      "name": "Gewünschte Beschriftung der Namensschilder",
+      "section": "additional",
+      "messageKey": "add.nameplate",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Desired nameplate inscription",
+        "de": "Gewünschte Beschriftung der Namensschilder",
+        "it": "Scritta desiderata sulla targhetta",
+        "fr": "Inscription souhaitée sur la plaque nominative",
+        "ro": "Inscripția dorită pe plăcuța nominală"
+      }
+    },
+    {
+      "name": "Personenzahl Erwachsene",
+      "section": "additional",
+      "messageKey": "add.adultCount",
+      "type": "number",
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Number of adults",
+        "de": "Personenzahl Erwachsene",
+        "it": "Numero di adulti",
+        "fr": "Nombre d'adultes",
+        "ro": "Număr de adulți"
+      }
+    },
+    {
+      "name": "Personenzahl Kinder",
+      "section": "additional",
+      "messageKey": "add.childCount",
+      "type": "number",
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Number of children",
+        "de": "Personenzahl Kinder",
+        "it": "Numero di bambini",
+        "fr": "Nombre d'enfants",
+        "ro": "Număr de copii"
+      }
+    },
+    {
+      "name": "Geburtsjahre der Kinder",
+      "section": "additional",
+      "messageKey": "add.childYears",
+      "type": null,
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Birth years of children",
+        "de": "Geburtsjahre der Kinder",
+        "it": "Anni di nascita dei bambini",
+        "fr": "Années de naissance des enfants",
+        "ro": "Anii de naștere ai copiilor"
+      }
+    },
+    {
+      "name": "Kopie des Ausländerausweises / ID",
+      "section": "documents",
+      "messageKey": "doc.idCopy",
+      "type": "checkbox",
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Copy of ID / residence permit",
+        "de": "Kopie des Ausländerausweises / ID",
+        "it": "Copia del documento d'identità / permesso di soggiorno",
+        "fr": "Copie de la pièce d'identité / permis de séjour",
+        "ro": "Copie act de identitate / permis de ședere"
+      }
+    },
+    {
+      "name": "Betreibungsauszug (max. 3 Monate alt)",
+      "section": "documents",
+      "messageKey": "doc.debtExtract",
+      "type": "checkbox",
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Debt enforcement extract (max 3 months old)",
+        "de": "Betreibungsauszug (max. 3 Monate alt)",
+        "it": "Estratto esecutivo (max 3 mesi)",
+        "fr": "Extrait de poursuite (max 3 mois)",
+        "ro": "Extras de executare silită (max 3 luni)"
+      }
+    },
+    {
+      "name": "Datum",
+      "section": "documents",
+      "messageKey": "doc.date",
+      "type": "date",
+      "onForm": true,
+      "contactRole": null,
+      "labels": {
+        "en": "Date",
+        "de": "Datum",
+        "it": "Data",
+        "fr": "Date",
+        "ro": "Data"
+      }
+    },
+    {
+      "name": "Unterschrift Mietinteressent/in",
+      "section": "documents",
+      "messageKey": "doc.signatureMain",
+      "type": null,
+      "onForm": false,
+      "contactRole": null,
+      "labels": {
+        "en": "Signature — Main applicant",
+        "de": "Unterschrift Mietinteressent/in",
+        "it": "Firma — Richiedente principale",
+        "fr": "Signature — Candidat principal",
+        "ro": "Semnătură — Solicitant principal"
+      }
+    },
+    {
+      "name": "Unterschrift Co-Mietinteressent/in",
+      "section": "documents",
+      "messageKey": "doc.signatureCo",
+      "type": null,
+      "onForm": false,
+      "contactRole": null,
+      "labels": {
+        "en": "Signature — Co-applicant",
+        "de": "Unterschrift Co-Mietinteressent/in",
+        "it": "Firma — Co-richiedente",
+        "fr": "Signature — Co-candidat",
+        "ro": "Semnătură — Co-solicitant"
+      }
+    }
+  ],
+  "roles": [
+    {
+      "key": "OWNER",
+      "messageKey": "owner",
+      "mayHaveApartment": false,
+      "labels": {
+        "en": "Owner",
+        "de": "Eigentümer",
+        "it": "Proprietario",
+        "fr": "Propriétaire",
+        "ro": "Proprietar"
+      }
+    },
+    {
+      "key": "ADMIN",
+      "messageKey": "admin",
+      "mayHaveApartment": false,
+      "labels": {
+        "en": "Admin",
+        "de": "Administrator",
+        "it": "Amministratore",
+        "fr": "Administrateur",
+        "ro": "Administrator"
+      }
+    },
+    {
+      "key": "TENANT",
+      "messageKey": "tenant",
+      "mayHaveApartment": true,
+      "labels": {
+        "en": "Tenant",
+        "de": "Mieter",
+        "it": "Inquilino",
+        "fr": "Locataire",
+        "ro": "Chiriaș"
+      }
+    }
+  ],
   "rules": {
     "confidenceCapWithoutAmount": 0.3,
     "confidenceHighFrom": 0.85,
@@ -201,10 +1956,37 @@
     "matchBillAmountAbove": 0,
     "matchProofAmountOtherThan": 0,
     "matchTolerance": 0.005,
+    "pdfLabelMaxLength": 200,
+    "ticketPhotoLimit": 5,
     "typeConfirmedFrom": 0.7
   },
   "constraints": {
     "amount": {
+      "min": 0
+    },
+    "apartmentStatus": {
+      "allowed": [
+        "RENTED",
+        "AVAILABLE_IMMEDIATELY",
+        "AVAILABLE_FROM"
+      ]
+    },
+    "applicantEmail": {
+      "required": true,
+      "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+    },
+    "applicantName": {
+      "required": true
+    },
+    "applicationExtension": {
+      "allowed": [
+        "pdf"
+      ]
+    },
+    "applicationFile": {
+      "required": true
+    },
+    "area": {
       "min": 0
     },
     "billType": {
@@ -215,6 +1997,12 @@
         "Other Payments"
       ]
     },
+    "contactName": {
+      "required": true
+    },
+    "contactValue": {
+      "required": true
+    },
     "currency": {
       "allowed": [
         "RON",
@@ -224,10 +2012,69 @@
         "GBP"
       ]
     },
+    "documentExtension": {
+      "allowed": [
+        "pdf",
+        "doc",
+        "docx",
+        "jpg",
+        "jpeg",
+        "png"
+      ]
+    },
+    "documentKind": {
+      "allowed": [
+        "HANDOVER_PROTOCOL",
+        "BILLS",
+        "PHOTOS",
+        "OTHER"
+      ]
+    },
     "documentType": {
       "allowed": [
         "bill",
         "proof"
+      ]
+    },
+    "noteContent": {
+      "required": true
+    },
+    "price": {
+      "min": 0
+    },
+    "rooms": {
+      "min": 0
+    },
+    "rowStatus": {
+      "allowed": [
+        "new",
+        "normal",
+        "defect",
+        "missing"
+      ]
+    },
+    "ticketStatus": {
+      "allowed": [
+        "NEW",
+        "IN_PROGRESS",
+        "DONE",
+        "REJECTED"
+      ]
+    },
+    "ticketTitle": {
+      "required": true
+    },
+    "userName": {
+      "required": true
+    },
+    "userPassword": {
+      "required": true
+    },
+    "userRole": {
+      "allowed": [
+        "OWNER",
+        "ADMIN",
+        "TENANT"
       ]
     }
   }

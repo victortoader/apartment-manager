@@ -36,6 +36,70 @@
 :BillType :identifiedBy :apiValue .
 :Currency :identifiedBy :code .
 
+:RowStatus a rdfs:Class ;
+    rdfs:comment "The condition recorded for a row of an inspection."@en .
+:SignatureRole a rdfs:Class ;
+    rdfs:comment "A role in which someone signs a handover protocol."@en .
+:PdfLabel a rdfs:Class ;
+    rdfs:comment "A word printed in the protocol PDF."@en .
+
+:RowStatus :identifiedBy :key .
+
+:pdfLabel a rdf:Property ;
+    rdfs:comment "The printed text of a PDF label, per language."@en .
+:defaultOrder a rdf:Property ;
+    rdfs:comment "Position of a signature role among the signatures a new protocol starts with."@en .
+
+:ApartmentStatus a rdfs:Class ;
+    rdfs:comment "Whether an apartment can be rented."@en .
+:ApartmentDocumentKind a rdfs:Class ;
+    rdfs:comment "The kind of an apartment document (the DocumentType enum). Not a billing document."@en .
+
+:ApartmentStatus :identifiedBy :key .
+:ApartmentDocumentKind :identifiedBy :key .
+
+:messageKey a rdf:Property ;
+    rdfs:comment "The key under which the UI translates a value."@en .
+:publicOrder a rdf:Property ;
+    rdfs:comment "Position in the status picker of the public presentation page."@en .
+:publicLabel a rdf:Property ;
+    rdfs:comment "The words of a status on the public pages."@en .
+:requiresDate a rdf:Property ;
+    rdfs:comment "True for a status that needs the date from which it holds."@en .
+
+:TicketStatus a rdfs:Class ;
+    rdfs:comment "Where a ticket stands."@en .
+:TicketStatus :identifiedBy :key .
+
+:ApplicationSection a rdfs:Class ;
+    rdfs:comment "A part of the rental application form."@en .
+:ApplicationField a rdfs:Class ;
+    rdfs:comment "A question of the rental application form."@en .
+
+:section a rdf:Property ;
+    rdfs:comment "The section a field belongs to."@en .
+:inputType a rdf:Property ;
+    rdfs:comment "The HTML input of a field; plain text when absent."@en .
+:onForm a rdf:Property ;
+    rdfs:comment "False for a field that is shown in a review but not asked."@en .
+:contactRole a rdf:Property ;
+    rdfs:comment "Marks a field the applicant's name, e-mail or phone is taken from."@en .
+
+:Role a rdfs:Class ;
+    rdfs:comment "What a user is: owner, admin or tenant."@en .
+:Access a rdfs:Class ;
+    rdfs:comment "A group of people who may call a route."@en .
+:Route a rdfs:Class ;
+    rdfs:comment "One endpoint of the backend."@en .
+:Role :identifiedBy :key .
+
+:mayHaveApartment a rdf:Property ;
+    rdfs:comment "True for a role that can be given an assigned apartment."@en .
+:method a rdf:Property ; rdfs:comment "The HTTP method of a route."@en .
+:path a rdf:Property ; rdfs:comment "The path of a route, with {placeholders}."@en .
+:access a rdf:Property ; rdfs:comment "Who may call a route."@en .
+:refusal a rdf:Property ; rdfs:comment "What a refused tenant gets, when not 403."@en .
+
 :languages a rdf:Property ;
     rdfs:comment "The UI languages, in the order of the app's language switcher (an RDF list of language codes)."@en .
 :key a rdf:Property ;

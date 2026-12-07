@@ -7,6 +7,8 @@ import com.apartmentmanager.repository.TicketRepository;
 import com.apartmentmanager.repository.BillPaymentRepository;
 import com.apartmentmanager.repository.HandoverProtocolRepository;
 import com.apartmentmanager.repository.UserRepository;
+import com.apartmentmanager.repository.InspectionRepository;
+import com.apartmentmanager.repository.ApplicationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,6 +25,8 @@ public class ApartmentService {
     private final BillPaymentRepository billPaymentRepository;
     private final HandoverProtocolRepository handoverProtocolRepository;
     private final UserRepository userRepository;
+    private final InspectionRepository inspectionRepository;
+    private final ApplicationRepository applicationRepository;
 
     public List<Apartment> findAll() {
         return repository.findAllWithTenants();
@@ -51,6 +55,10 @@ public class ApartmentService {
         billPaymentRepository.deleteByApartment(apartment);
 
         handoverProtocolRepository.deleteByApartment(apartment);
+
+        inspectionRepository.deleteByApartment(apartment); // sections, rows and photo records go with each
+
+        applicationRepository.deleteByApartment(apartment);
 
         for (User tenant : apartment.getTenants()) {
             tenant.setApartment(null);

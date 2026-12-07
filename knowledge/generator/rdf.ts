@@ -13,7 +13,7 @@ const RDF = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#';
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const repoRoot = path.resolve(here, '..', '..');
 export const ontologyDir = path.resolve(here, '..', 'ontology');
-export const ontologyFiles = ['vocab.ttl', 'billing.ttl', 'rules.ttl', 'shapes.ttl'];
+export const ontologyFiles = ['vocab.ttl', 'billing.ttl', 'protocol.ttl', 'apartment.ttl', 'ticket.ttl', 'application.ttl', 'user.ttl', 'permissions.ttl', 'rules.ttl', 'shapes.ttl'];
 
 export const prefixes = `
 PREFIX :     <${NS}>

@@ -1,0 +1,18 @@
+@prefix :     <https://apartment-manager.example/vocab#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+
+# The statuses of a ticket, in the order the buttons show them. :key is the value of the Java enum (a test keeps the
+# two the same). The colours of a status are styling and stay in the UI.
+
+:TicketNew a :TicketStatus ; :key "NEW" ; sh:order 1 ;
+    skos:prefLabel "New"@en, "Neu"@de, "Nuovo"@it, "Nouveau"@fr, "Nou"@ro .
+
+:TicketInProgress a :TicketStatus ; :key "IN_PROGRESS" ; sh:order 2 ;
+    skos:prefLabel "In Progress"@en, "In Bearbeitung"@de, "In corso"@it, "En cours"@fr, "În lucru"@ro .
+
+:TicketDone a :TicketStatus ; :key "DONE" ; sh:order 3 ;
+    skos:prefLabel "Done"@en, "Erledigt"@de, "Fatto"@it, "Terminé"@fr, "Finalizat"@ro .
+
+:TicketRejected a :TicketStatus ; :key "REJECTED" ; sh:order 4 ;
+    skos:prefLabel "Rejected"@en, "Abgelehnt"@de, "Rifiutato"@it, "Rejeté"@fr, "Respins"@ro .

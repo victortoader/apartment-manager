@@ -5,6 +5,7 @@ import com.apartmentmanager.model.Application;
 import com.apartmentmanager.repository.ApplicationRepository;
 import com.apartmentmanager.service.ApartmentService;
 import com.apartmentmanager.service.PhotoStorageService;
+import com.apartmentmanager.service.Vocabulary;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
@@ -37,6 +38,21 @@ public class ApplicationController {
             @RequestParam(value = "applicantPhone", required = false) String applicantPhone,
             @RequestParam(value = "formData", required = false) String formData,
             @RequestParam("files") MultipartFile[] files) {
+        // The endpoint is public: check everything before anything is stored.
+        String name = applicantName.trim();
+        String email = applicantEmail.trim();
+        if (name.isEmpty()) {
+            return refused("A name is required");
+        }
+        if (!email.matches(Vocabulary.get().pattern("applicantEmail"))) {
+            return refused("A valid email address is required");
+        }
+        if (files.length == 0 || java.util.Arrays.stream(files).anyMatch(MultipartFile::isEmpty)) {
+            return refused("At least one file is required, and no file may be empty");
+        }
+        if (!java.util.Arrays.stream(files).allMatch(ApplicationController::isPdf)) {
+            return refused("Only PDF files are allowed");
+        }
         try {
             Apartment apartment = apartmentService.findById(apartmentId);
             String[] storedNames = new String[files.length];
@@ -45,13 +61,31 @@ public class ApplicationController {
                 storedNames[i] = photoStorageService.store(files[i]);
                 originalNames[i] = files[i].getOriginalFilename();
             }
-            Application application = new Application(apartment, applicantName, applicantEmail,
+            Application application = new Application(apartment, name, email,
                     applicantPhone, String.join(", ", storedNames), String.join(", ", originalNames), formData);
             applicationRepository.save(application);
             return ResponseEntity.ok(Map.of("success", true, "id", application.getId()));
         } catch (IOException e) {
             return ResponseEntity.badRequest().body(Map.of("success", false, "error", "File upload failed"));
         }
+    }
+
+    /** Both the name and the content must say PDF: the name decides how the file is served later. */
+    private static boolean isPdf(MultipartFile file) {
+        String name = file.getOriginalFilename();
+        int dot = name == null ? -1 : name.lastIndexOf('.');
+        if (dot < 0 || !Vocabulary.get().allowed("applicationExtension").contains(name.substring(dot + 1).toLowerCase(java.util.Locale.ROOT))) {
+            return false;
+        }
+        try (var in = file.getInputStream()) {
+            return "%PDF".equals(new String(in.readNBytes(4), java.nio.charset.StandardCharsets.US_ASCII));
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
+    private static ResponseEntity<Map<String, Object>> refused(String message) {
+        return ResponseEntity.badRequest().body(Map.of("success", false, "error", message));
     }
 
     @GetMapping

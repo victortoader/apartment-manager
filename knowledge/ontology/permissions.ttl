@@ -1,0 +1,103 @@
+@prefix :     <https://apartment-manager.example/vocab#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Who may call what, as the backend behaves. This DESCRIBES access; Spring enforces it. RoutePermissionsTest calls
+# every route as every kind of person and fails when a row is wrong or a route is missing.
+# :refusal says what a refused TENANT gets when it is not the usual 403.
+
+:AccessPublic a :Access ; :key "public" ; rdfs:comment "Anyone, without logging in."@en .
+:AccessAnyUser a :Access ; :key "anyUser" ; rdfs:comment "Any logged-in user; a tenant may get less in the answer."@en .
+:AccessStaff a :Access ; :key "staff" ; rdfs:comment "Owner and admin."@en .
+:AccessOwner a :Access ; :key "owner" ; rdfs:comment "Owner only."@en .
+:AccessAssigned a :Access ; :key "assignedApartment" ; rdfs:comment "Owner, admin, and the tenant whose assigned apartment it is."@en .
+:AccessOwnTicket a :Access ; :key "ownTicket" ; rdfs:comment "Owner, admin, and the tenant who created the ticket while its apartment is still their assigned one."@en .
+
+# ---- sign in ---------------------------------------------------------------------------------------------------
+[] a :Route ; :method "POST" ; :path "/api/auth/login" ; :access :AccessPublic .
+[] a :Route ; :method "GET" ; :path "/api/auth/me" ; :access :AccessAnyUser .
+[] a :Route ; :method "POST" ; :path "/api/auth/verify-password" ; :access :AccessAnyUser .
+
+# ---- apartments ------------------------------------------------------------------------------------------------
+[] a :Route ; :method "GET" ; :path "/api/apartments" ; :access :AccessAnyUser .
+[] a :Route ; :method "GET" ; :path "/api/apartments/summary" ; :access :AccessAnyUser .
+[] a :Route ; :method "GET" ; :path "/api/apartments/{id}" ; :access :AccessAssigned ; :refusal "500" .
+[] a :Route ; :method "POST" ; :path "/api/apartments" ; :access :AccessStaff .
+[] a :Route ; :method "DELETE" ; :path "/api/apartments/{id}" ; :access :AccessOwner .
+[] a :Route ; :method "PUT" ; :path "/api/apartments/{id}/details" ; :access :AccessStaff .
+[] a :Route ; :method "PUT" ; :path "/api/apartments/{id}/metadata" ; :access :AccessOwner .
+[] a :Route ; :method "PUT" ; :path "/api/apartments/{id}/presentation" ; :access :AccessStaff .
+[] a :Route ; :method "GET" ; :path "/api/apartments/{id}/presentation" ; :access :AccessPublic .
+[] a :Route ; :method "GET" ; :path "/api/apartments/presentation-list" ; :access :AccessPublic .
+
+# ---- apartment photos and apartment documents -------------------------------------------------------------------
+[] a :Route ; :method "POST" ; :path "/api/apartments/{id}/photos" ; :access :AccessAssigned .
+[] a :Route ; :method "DELETE" ; :path "/api/apartments/{id}/photos/{fileName}" ; :access :AccessOwner .
+[] a :Route ; :method "PUT" ; :path "/api/apartments/{id}/photos/main" ; :access :AccessOwner .
+[] a :Route ; :method "GET" ; :path "/api/apartments/photos/{fileName}" ; :access :AccessPublic .
+[] a :Route ; :method "GET" ; :path "/api/apartments/{id}/protocols" ; :access :AccessAssigned ; :refusal "emptyList" .
+[] a :Route ; :method "POST" ; :path "/api/apartments/{id}/protocols" ; :access :AccessAssigned .
+[] a :Route ; :method "GET" ; :path "/api/apartments/protocols/{fileName}" ; :access :AccessAssigned .
+[] a :Route ; :method "DELETE" ; :path "/api/apartments/protocols/{id}" ; :access :AccessOwner .
+
+# ---- billing documents -----------------------------------------------------------------------------------------
+[] a :Route ; :method "GET" ; :path "/api/apartments/{id}/bills" ; :access :AccessAssigned .
+[] a :Route ; :method "POST" ; :path "/api/apartments/{id}/bills" ; :access :AccessAssigned .
+[] a :Route ; :method "GET" ; :path "/api/bills/{fileName}" ; :access :AccessAssigned .
+[] a :Route ; :method "PUT" ; :path "/api/bills/{id}/type" ; :access :AccessAssigned .
+[] a :Route ; :method "PUT" ; :path "/api/bills/{id}/amount" ; :access :AccessAssigned .
+[] a :Route ; :method "POST" ; :path "/api/bills/{id}/analyze" ; :access :AccessStaff .
+[] a :Route ; :method "DELETE" ; :path "/api/bills/{id}" ; :access :AccessOwner .
+[] a :Route ; :method "GET" ; :path "/api/exchange-rates" ; :access :AccessAnyUser .
+
+# ---- tickets ---------------------------------------------------------------------------------------------------
+[] a :Route ; :method "GET" ; :path "/api/apartments/{apartmentId}/tickets" ; :access :AccessAssigned ; :refusal "emptyList" .
+[] a :Route ; :method "POST" ; :path "/api/apartments/{apartmentId}/tickets" ; :access :AccessAssigned .
+[] a :Route ; :method "GET" ; :path "/api/tickets" ; :access :AccessStaff .
+[] a :Route ; :method "GET" ; :path "/api/tickets/unread" ; :access :AccessStaff .
+[] a :Route ; :method "GET" ; :path "/api/tickets/unread/count" ; :access :AccessStaff .
+[] a :Route ; :method "POST" ; :path "/api/tickets/{id}/read" ; :access :AccessStaff .
+[] a :Route ; :method "PATCH" ; :path "/api/tickets/{id}" ; :access :AccessStaff .
+[] a :Route ; :method "GET" ; :path "/api/tickets/{id}" ; :access :AccessOwnTicket .
+[] a :Route ; :method "POST" ; :path "/api/tickets/{id}/photos" ; :access :AccessOwnTicket .
+[] a :Route ; :method "GET" ; :path "/api/tickets/photos/{fileName}" ; :access :AccessOwnTicket .
+
+# ---- contacts and notes ----------------------------------------------------------------------------------------
+[] a :Route ; :method "GET" ; :path "/api/apartments/{apartmentId}/contacts" ; :access :AccessAssigned .
+[] a :Route ; :method "POST" ; :path "/api/apartments/{apartmentId}/contacts" ; :access :AccessOwner .
+[] a :Route ; :method "PUT" ; :path "/api/contacts/{id}" ; :access :AccessOwner .
+[] a :Route ; :method "DELETE" ; :path "/api/contacts/{id}" ; :access :AccessOwner .
+[] a :Route ; :method "GET" ; :path "/api/apartments/{apartmentId}/notes" ; :access :AccessStaff .
+[] a :Route ; :method "POST" ; :path "/api/apartments/{apartmentId}/notes" ; :access :AccessStaff .
+[] a :Route ; :method "PUT" ; :path "/api/notes/{id}" ; :access :AccessStaff .
+[] a :Route ; :method "DELETE" ; :path "/api/notes/{id}" ; :access :AccessStaff .
+
+# ---- inspections -----------------------------------------------------------------------------------------------
+[] a :Route ; :method "GET" ; :path "/api/apartments/{apartmentId}/inspections" ; :access :AccessStaff .
+[] a :Route ; :method "POST" ; :path "/api/apartments/{apartmentId}/inspections" ; :access :AccessStaff .
+[] a :Route ; :method "GET" ; :path "/api/inspections/{id}" ; :access :AccessStaff .
+[] a :Route ; :method "PUT" ; :path "/api/inspections/{id}" ; :access :AccessStaff .
+[] a :Route ; :method "DELETE" ; :path "/api/inspections/{id}" ; :access :AccessOwner .
+[] a :Route ; :method "POST" ; :path "/api/inspections/{id}/sections" ; :access :AccessStaff .
+[] a :Route ; :method "PUT" ; :path "/api/inspections/sections/{sectionId}" ; :access :AccessStaff .
+[] a :Route ; :method "DELETE" ; :path "/api/inspections/sections/{sectionId}" ; :access :AccessStaff .
+[] a :Route ; :method "POST" ; :path "/api/inspections/sections/{sectionId}/rows" ; :access :AccessStaff .
+[] a :Route ; :method "PUT" ; :path "/api/inspections/rows/{rowId}" ; :access :AccessStaff .
+[] a :Route ; :method "DELETE" ; :path "/api/inspections/rows/{rowId}" ; :access :AccessStaff .
+[] a :Route ; :method "POST" ; :path "/api/inspections/rows/{rowId}/photos" ; :access :AccessStaff .
+[] a :Route ; :method "DELETE" ; :path "/api/inspections/photos/{photoId}" ; :access :AccessStaff .
+[] a :Route ; :method "POST" ; :path "/api/inspections/{id}/generate" ; :access :AccessStaff .
+[] a :Route ; :method "GET" ; :path "/api/inspections/{id}/photos" ; :access :AccessStaff .
+
+# ---- applications ----------------------------------------------------------------------------------------------
+[] a :Route ; :method "POST" ; :path "/api/applications" ; :access :AccessPublic .
+[] a :Route ; :method "GET" ; :path "/api/applications" ; :access :AccessStaff .
+[] a :Route ; :method "GET" ; :path "/api/applications/counts" ; :access :AccessStaff .
+[] a :Route ; :method "GET" ; :path "/api/applications/files/{fileName}" ; :access :AccessStaff .
+
+# ---- users and audit -------------------------------------------------------------------------------------------
+[] a :Route ; :method "GET" ; :path "/api/users" ; :access :AccessOwner .
+[] a :Route ; :method "POST" ; :path "/api/users" ; :access :AccessOwner .
+[] a :Route ; :method "PUT" ; :path "/api/users/{id}/apartment" ; :access :AccessOwner .
+[] a :Route ; :method "PUT" ; :path "/api/users/{id}/email" ; :access :AccessOwner .
+[] a :Route ; :method "DELETE" ; :path "/api/users/{id}" ; :access :AccessOwner .
+[] a :Route ; :method "GET" ; :path "/api/audit" ; :access :AccessOwner .

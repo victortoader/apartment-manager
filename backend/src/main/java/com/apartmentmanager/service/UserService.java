@@ -56,6 +56,9 @@ public class UserService {
 
     public User assignApartment(Long userId, Long apartmentId) {
         User user = findById(userId);
+        if (!Vocabulary.get().mayHaveApartment(user.getRole().name())) {
+            throw new InvalidInputException("Only a tenant can be assigned an apartment");
+        }
         Apartment apartment = apartmentRepository.findById(apartmentId)
                 .orElseThrow(() -> new RuntimeException("Apartment not found"));
         user.setApartment(apartment);
