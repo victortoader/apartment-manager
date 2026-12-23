@@ -5,16 +5,16 @@
 // the same amount, a bill takes the one uploaded closest in time, so equal monthly fees pair up
 // in order instead of all competing for the same proof.
 
-const CENT = 0.005;
+import { defaultCurrency, rules } from './vocabulary';
 
-const currencyOf = (doc) => doc.extractedCurrency || 'EUR';
+const currencyOf = (doc) => doc.extractedCurrency || defaultCurrency;
 const timeOf = (doc) => new Date(doc.uploadDate).getTime() || 0;
 
 export function matchBillsToProofs(docs) {
   const bills = docs
-    .filter((d) => d.documentType !== 'proof' && d.extractedAmount != null && d.extractedAmount > 0)
+    .filter((d) => d.documentType !== 'proof' && d.extractedAmount != null && d.extractedAmount > rules.matchBillAmountAbove)
     .sort((a, b) => timeOf(a) - timeOf(b) || a.id - b.id);
-  const proofs = docs.filter((d) => d.documentType === 'proof' && d.extractedAmount != null && d.extractedAmount !== 0);
+  const proofs = docs.filter((d) => d.documentType === 'proof' && d.extractedAmount != null && d.extractedAmount !== rules.matchProofAmountOtherThan);
 
   const proofOfBill = new Map(); // bill id -> proof id
   const billOfProof = new Map(); // proof id -> bill id
@@ -24,7 +24,7 @@ export function matchBillsToProofs(docs) {
     proofs.forEach((proof) => {
       if (billOfProof.has(proof.id)) return;
       if (currencyOf(proof) !== currencyOf(bill)) return;
-      if (Math.abs(Math.abs(proof.extractedAmount) - bill.extractedAmount) >= CENT) return;
+      if (Math.abs(Math.abs(proof.extractedAmount) - bill.extractedAmount) >= rules.matchTolerance) return;
       const distance = Math.abs(timeOf(proof) - timeOf(bill));
       if (!best || distance < best.distance || (distance === best.distance && proof.id < best.proof.id)) {
         best = { proof, distance };

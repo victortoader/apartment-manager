@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from './AuthContext';
+import { apartmentStatuses } from './vocabulary';
 
 const API = process.env.REACT_APP_API_URL || '';
 
@@ -141,6 +142,8 @@ function ApartmentList() {
       setShowForm(false);
       fetchApartments();
       fetchSummaries();
+    } else if (res.status === 400) {
+      alert(t('inputRefused'));
     }
   };
 
@@ -191,6 +194,9 @@ function ApartmentList() {
     });
     if (res.ok) {
       fetchApartments();
+    } else if (res.status === 400) {
+      alert(t('inputRefused'));
+      return; // keep the editor open
     }
     setEditingStatus(null);
     setStatusDraft({});
@@ -339,9 +345,9 @@ function ApartmentList() {
                             value={statusDraft.status || apt.status}
                             onChange={e => setStatusDraft({ ...statusDraft, status: e.target.value })}
                           >
-                            <option value="RENTED">{t('apartmentList.status.RENTED')}</option>
-                            <option value="AVAILABLE_IMMEDIATELY">{t('apartmentList.status.AVAILABLE_IMMEDIATELY')}</option>
-                            <option value="AVAILABLE_FROM">{t('apartmentList.status.AVAILABLE_FROM')}</option>
+                            {apartmentStatuses.map(status => (
+                              <option key={status.key} value={status.key}>{t(`apartmentList.status.${status.key}`)}</option>
+                            ))}
                           </select>
                           {(statusDraft.status || apt.status) === 'AVAILABLE_FROM' && (
                             <input

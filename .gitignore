@@ -41,3 +41,6 @@ github-actions-ec2.pub
 # Photos and signatures used only to generate the README handover protocol sample (they appear on the protocol, not in other screenshots)
 frontend/scripts/fixtures/*.jpg
 frontend/scripts/fixtures/signature-*.png
+
+# The ontology generator dependencies
+knowledge/node_modules/

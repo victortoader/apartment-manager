@@ -1,0 +1,53 @@
+@prefix :     <https://apartment-manager.example/vocab#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+
+# Facts about billing documents. Copied from what the backend, the frontend and the locale files said before this
+# ontology existed; knowledge/generator/generate.ts turns it into vocabulary.json for both.
+
+:app a :Application ;
+    :languages ( "en" "de" "it" "fr" "ro" ) .
+
+# ---- what a billing document is --------------------------------------------------------------------------------
+
+:Bill a :DocumentType ; :key "bill" ; sh:order 1 ;
+    skos:prefLabel "Bill"@en, "Rechnung"@de, "Fattura"@it, "Facture"@fr, "Factură"@ro ;
+    skos:definition "an invoice or bill that the tenant still has to pay"@en ;
+    :keywords ( "invoice" "Rechnung" "factură" "facture" "fattura" "maintenance or utility statement with an amount due" ) .
+
+:Proof a :DocumentType ; :key "proof" ; sh:order 2 ;
+    skos:prefLabel "Proof of Payment"@en, "Zahlungsnachweis"@de, "Prova di pagamento"@it, "Preuve de paiement"@fr, "Dovadă de plată"@ro ;
+    skos:definition "proof that a payment was already made"@en ;
+    :keywords ( "bank transfer confirmation" "payment receipt" "Überweisung" "ordin de plată" "chitanță" "extras de cont showing the debit" ) .
+
+# ---- what a bill is for ----------------------------------------------------------------------------------------
+# :apiValue is what the database stores; it must never change. :key is what code and prompt use.
+
+:Maintenance a :BillType ; :key "maintenance" ; :apiValue "Monthly Maintenance Fee" ; sh:order 1 ;
+    skos:prefLabel "Monthly Maintenance Costs"@en, "Monatliche Nebenkosten"@de, "Spese di manutenzione mensili"@it, "Charges d'entretien mensuelles"@fr, "Întreținere lunară"@ro ;
+    skos:definition "the monthly building maintenance / common costs charged by the owners' association or building administration"@en ;
+    :hints ( "întreținere" "cotă de întreținere" "asociația de proprietari" "fond de rulment" "Hausgeld" "Nebenkosten" "Betriebskosten" "charges de copropriété" "spese condominiali" ) .
+
+:Electricity a :BillType ; :key "electricity" ; :apiValue "Electricity Bill" ; sh:order 2 ;
+    skos:prefLabel "Electricity Bill"@en, "Stromrechnung"@de, "Bolletta elettricità"@it, "Facture d'électricité"@fr, "Factură de electricitate"@ro ;
+    skos:definition "an electricity supplier's invoice"@en ;
+    :hints ( "energie electrică" "curent electric" "Strom" "Stromrechnung" "électricité" "energia elettrica" "kWh consumption" ) .
+
+:Internet a :BillType ; :key "internet" ; :apiValue "Internet Subscription" ; sh:order 3 ;
+    skos:prefLabel "TV/Internet Subscription"@en, "TV-/Internet-Abonnement"@de, "Abbonamento TV/Internet"@it, "Abonnement TV/Internet"@fr, "Abonament TV/Internet"@ro ;
+    skos:definition "a TV, internet or phone subscription"@en ;
+    :hints ( "abonament internet" "TV" "telefonie" "Digi" "RCS & RDS" "Vodafone" "Orange" "Telekom" "Internet-Abonnement" "abonnement TV/Internet" "abbonamento TV/Internet" ) .
+
+:OtherCosts a :FallbackBillType ; :key "other" ; :apiValue "Other Payments" ; sh:order 4 ;
+    skos:prefLabel "Other Costs"@en, "Sonstige Kosten"@de, "Altre spese"@it, "Autres frais"@fr, "Alte costuri"@ro ;
+    skos:definition "anything else"@en ;
+    :hints ( "gas" "water" "rent" "repairs" "fines" "..." ) .
+
+# ---- currencies ------------------------------------------------------------------------------------------------
+# sh:order is the order of the picker in the UI; :promptExampleOrder the order of the examples given to the model.
+
+:RON a :Currency ; :code "RON" ; sh:order 1 ; :selectable true ; :promptExampleOrder 2 ; :alias "LEI", "LEU" .
+:EUR a :Currency ; :code "EUR" ; sh:order 2 ; :selectable true ; :promptExampleOrder 1 ; :isDefault true .
+:CHF a :Currency ; :code "CHF" ; sh:order 3 ; :selectable true ; :promptExampleOrder 4 .
+:USD a :Currency ; :code "USD" ; sh:order 4 ; :selectable true ; :promptExampleOrder 3 .
+:GBP a :Currency ; :code "GBP" ; sh:order 5 ; :selectable true .

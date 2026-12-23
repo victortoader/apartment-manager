@@ -1,5 +1,6 @@
 package com.apartmentmanager.service;
 
+import com.apartmentmanager.knowledge.Vocabulary;
 import com.apartmentmanager.model.Apartment;
 import com.apartmentmanager.model.User;
 import com.apartmentmanager.repository.ApartmentRepository;
@@ -109,7 +110,7 @@ public class EmailFetchService {
                     String contentType = bodyPart.getContentType();
                     byte[] data = bodyPart.getInputStream().readAllBytes();
 
-                    billPaymentService.uploadFromBytes(apartment, owner, data, fileName, contentType, "Other Payments", null);
+                    billPaymentService.uploadFromBytes(apartment, owner, data, fileName, contentType, Vocabulary.get().fallbackBillTypeApiValue(), null);
                     log.info("Saved attachment '{}' for apartment '{}' from email '{}'", fileName, apartment.getTitle(), subject);
                 }
             }

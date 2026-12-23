@@ -1,0 +1,16 @@
+{
+  "name": "apartment-manager-knowledge",
+  "private": true,
+  "type": "module",
+  "description": "The vocabulary of the apartment manager as an ontology (Turtle), and the generator that turns it into JSON for the backend and the frontend.",
+  "scripts": {
+    "generate": "tsx generator/generate.ts",
+    "verify": "tsx generator/verify.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "oxigraph": "^0.5.9",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}

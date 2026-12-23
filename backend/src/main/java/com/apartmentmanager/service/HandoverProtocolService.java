@@ -1,5 +1,6 @@
 package com.apartmentmanager.service;
 
+import com.apartmentmanager.knowledge.ApartmentConstraints;
 import com.apartmentmanager.model.Apartment;
 import com.apartmentmanager.model.DocumentType;
 import com.apartmentmanager.model.HandoverProtocol;
@@ -24,6 +25,7 @@ public class HandoverProtocolService {
     }
 
     public HandoverProtocol upload(Long apartmentId, MultipartFile file, DocumentType documentType, Apartment apartment) throws IOException {
+        ApartmentConstraints.checkDocumentName(file.getOriginalFilename());
         String storedName = photoStorage.store(file);
         HandoverProtocol protocol = new HandoverProtocol(storedName, file.getOriginalFilename(), file.getContentType(), documentType, apartment);
         return repository.save(protocol);
