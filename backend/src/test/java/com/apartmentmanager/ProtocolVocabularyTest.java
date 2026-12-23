@@ -1,7 +1,7 @@
 package com.apartmentmanager;
 
 import com.apartmentmanager.model.Apartment;
-import com.apartmentmanager.service.PdfLabels;
+import com.apartmentmanager.knowledge.PdfLabels;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 

@@ -2,7 +2,7 @@ package com.apartmentmanager;
 
 import com.apartmentmanager.controller.BillPaymentController;
 import com.apartmentmanager.service.BillExtractionService;
-import com.apartmentmanager.service.Vocabulary;
+import com.apartmentmanager.knowledge.Vocabulary;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.bind.annotation.RequestParam;
 

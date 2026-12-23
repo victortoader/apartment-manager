@@ -1,6 +1,6 @@
 package com.apartmentmanager.controller;
 
-import com.apartmentmanager.service.InvalidInputException;
+import com.apartmentmanager.knowledge.InvalidInputException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.ControllerAdvice;

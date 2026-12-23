@@ -6,7 +6,7 @@ import com.apartmentmanager.model.Role;
 import com.apartmentmanager.model.User;
 import com.apartmentmanager.repository.UserRepository;
 import com.apartmentmanager.service.ContactService;
-import com.apartmentmanager.service.Constraints;
+import com.apartmentmanager.knowledge.Constraints;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;

@@ -1,5 +1,6 @@
 package com.apartmentmanager.service;
 
+import com.apartmentmanager.knowledge.ApartmentConstraints;
 import com.apartmentmanager.model.Apartment;
 import com.apartmentmanager.model.DocumentType;
 import com.apartmentmanager.model.HandoverProtocol;

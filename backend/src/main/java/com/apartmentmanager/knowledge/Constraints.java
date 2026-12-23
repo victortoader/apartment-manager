@@ -1,4 +1,4 @@
-package com.apartmentmanager.service;
+package com.apartmentmanager.knowledge;
 
 /** Checks against the constraints of knowledge/ontology/shapes.ttl that several callers share. */
 public final class Constraints {

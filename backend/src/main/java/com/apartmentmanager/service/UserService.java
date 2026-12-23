@@ -1,5 +1,7 @@
 package com.apartmentmanager.service;
 
+import com.apartmentmanager.knowledge.InvalidInputException;
+import com.apartmentmanager.knowledge.Vocabulary;
 import com.apartmentmanager.model.Apartment;
 import com.apartmentmanager.model.Role;
 import com.apartmentmanager.model.User;

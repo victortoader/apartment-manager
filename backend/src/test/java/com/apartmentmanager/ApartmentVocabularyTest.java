@@ -3,7 +3,7 @@ package com.apartmentmanager;
 import com.apartmentmanager.model.Apartment;
 import com.apartmentmanager.model.ApartmentStatus;
 import com.apartmentmanager.model.DocumentType;
-import com.apartmentmanager.service.Vocabulary;
+import com.apartmentmanager.knowledge.Vocabulary;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;

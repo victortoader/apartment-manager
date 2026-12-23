@@ -1,4 +1,4 @@
-package com.apartmentmanager.service;
+package com.apartmentmanager.knowledge;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;

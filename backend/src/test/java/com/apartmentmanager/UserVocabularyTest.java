@@ -3,7 +3,7 @@ package com.apartmentmanager;
 import com.apartmentmanager.model.Apartment;
 import com.apartmentmanager.model.Role;
 import com.apartmentmanager.model.User;
-import com.apartmentmanager.service.Vocabulary;
+import com.apartmentmanager.knowledge.Vocabulary;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 
