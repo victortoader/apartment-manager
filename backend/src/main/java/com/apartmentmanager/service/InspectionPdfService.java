@@ -1,5 +1,6 @@
 package com.apartmentmanager.service;
 
+import com.apartmentmanager.knowledge.PdfLabels;
 import com.apartmentmanager.model.*;
 import lombok.RequiredArgsConstructor;
 import org.apache.pdfbox.pdmodel.PDDocument;

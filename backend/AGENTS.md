@@ -10,6 +10,7 @@ backend/src/main/java/com/apartmentmanager/
 ├── model/        # JPA entities, Lombok @Getter/@Setter/@NoArgsConstructor
 ├── repository/   # JpaRepository interfaces + custom @Query (LEFT JOIN FETCH against N+1)
 ├── service/      # @Service classes
+├── knowledge/    # Read from the ontology (knowledge/ontology/): Vocabulary (generated vocabulary.json), Constraints, ApartmentConstraints, PdfLabels, InvalidInputException
 ├── audit/        # @Audited annotation + AuditAspect
 ├── security/     # JwtAuthFilter, JwtUtil, SecurityConfig, CustomUserDetailsService
 └── util/         # DefaultPassword (see root AGENTS.md, "Default Users")
@@ -154,7 +155,7 @@ Four classes in `service/`, split by job: `InspectionService` (sections, rows, s
 
 ## Vocabulary
 
-`service/Vocabulary` (static `Vocabulary.get()`) reads `vocabulary.json`, which is generated from `knowledge/ontology/` (see `knowledge/README.md`). Use it instead of literals: `isDocumentType`, `billTypeApiValue` / `fallbackBillTypeApiValue` (the string stored in `bill_payments.bill_type`), `currencyCodes`, `canonicalCurrency`, `defaultCurrency`. `BillExtractionService.PROMPT` is built from it; `VocabularyTest` pins the prompt to `src/test/resources/golden-bill-prompt.txt` and the stored strings, so a change there is deliberate. The one literal left is the `billType` default of the upload endpoint (an annotation needs a constant); `VocabularyTest` checks it.
+`knowledge/Vocabulary` (static `Vocabulary.get()`) reads `vocabulary.json`, which is generated from `knowledge/ontology/` (see `knowledge/README.md`). Use it instead of literals: `isDocumentType`, `billTypeApiValue` / `fallbackBillTypeApiValue` (the string stored in `bill_payments.bill_type`), `currencyCodes`, `canonicalCurrency`, `defaultCurrency`. `BillExtractionService.PROMPT` is built from it; `VocabularyTest` pins the prompt to `src/test/resources/golden-bill-prompt.txt` and the stored strings, so a change there is deliberate. The one literal left is the `billType` default of the upload endpoint (an annotation needs a constant); `VocabularyTest` checks it.
 
 The ontology also holds the thresholds (`Vocabulary.rules()`) and what a person may send: unknown `documentType` or `billType` on upload, and an unknown currency, a non-number or a negative amount on `PUT /bills/{id}/amount`, give 400 `{ error }`. The model's answer is not rejected. An amount entered by a person sets `amountConfirmed`; extraction and re-analysis then keep amount and currency. `BillingCasesTest` runs the backend half of `knowledge/cases/billing.json`.
 

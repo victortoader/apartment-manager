@@ -30,7 +30,7 @@ knowledge/
 
 ## Generated files (committed, never edited by hand)
 
-- `backend/src/main/resources/vocabulary.json`, read by `service/Vocabulary.java`
+- `backend/src/main/resources/vocabulary.json`, read by `knowledge/Vocabulary.java` (backend package `com.apartmentmanager.knowledge`)
 - `frontend/src/generated/vocabulary.json`, read by `src/vocabulary.js` (Create React App only imports from `src/`)
 
 They are committed because the Docker images have no Node step: the backend image does not contain `frontend/` or

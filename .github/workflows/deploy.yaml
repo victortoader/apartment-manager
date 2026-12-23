@@ -48,9 +48,21 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
+      - name: Check the generated vocabulary is up to date
+        # vocabulary.json is generated from knowledge/ontology and committed (the Docker builds have no Node step).
+        working-directory: knowledge
+        run: |
+          npm ci
+          npm run verify
+          npm run generate -- --check
+
       - name: Install frontend dependencies
         working-directory: frontend
         run: npm ci
+
+      - name: Run frontend unit tests
+        working-directory: frontend
+        run: npm test
 
       - name: Build frontend
         working-directory: frontend

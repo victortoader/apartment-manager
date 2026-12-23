@@ -3,7 +3,7 @@ package com.apartmentmanager.controller;
 import com.apartmentmanager.audit.Audited;
 import com.apartmentmanager.model.Note;
 import com.apartmentmanager.service.NoteService;
-import com.apartmentmanager.service.Constraints;
+import com.apartmentmanager.knowledge.Constraints;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;

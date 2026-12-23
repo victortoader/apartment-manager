@@ -30,7 +30,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import com.apartmentmanager.model.ApartmentStatus;
-import com.apartmentmanager.service.ApartmentConstraints;
+import com.apartmentmanager.knowledge.ApartmentConstraints;
 import java.util.List;
 
 @RestController

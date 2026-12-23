@@ -8,7 +8,7 @@ import com.apartmentmanager.model.User;
 import com.apartmentmanager.repository.UserRepository;
 import com.apartmentmanager.service.PhotoStorageService;
 import com.apartmentmanager.service.TicketService;
-import com.apartmentmanager.service.Vocabulary;
+import com.apartmentmanager.knowledge.Vocabulary;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;

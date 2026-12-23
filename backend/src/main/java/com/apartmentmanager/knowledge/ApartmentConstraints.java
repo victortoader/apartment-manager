@@ -1,4 +1,4 @@
-package com.apartmentmanager.service;
+package com.apartmentmanager.knowledge;
 
 import com.apartmentmanager.model.ApartmentStatus;
 

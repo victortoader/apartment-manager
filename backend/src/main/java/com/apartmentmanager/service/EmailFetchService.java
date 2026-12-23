@@ -1,5 +1,6 @@
 package com.apartmentmanager.service;
 
+import com.apartmentmanager.knowledge.Vocabulary;
 import com.apartmentmanager.model.Apartment;
 import com.apartmentmanager.model.User;
 import com.apartmentmanager.repository.ApartmentRepository;

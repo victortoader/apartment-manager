@@ -4,7 +4,7 @@ import com.apartmentmanager.audit.Audited;
 import com.apartmentmanager.model.Role;
 import com.apartmentmanager.model.User;
 import com.apartmentmanager.service.UserService;
-import com.apartmentmanager.service.Vocabulary;
+import com.apartmentmanager.knowledge.Vocabulary;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;

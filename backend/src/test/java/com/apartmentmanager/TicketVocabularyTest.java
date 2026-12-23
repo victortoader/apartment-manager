@@ -5,7 +5,7 @@ import com.apartmentmanager.model.Ticket;
 import com.apartmentmanager.model.TicketStatus;
 import com.apartmentmanager.model.User;
 import com.apartmentmanager.repository.TicketRepository;
-import com.apartmentmanager.service.Vocabulary;
+import com.apartmentmanager.knowledge.Vocabulary;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
