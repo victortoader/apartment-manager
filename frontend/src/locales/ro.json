@@ -1,4 +1,5 @@
 {
+  "inputRefused": "Nu s-a salvat: o valoare nu este permisă.",
   "appTitle": "Manager Apartamente",
   "loading": "Se încarcă...",
   "logout": "Deconectare",
@@ -280,6 +281,8 @@
   },
 
   "paidBills": {
+    "convertedTooltip": "Monede diferite convertite în EUR la cursul {{source}} din {{date}}",
+    "invalidAmount": "Suma sau moneda nu a fost acceptată",
     "title": "Facturi / Dovadă de plată",
     "uploadProof": "+ Încarcă",
     "uploading": "Se încarcă...",
@@ -359,6 +362,8 @@
   },
 
   "application": {
+    "requiredName": "Introduceți prenumele sau numele",
+    "invalidEmail": "Introduceți o adresă de e-mail validă",
     "yes": "Da",
     "requiredFile": "Vă rugăm să încărcați un document",
     "pdfOnly": "Doar fișierele PDF sunt permise",

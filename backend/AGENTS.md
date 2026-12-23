@@ -37,7 +37,7 @@ if (user.getRole() == Role.TENANT) {
 }
 ```
 
-When the path has a child id (e.g. a billing document id) rather than the apartment id, compare against the child's apartment (see `BillPaymentController.updateBillAmount`). Tickets use a different rule: a tenant sees only tickets they created.
+When the path has a child id (e.g. a billing document id) rather than the apartment id, compare against the child's apartment (see `BillPaymentController.updateBillAmount`). Tickets use a different rule: a tenant opens only tickets they created, while the ticket's apartment is still their assigned apartment (`TicketController.isOpenTo`).
 
 ## API surface
 
@@ -67,9 +67,9 @@ Paths are under `/api`. "Tenant check" = pattern 2 above.
 | | `POST /bills/{id}/analyze` (re-runs extraction) | OWNER/ADMIN |
 | | `DELETE /bills/{id}` | OWNER |
 | Tickets | `GET`/`POST /apartments/{id}/tickets` | Tenant check |
-| | `GET /tickets/{id}` | Tenant sees only tickets they created |
-| | `POST /tickets/{id}/photos` | Tenant only on tickets they created, max 5 photos |
-| | `GET /tickets/photos/{fileName}` | Tenant only on tickets they created |
+| | `GET /tickets/{id}` | Tenant: own tickets of the assigned apartment |
+| | `POST /tickets/{id}/photos` (images only) | Tenant: own tickets of the assigned apartment, max 5 photos |
+| | `GET /tickets/photos/{fileName}` | Tenant: own tickets of the assigned apartment |
 | | `GET /tickets` (also marks every ticket read for the caller), `/tickets/unread`, `/tickets/unread/count`, `POST /tickets/{id}/read`, `PATCH /tickets/{id}` (body `{ status }`) | OWNER/ADMIN |
 | Exchange rates | `GET /exchange-rates` (BNR rates, `{ base: "EUR", date, source, rates }`) | Logged in |
 | Contacts | `GET /apartments/{id}/contacts` | Tenant check |
@@ -87,7 +87,7 @@ Paths are under `/api`. "Tenant check" = pattern 2 above.
 
 - OWNER and ADMIN reach everything, on every apartment.
 - A TENANT reaches only what belongs to their **assigned apartment**, based on the current assignment only. A previous apartment gives no access.
-- Ticket photos follow the ticket rule: a tenant sees them only on tickets they created.
+- Ticket photos follow the ticket rule: a tenant sees them only on tickets they created in their assigned apartment.
 - Applicant documents: OWNER and ADMIN only.
 - Only apartment photos are public, because the public presentation pages need them. Every other file route needs a login.
 - A denied tenant gets **403**. The exceptions are listed in the table above and under Known quirks.
@@ -96,6 +96,9 @@ Paths are under `/api`. "Tenant check" = pattern 2 above.
 
 - Exceptions to the `Map` request-body pattern (root `AGENTS.md`, Key Patterns): `ApartmentController.create` (`@Valid @RequestBody Apartment`), `updateMetadata` (`List<String>`), presentation update (raw `String`), file uploads (`@RequestParam("file") MultipartFile`).
 - Validation is manual and inline, e.g. `return ResponseEntity.badRequest().body(Map.of("error", "Title is required"));`.
+- Refused values give 400 `{ error }`: an unknown `documentType` or `billType` on bill upload; a negative or non-number amount or an unknown currency on `PUT /bills/{id}/amount`; an unknown ticket status; a negative price/rooms/area, an unknown apartment status or `AVAILABLE_FROM` without a date (`ApartmentConstraints`); an apartment document that is not pdf, doc, docx, jpg, jpeg or png; an unknown inspection row status; a blank username/password or unknown role on `POST /users`; assigning an apartment to a non-tenant. Services throw `InvalidInputException` for these.
+- `POST /applications` (public) checks everything before storing: a non-blank name, a plausible e-mail address, at least one non-empty file, and every file a PDF by name and content (`%PDF`). Name and e-mail are stored trimmed.
+- An amount entered by a person sets `amountConfirmed`; extraction and re-analysis then keep amount and currency. Extraction re-reads the row before saving, so a correction or delete made meanwhile is not overwritten.
 
 ## Audit logging
 
@@ -117,7 +120,7 @@ Mutating endpoints are annotated with `@Audited(action = "...", message = "...")
 
 ## Error handling
 
-`GlobalExceptionHandler`: `AccessDeniedException` gives 403 `{ error: "Access denied" }`, and any `RuntimeException` gives 500 `{ error: <message> }`. There are no custom exceptions, and services throw `RuntimeException` with a message. An invalid enum value in a body (e.g. ticket status) ends up as 500.
+`GlobalExceptionHandler`: `AccessDeniedException` gives 403 `{ error: "Access denied" }`, `InvalidInputException` gives 400 `{ error }`, and any other `RuntimeException` gives 500 `{ error: <message> }`. Services otherwise throw `RuntimeException` with a message.
 
 ## Running locally
 
@@ -146,7 +149,7 @@ Backend only: `./gradlew :backend:bootRun` (H2), or with `--args='--spring.profi
 - Controllers and services use `@RequiredArgsConstructor` with `private final` fields (constructor injection). Field `@Autowired` is fine in tests only.
 - `@JsonIgnore` on passwords and back-references. `Apartment.getTenant()` is exposed via `@JsonProperty("tenant")`.
 - `@ElementCollection` for `photoPaths` and `metadata`.
-- Derived `deleteByApartment(Apartment)` on repositories. Apartment delete cascades manually in `ApartmentService.delete()` (tickets, billing documents, apartment documents, tenants unassigned, contacts and photos cleared), not via JPA cascade.
+- Derived `deleteByApartment(Apartment)` on repositories. Apartment delete cascades manually in `ApartmentService.delete()` (tickets, billing documents, apartment documents, inspections, applications, tenants unassigned, contacts and photos cleared), not via JPA cascade.
 
 ## Inspections and the protocol PDF
 
@@ -158,4 +161,5 @@ Four classes in `service/`, split by job: `InspectionService` (sections, rows, s
 2. Apartment document kinds (`DocumentType`): `HANDOVER_PROTOCOL`, `BILLS`, `PHOTOS`, `OTHER`. A `BILLS` apartment document is not a billing document.
 3. A billing document's bill type is a free-form string (e.g. "Monthly Maintenance Fee"), and its document type is the string `"bill"` or `"proof"`.
 4. Tenant 403 bodies are inconsistent: empty in most controllers, `{ error: "Access denied" }` in tickets.
-5. `findByUsername(...).orElseThrow()` gives a 500 if a still-valid token's user was deleted.
+5. `findByUsername(...).orElseThrow()` gives a 500 if a still-valid token's user was deleted. `JwtAuthFilter` takes the role from the token without looking the user up, so role-only routes still accept it until it expires.
+6. Deleting an apartment removes its records (tickets, billing and apartment documents, inspections, applications) but leaves their files in `uploads/`.

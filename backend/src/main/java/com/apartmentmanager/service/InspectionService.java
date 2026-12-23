@@ -26,6 +26,9 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class InspectionService {
 
+    /** The statuses a protocol row may have (the status columns of the PDF). A row may also have none yet. */
+    private static final Set<String> ROW_STATUSES = Set.of("new", "normal", "defect", "missing");
+
     private final InspectionRepository inspectionRepository;
     private final InspectionSectionRepository sectionRepository;
     private final InspectionRowRepository rowRepository;
@@ -43,6 +46,7 @@ public class InspectionService {
         inspection.setApartment(apartment);
         inspection.setCreatedAt(LocalDateTime.now());
         inspection.setUpdatedAt(LocalDateTime.now());
+        checkSections(inspection.getSections());
         if (inspection.getSections() != null) {
             for (int i = 0; i < inspection.getSections().size(); i++) {
                 InspectionSection s = inspection.getSections().get(i);
@@ -70,6 +74,7 @@ public class InspectionService {
 
     @Transactional
     public Inspection update(Long id, Inspection update) {
+        checkSections(update.getSections());
         Inspection existing = getById(id);
         if (update.getDocumentType() != null) existing.setDocumentType(update.getDocumentType());
         if (update.getDate() != null) existing.setDate(update.getDate());
@@ -167,6 +172,7 @@ public class InspectionService {
 
     @Transactional
     public InspectionSection addSection(Long inspectionId, InspectionSection section) {
+        checkRows(section.getRows());
         Inspection inspection = getById(inspectionId);
         List<InspectionSection> existing = sectionRepository.findByInspectionIdOrderBySortOrder(inspectionId);
         section.setSortOrder(existing.size());
@@ -176,6 +182,7 @@ public class InspectionService {
 
     @Transactional
     public InspectionSection updateSection(Long sectionId, InspectionSection update) {
+        checkRows(update.getRows());
         InspectionSection section = sectionRepository.findById(sectionId).orElseThrow();
         if (update.getTitle() != null) section.setTitle(update.getTitle());
         if (update.getRows() != null) {
@@ -197,6 +204,7 @@ public class InspectionService {
 
     @Transactional
     public InspectionRow addRow(Long sectionId, InspectionRow row) {
+        checkStatus(row);
         InspectionSection section = sectionRepository.findById(sectionId).orElseThrow();
         List<InspectionRow> existing = rowRepository.findBySectionIdOrderBySortOrder(sectionId);
         row.setSortOrder(existing.size());
@@ -206,6 +214,7 @@ public class InspectionService {
 
     @Transactional
     public InspectionRow updateRow(Long rowId, InspectionRow update) {
+        checkStatus(update);
         InspectionRow row = rowRepository.findById(rowId).orElseThrow();
         if (update.getDetail() != null) row.setDetail(update.getDetail());
         if (update.getText() != null) row.setText(update.getText());
@@ -222,6 +231,21 @@ public class InspectionService {
     @Transactional
     public void delete(Long id) {
         inspectionRepository.deleteById(id);
+    }
+
+    private static void checkSections(List<InspectionSection> sections) {
+        if (sections != null) sections.forEach(section -> checkRows(section.getRows()));
+    }
+
+    private static void checkRows(List<InspectionRow> rows) {
+        if (rows != null) rows.forEach(InspectionService::checkStatus);
+    }
+
+    private static void checkStatus(InspectionRow row) {
+        String status = row.getStatus();
+        if (status != null && !status.isEmpty() && !ROW_STATUSES.contains(status)) {
+            throw new InvalidInputException("Unknown row status");
+        }
     }
 
     /** Renders the protocol PDF, stores it with the apartment's documents and links it to the inspection. */

@@ -1,4 +1,5 @@
 {
+  "inputRefused": "Nicht gespeichert: Ein Wert ist nicht zulässig.",
   "appTitle": "Wohnungsmanager",
   "loading": "Laden...",
   "logout": "Abmelden",
@@ -280,6 +281,8 @@
   },
 
   "paidBills": {
+    "convertedTooltip": "Verschiedene Währungen zum {{source}}-Kurs vom {{date}} in EUR umgerechnet",
+    "invalidAmount": "Betrag oder Währung nicht akzeptiert",
     "title": "Rechnungen / Zahlungsnachweis",
     "uploadProof": "+ Hochladen",
     "uploading": "Hochladen...",
@@ -359,6 +362,8 @@
   },
 
   "application": {
+    "requiredName": "Bitte geben Sie Ihren Vor- oder Nachnamen an",
+    "invalidEmail": "Bitte geben Sie eine gültige E-Mail-Adresse an",
     "yes": "Ja",
     "requiredFile": "Bitte laden Sie ein Dokument hoch",
     "pdfOnly": "Nur PDF-Dateien sind erlaubt",

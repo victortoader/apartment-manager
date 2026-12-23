@@ -1,4 +1,5 @@
 {
+  "inputRefused": "Non salvato: un valore non è consentito.",
   "appTitle": "Gestore Appartamenti",
   "loading": "Caricamento...",
   "logout": "Disconnetti",
@@ -280,6 +281,8 @@
   },
 
   "paidBills": {
+    "convertedTooltip": "Valute diverse convertite in EUR al cambio {{source}} del {{date}}",
+    "invalidAmount": "Importo o valuta non accettati",
     "title": "Bollette / Prova di pagamento",
     "uploadProof": "+ Carica",
     "uploading": "Caricamento...",
@@ -359,6 +362,8 @@
   },
 
   "application": {
+    "requiredName": "Inserisca il nome o il cognome",
+    "invalidEmail": "Inserisca un indirizzo e-mail valido",
     "yes": "Sì",
     "requiredFile": "Carica un documento",
     "pdfOnly": "Sono consentiti solo file PDF",

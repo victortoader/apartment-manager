@@ -3,6 +3,9 @@ import { useTranslation } from 'react-i18next';
 
 const API = process.env.REACT_APP_API_URL || '';
 
+// The same check as the backend (ApplicationController): something@domain.tld, no spaces.
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 const SECTIONS = [
   { key: 'property', labelKey: 'application.section.property' },
   { key: 'mainApplicant', labelKey: 'application.section.mainApplicant' },
@@ -134,13 +137,24 @@ function ApplyModal({ apartment, onClose, onSuccess }) {
       setError(t('application.pdfOnly'));
       return;
     }
+    const valueOf = (name) => (formValues[name] || '').trim();
+    const applicantName = [valueOf('Mietinteressent/in Vorname'), valueOf('Mietinteressent/in Familienname')].filter(Boolean).join(' ');
+    if (!applicantName) {
+      setError(t('application.requiredName'));
+      return;
+    }
+    const applicantEmail = valueOf('Mietinteressent/in E-Mail');
+    if (!EMAIL_PATTERN.test(applicantEmail)) {
+      setError(t('application.invalidEmail'));
+      return;
+    }
     setUploading(true);
     setError('');
     const formData = new FormData();
     formData.append('apartmentId', apartment.id);
-    formData.append('applicantName', formValues['Mietinteressent/in Vorname'] || '' + ' ' + (formValues['Mietinteressent/in Familienname'] || ''));
-    formData.append('applicantEmail', formValues['Mietinteressent/in E-Mail'] || '');
-    formData.append('applicantPhone', formValues['Mietinteressent/in Mobiltelefon'] || formValues['Mietinteressent/in Telefon Privat'] || '');
+    formData.append('applicantName', applicantName);
+    formData.append('applicantEmail', applicantEmail);
+    formData.append('applicantPhone', valueOf('Mietinteressent/in Mobiltelefon') || valueOf('Mietinteressent/in Telefon Privat'));
     formData.append('formData', JSON.stringify(formValues));
     files.forEach(f => formData.append('files', f));
     try {

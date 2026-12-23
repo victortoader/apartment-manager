@@ -123,6 +123,8 @@ function Tickets() {
     });
     if (res.ok) {
       fetchTickets();
+    } else if (res.status === 400) {
+      alert(t('inputRefused'));
     }
   };
 

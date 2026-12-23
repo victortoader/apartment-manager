@@ -68,23 +68,31 @@ public class BillPaymentService {
         CompletableFuture.runAsync(() -> {
             try {
                 BillExtractionService.ExtractionResult result = extractionService.analyze(filePathRef, billRef.getContentType());
-                applyResult(billRef, result);
-                billPaymentRepository.save(billRef);
-                log.info("Extraction for bill #{}: type={} amount={} {} confidence={}", billRef.getId(), billRef.getDocumentType(), result.getAmount(), result.getCurrency(), result.getConfidence());
+                // Read the row again: the user may have corrected or deleted it while the model was reading.
+                billPaymentRepository.findById(billRef.getId()).ifPresent(current -> {
+                    applyResult(current, result);
+                    billPaymentRepository.save(current);
+                    log.info("Extraction for bill #{}: type={} amount={} {} confidence={}", current.getId(), current.getDocumentType(), result.getAmount(), result.getCurrency(), result.getConfidence());
+                });
             } catch (Exception e) {
                 log.warn("Auto-OCR failed for bill #{}", billRef.getId(), e);
-                billRef.setOcrFailed(true);
-                billPaymentRepository.save(billRef);
+                markOcrFailed(billRef.getId());
             }
         }, ocrExecutor).orTimeout(OCR_TIMEOUT_MINUTES, TimeUnit.MINUTES)
           .exceptionally(ex -> {
               log.warn("Auto-OCR timed out for bill #{} after {} minutes", billRef.getId(), OCR_TIMEOUT_MINUTES);
-              billRef.setOcrFailed(true);
-              billPaymentRepository.save(billRef);
+              markOcrFailed(billRef.getId());
               return null;
           });
 
         return bill;
+    }
+
+    private void markOcrFailed(Long id) {
+        billPaymentRepository.findById(id).ifPresent(current -> {
+            current.setOcrFailed(true);
+            billPaymentRepository.save(current);
+        });
     }
 
     public BillPayment findById(Long id) {
@@ -126,16 +134,19 @@ public class BillPaymentService {
         }
 
         BillExtractionService.ExtractionResult result = extractionService.analyze(filePath, bill.getContentType());
-        applyResult(bill, result);
+        BillPayment current = findById(id); // again, for a correction made while the model was reading
+        applyResult(current, result);
 
-        return billPaymentRepository.save(bill);
+        return billPaymentRepository.save(current);
     }
 
-    /** Stores the extracted amount. The detected type only replaces the current one while the user has not confirmed it. */
+    /** Stores what was extracted. An amount corrected by hand and a document type confirmed by the user are kept. */
     private void applyResult(BillPayment bill, BillExtractionService.ExtractionResult result) {
-        bill.setExtractedAmount(result.getAmount());
-        bill.setExtractedCurrency(result.getCurrency());
-        bill.setOcrConfidence(result.getConfidence());
+        if (!Boolean.TRUE.equals(bill.getAmountConfirmed())) {
+            bill.setExtractedAmount(result.getAmount());
+            bill.setExtractedCurrency(result.getCurrency());
+            bill.setOcrConfidence(result.getConfidence());
+        }
         bill.setOcrFailed(false);
         // The bill type (Maintenance, Electricity, TV/Internet, Other) is detected too, but never replaces one that is already set.
         if (result.getBillType() != null && (bill.getBillType() == null || BillExtractionService.OTHER_BILL_TYPE.equals(bill.getBillType()))) {
@@ -163,6 +174,7 @@ public class BillPaymentService {
                 .orElseThrow(() -> new RuntimeException("Bill payment not found"));
         bill.setExtractedAmount(amount);
         if (currency != null) bill.setExtractedCurrency(currency);
+        bill.setAmountConfirmed(amount != null); // removing the amount lets the next analysis fill it again
         return billPaymentRepository.save(bill);
     }
 }

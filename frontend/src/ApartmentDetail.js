@@ -167,11 +167,12 @@ function ApartmentDetail() {
     const formData = new FormData();
     formData.append('file', file);
     formData.append('documentType', selectedDocType);
-    await fetch(`${API}/api/apartments/${id}/protocols`, {
+    const res = await fetch(`${API}/api/apartments/${id}/protocols`, {
       method: 'POST',
       headers: authHeader(),
       body: formData
     });
+    if (res.status === 400) alert(t('inputRefused'));
     setUploading(false);
     fetchProtocols();
   };

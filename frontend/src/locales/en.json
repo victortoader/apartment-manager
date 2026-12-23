@@ -1,4 +1,5 @@
 {
+  "inputRefused": "Not saved: a value is not allowed.",
   "appTitle": "Apartment Manager",
   "loading": "Loading...",
   "logout": "Logout",
@@ -200,6 +201,8 @@
   },
 
   "application": {
+    "requiredName": "Please enter your first or last name",
+    "invalidEmail": "Please enter a valid email address",
     "yes": "Yes",
     "requiredFile": "Please upload a document",
     "pdfOnly": "Only PDF files are allowed",
@@ -430,6 +433,8 @@
   },
 
   "paidBills": {
+    "convertedTooltip": "Different currencies converted to EUR at the {{source}} rate of {{date}}",
+    "invalidAmount": "Amount or currency not accepted",
     "title": "Bills / Proof of Payment",
     "uploadProof": "+ Upload",
     "uploading": "Uploading...",
