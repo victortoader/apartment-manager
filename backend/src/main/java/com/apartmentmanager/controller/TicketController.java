@@ -111,7 +111,7 @@ public class TicketController {
         Ticket ticket = ticketService.findById(id);
 
         if (user.getRole() == Role.TENANT) {
-            if (ticket.getCreatedBy() == null || !ticket.getCreatedBy().getId().equals(user.getId())) {
+            if (!isOpenTo(user, ticket)) {
                 return ResponseEntity.status(403).body(Map.of("error", "Access denied"));
             }
         } else {
@@ -126,7 +126,11 @@ public class TicketController {
     @PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public ResponseEntity<?> updateTicketStatus(@PathVariable Long id,
                                                 @RequestBody Map<String, String> body) {
-        TicketStatus status = TicketStatus.valueOf(body.get("status"));
+        String requested = body.get("status");
+        if (requested == null || java.util.Arrays.stream(TicketStatus.values()).noneMatch(s -> s.name().equals(requested))) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Unknown ticket status"));
+        }
+        TicketStatus status = TicketStatus.valueOf(requested);
         Ticket ticket = ticketService.updateStatus(id, status);
         return ResponseEntity.ok(ticket);
     }
@@ -140,7 +144,7 @@ public class TicketController {
         Ticket ticket = ticketService.findById(id);
 
         if (user.getRole() == Role.TENANT) {
-            if (ticket.getCreatedBy() == null || !ticket.getCreatedBy().getId().equals(user.getId())) {
+            if (!isOpenTo(user, ticket)) {
                 return ResponseEntity.status(403).body(Map.of("error", "Access denied"));
             }
             if (ticket.getPhotoPaths().size() >= 5) {
@@ -149,7 +153,7 @@ public class TicketController {
         }
 
         try {
-            String fileName = photoStorageService.store(file);
+            String fileName = photoStorageService.storeImage(file); // refuses anything that is not an image
             ticket.getPhotoPaths().add(fileName);
             ticketService.save(ticket);
             return ResponseEntity.ok(ticket);
@@ -167,7 +171,7 @@ public class TicketController {
 
         User user = userRepository.findByUsername(auth.getName()).orElseThrow();
         if (user.getRole() == Role.TENANT) {
-            if (ticket.getCreatedBy() == null || !ticket.getCreatedBy().getId().equals(user.getId())) {
+            if (!isOpenTo(user, ticket)) {
                 return ResponseEntity.status(403).body(Map.of("error", "Access denied"));
             }
         }
@@ -185,5 +189,12 @@ public class TicketController {
         } catch (Exception e) {
             return ResponseEntity.notFound().build();
         }
+    }
+
+    /** A tenant reaches a ticket they created, as long as its apartment is still their assigned apartment. */
+    private static boolean isOpenTo(User tenant, Ticket ticket) {
+        return ticket.getCreatedBy() != null && ticket.getCreatedBy().getId().equals(tenant.getId())
+                && tenant.getApartment() != null && ticket.getApartment() != null
+                && ticket.getApartment().getId().equals(tenant.getApartment().getId());
     }
 }

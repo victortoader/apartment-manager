@@ -22,7 +22,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/api")
@@ -32,6 +34,11 @@ public class BillPaymentController {
     private final BillPaymentService billPaymentService;
     private final ApartmentService apartmentService;
     private final UserRepository userRepository;
+
+    private static final Set<String> DOCUMENT_TYPES = Set.of("bill", "proof");
+    /** The bill types stored in bill_payments.bill_type; BillExtractionService.billTypeLabel gives the same values. */
+    private static final Set<String> BILL_TYPES = Set.of("Monthly Maintenance Fee", "Electricity Bill", "Internet Subscription", "Other Payments");
+    private static final Set<String> CURRENCIES = Set.of("EUR", "RON", "USD", "GBP", "CHF");
 
     @GetMapping("/apartments/{id}/bills")
     public ResponseEntity<List<BillPayment>> getBills(@PathVariable Long id, Authentication auth) {
@@ -49,7 +56,7 @@ public class BillPaymentController {
 
     @Audited(action = "BILL_UPLOADED", message = "Uploaded bill for apartment #{id} ({billType}): {file.originalFilename}")
     @PostMapping("/apartments/{id}/bills")
-    public ResponseEntity<BillPayment> uploadBill(@PathVariable Long id,
+    public ResponseEntity<?> uploadBill(@PathVariable Long id,
                                                     @RequestParam("file") MultipartFile file,
                                                     @RequestParam(value = "billType", defaultValue = "Other Payments") String billType,
                                                     @RequestParam(value = "documentType", required = false) String documentType,
@@ -62,6 +69,13 @@ public class BillPaymentController {
             }
         } else if (user.getRole() != com.apartmentmanager.model.Role.OWNER && user.getRole() != com.apartmentmanager.model.Role.ADMIN) {
             return ResponseEntity.status(403).build();
+        }
+
+        if (documentType != null && !documentType.isBlank() && !DOCUMENT_TYPES.contains(documentType)) {
+            return badRequest("documentType must be 'bill' or 'proof'");
+        }
+        if (!BILL_TYPES.contains(billType)) {
+            return badRequest("Unknown billType");
         }
 
         try {
@@ -143,7 +157,7 @@ public class BillPaymentController {
         }
 
         String documentType = body.get("documentType");
-        if (!"bill".equals(documentType) && !"proof".equals(documentType)) {
+        if (!DOCUMENT_TYPES.contains(documentType)) {
             return ResponseEntity.badRequest().body(Map.of("error", "documentType must be 'bill' or 'proof'"));
         }
         return ResponseEntity.ok(billPaymentService.updateDocumentType(id, documentType));
@@ -164,21 +178,33 @@ public class BillPaymentController {
         }
 
         Double amount = null;
-        if (body.containsKey("amount")) {
-            Object val = body.get("amount");
-            if (val instanceof Number n) {
-                amount = n.doubleValue();
+        Object amountValue = body.get("amount");
+        if (amountValue != null) {
+            if (!(amountValue instanceof Number n) || !Double.isFinite(n.doubleValue()) || n.doubleValue() < 0) {
+                return badRequest("amount must be a number of at least 0");
             }
+            amount = n.doubleValue();
         }
         String currency = null;
-        if (body.containsKey("currency")) {
-            Object val = body.get("currency");
-            if (val instanceof String s) {
-                currency = s;
+        Object currencyValue = body.get("currency");
+        if (currencyValue != null) {
+            if (!(currencyValue instanceof String s)) {
+                return badRequest("currency must be a text");
+            }
+            if (!s.isBlank()) {
+                currency = s.trim().toUpperCase(Locale.ROOT);
+                if (currency.equals("LEI") || currency.equals("LEU")) currency = "RON";
+                if (!CURRENCIES.contains(currency)) {
+                    return badRequest("currency must be one of EUR, RON, USD, GBP, CHF");
+                }
             }
         }
 
         BillPayment bill = billPaymentService.updateAmount(id, amount, currency);
         return ResponseEntity.ok(bill);
+    }
+
+    private static ResponseEntity<Map<String, String>> badRequest(String message) {
+        return ResponseEntity.badRequest().body(Map.of("error", message));
     }
 }

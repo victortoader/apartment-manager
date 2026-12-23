@@ -7,7 +7,7 @@ Frontend-specific context. Project-wide context (tech stack, roles, key files, i
 - Create React App (`react-scripts` 5.0.1), plain JavaScript. `typescript` is a devDependency but unused (no `.ts`/`.tsx`, no `tsconfig.json`).
 - No state library: React Context (`AuthContext`) + `useState`.
 - One global stylesheet, `src/App.css` (~3700 lines, no CSS modules).
-- Scripts: `start`, `build`, `test:e2e` (Playwright, `playwright.config.cjs`), `screenshots` (regenerates `docs/screenshots/` for the README from a seeded app, with fake bills). No lint or unit-test script.
+- Scripts: `start`, `build`, `test` (Jest, `src/*.test.js`), `test:e2e` (Playwright, `playwright.config.cjs`), `screenshots` (regenerates `docs/screenshots/` for the README from a seeded app, with fake bills). No lint script.
 
 ## Source layout
 
@@ -24,6 +24,7 @@ frontend/src/
 ├── PaymentHistory.js        # /apartments/:id/payments, every month of billing documents
 ├── PaidBills.js             # Billing documents, embedded in ApartmentDetail (latest month) and PaymentHistory (all)
 ├── billMatching.js          # Pairs a bill with the proof of the same amount (pure function)
+├── billBalance.js           # Month and overall totals, converting mixed currencies (pure function)
 ├── ManagePhotos.js          # Apartment photo upload/delete/set main
 ├── Tickets.js
 ├── InspectionForm.js        # Handover inspection (OWNER/ADMIN), uses SignaturePad
@@ -102,11 +103,11 @@ These only hide controls; the backend enforces access (see `backend/AGENTS.md`).
 
 - **ApartmentList:** fetches `/api/apartments`, `/api/apartments/summary`, `/api/tickets/unread`; for OWNER also application counts. Unread-tickets section shows for ADMIN only. Row photo is the first apartment photo, else `/placeholder.svg`. Row clicks use `stopPropagation` on inner buttons.
 - **ApartmentDetail:** apartment document kinds in the selector: `HANDOVER_PROTOCOL`, `BILLS`, `PHOTOS`, `OTHER` (a `BILLS` apartment document is not a billing document). Upload accepts `.pdf,.doc,.docx,.jpeg,.jpg,.png`.
-- **PaidBills:** props `{ apartmentId, showAll }`. Without `showAll` (apartment page) it shows only the newest month that has documents plus a "View all payments" link; with it (`PaymentHistory`) every month, newest first. The summary always covers all months. Bill types are stored as English strings ("Monthly Maintenance Fee", "Electricity Bill", "Internet Subscription", "Other Payments"), detected by the backend from the document content (no selector in the upload form) and mapped back to i18n keys (labels: Monthly Maintenance Costs, Electricity Bill, TV/Internet Subscription, Other Costs). Proofs of payment show no type label. Document type is `bill` or `proof`, detected by the backend (no selector in the upload form); the label is a button that flips it via `PUT /api/bills/{id}/type`, and a dashed label with "?" means the guess is unconfirmed. A bill and the proof with the same amount and currency are rendered together in a `.paid-bills-pair` box (matching is client-side, see `billMatching.js`). Balances in a currency other than EUR also show the EUR value in parentheses (`GET /api/exchange-rates`, BNR rate; the tooltip shows the rate and date). Grouped by month with key `` `${getFullYear()}-${getMonth()}` ``.
+- **PaidBills:** props `{ apartmentId, showAll }`. Without `showAll` (apartment page) it shows only the newest month that has documents plus a "View all payments" link; with it (`PaymentHistory`) every month, newest first. The summary always covers all months. Bill types are stored as English strings ("Monthly Maintenance Fee", "Electricity Bill", "Internet Subscription", "Other Payments"), detected by the backend from the document content (no selector in the upload form) and mapped back to i18n keys (labels: Monthly Maintenance Costs, Electricity Bill, TV/Internet Subscription, Other Costs). Proofs of payment show no type label. Document type is `bill` or `proof`, detected by the backend (no selector in the upload form); the label is a button that flips it via `PUT /api/bills/{id}/type`, and a dashed label with "?" means the guess is unconfirmed. A bill and the proof with the same amount and currency are rendered together in a `.paid-bills-pair` box (matching is client-side, see `billMatching.js`). Balances in a currency other than EUR also show the EUR value in parentheses (`GET /api/exchange-rates`, BNR rate; the tooltip shows the rate and date). Grouped by month with key `` `${getFullYear()}-${getMonth()}` ``. Totals come from `billBalance.js`: amounts of different currencies are never added; they are converted to EUR, or kept per currency when a rate is missing. A refused amount (400) keeps the editor open with `paidBills.invalidAmount`.
 - **Tickets:** OWNER/ADMIN load `GET /api/tickets`; TENANT loads `GET /api/apartments/:apartmentId/tickets`. Creating a ticket posts the JSON first, then uploads each photo. Status colors: NEW `#3b82f6`, IN_PROGRESS `#f59e0b`, DONE `#22c55e`, REJECTED `#ef4444`.
 - **UserManagement:** role badges `.role-owner`/`.role-admin`/`.role-tenant`; apartment assignment only for TENANT users; OWNER users have no delete button.
 - **AuditLog:** auto-refresh every 5s; timestamps may be ISO strings or Java `[y, M, d, h, m, s]` arrays (month 1-based); badge class by action name (`LOGIN*`, `*CREATED*`, `*UPDATED*`, `*DELETED*`, `*UPLOADED*`, `*ASSIGNED*`).
-- **Presentation:** carousel with thumbnails; save is two calls, `PUT /presentation` (`text/plain`) then `PUT /details` (JSON: price, description, status, availableFrom). Uses the `pres-*` CSS prefix.
+- **Presentation:** carousel with thumbnails; save is two calls, `PUT /presentation` (`text/plain`) then `PUT /details` (JSON: price, description, status, availableFrom). Uses the `pres-*` CSS prefix. A refused save (400) shows `t('inputRefused')` and stays in edit mode.
 
 ## CSS conventions
 

@@ -335,10 +335,6 @@ public class InspectionPdfService {
 
     private void drawSignatures(PDDocument doc, List<PDPage> pages, Inspection inspection, float cursorY, PdfLabels labels) throws IOException {
         List<Map<String, String>> sigs = parseSignatures(inspection);
-        if (sigs.isEmpty()) {
-            sigs.add(singletonMap("role", "Moving in tenant"));
-            sigs.add(singletonMap("role", "admin"));
-        }
 
         float halfContentWidth = CONTENT_WIDTH / 2;
         float blockHeight = 28 + SIGNATURE_HEIGHT + 12; // name line(s), the signature, and a gap before the next row

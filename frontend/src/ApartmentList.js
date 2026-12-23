@@ -141,6 +141,8 @@ function ApartmentList() {
       setShowForm(false);
       fetchApartments();
       fetchSummaries();
+    } else if (res.status === 400) {
+      alert(t('inputRefused'));
     }
   };
 
@@ -191,6 +193,9 @@ function ApartmentList() {
     });
     if (res.ok) {
       fetchApartments();
+    } else if (res.status === 400) {
+      alert(t('inputRefused'));
+      return; // keep the editor open
     }
     setEditingStatus(null);
     setStatusDraft({});

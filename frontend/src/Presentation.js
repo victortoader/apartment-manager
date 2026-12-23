@@ -44,7 +44,7 @@ function Presentation() {
       body: draft
     });
 
-    await fetch(`/api/apartments/${id}/details`, {
+    const res = await fetch(`/api/apartments/${id}/details`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json', ...headers },
       body: JSON.stringify({
@@ -54,6 +54,11 @@ function Presentation() {
         availableFrom: draftAvailableFrom || null
       })
     });
+    if (!res.ok) {
+      alert(t('inputRefused'));
+      setSaving(false);
+      return; // keep editing: the details were not stored
+    }
 
     setContent(draft);
     setApt({ ...apt, presentation: draft, price: draftPrice !== '' ? parseFloat(draftPrice) : apt.price, description: draftDescription, status: draftStatus, availableFrom: draftAvailableFrom || null });
