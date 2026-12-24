@@ -61,6 +61,8 @@ Backend internals (auth flow, authorization patterns, full API surface, file sto
 
 ## Key Frontend Files
 
+Before writing or reviewing frontend code, read the Conventions in `frontend/AGENTS.md` (React rules, lint gate, vendored Vercel rule sets).
+
 - `frontend/src/PaidBills.js` - Bill upload/view with document type selector, bill/proof labels (red/blue), per-month balance, summary section
 - `frontend/src/ApartmentDetail.js` - Single apartment view, PaidBills in left column, Contacts in right column
 - `frontend/src/ApartmentList.js` - Apartment dashboard with summary cards
