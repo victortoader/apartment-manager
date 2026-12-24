@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from './AuthContext';
 import ApartmentHeader from './ApartmentHeader';
 import PaidBills from './PaidBills';
+import type { Apartment } from './types';
 
 const API = import.meta.env.VITE_API_URL || '';
 
@@ -13,7 +14,7 @@ function PaymentHistory() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { authHeader } = useAuth();
-  const [apartment, setApartment] = useState(null);
+  const [apartment, setApartment] = useState<Apartment | null>(null);
 
   useEffect(() => {
     const load = async () => {
@@ -33,7 +34,7 @@ function PaymentHistory() {
     <div className="app">
       <ApartmentHeader apartment={apartment} backTo={`/apartments/${id}`} />
       <div className="payment-history">
-        <PaidBills apartmentId={id} showAll />
+        <PaidBills apartmentId={id as string} showAll />
       </div>
     </div>
   );

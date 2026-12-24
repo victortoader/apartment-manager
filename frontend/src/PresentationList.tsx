@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from './AuthContext';
 import ApplyModal from './ApplyModal';
+import type { Apartment } from './types';
 
 const API = import.meta.env.VITE_API_URL || '';
 
@@ -17,9 +18,9 @@ const LANGUAGES = [
 function PresentationList() {
   const { t, i18n } = useTranslation();
   const { user, logout } = useAuth();
-  const [apartments, setApartments] = useState([]);
+  const [apartments, setApartments] = useState<Apartment[]>([]);
   const [loading, setLoading] = useState(true);
-  const [applyApt, setApplyApt] = useState(null);
+  const [applyApt, setApplyApt] = useState<Apartment | null>(null);
 
   useEffect(() => {
     fetch(`${API}/api/apartments/presentation-list`)
@@ -31,16 +32,16 @@ function PresentationList() {
       .catch(() => setLoading(false));
   }, []);
 
-  const isAvailable = (apt) => apt.status === 'AVAILABLE_IMMEDIATELY' || apt.status === 'AVAILABLE_FROM';
+  const isAvailable = (apt: Apartment) => apt.status === 'AVAILABLE_IMMEDIATELY' || apt.status === 'AVAILABLE_FROM';
 
-  const statusLabel = (apt) => {
+  const statusLabel = (apt: Apartment) => {
     if (apt.status === 'RENTED') return t('presentationList.rented');
     if (apt.status === 'AVAILABLE_IMMEDIATELY') return t('presentationList.availableNow');
     if (apt.status === 'AVAILABLE_FROM' && apt.availableFrom) return t('presentationList.availableFrom') + ' ' + apt.availableFrom;
     return t('presentationList.availableNow');
   };
 
-  const statusClass = (apt) => {
+  const statusClass = (apt: Apartment) => {
     if (apt.status === 'RENTED') return 'status-rented';
     if (apt.status === 'AVAILABLE_IMMEDIATELY') return 'status-available';
     return 'status-available-from';

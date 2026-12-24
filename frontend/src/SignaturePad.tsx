@@ -1,13 +1,24 @@
 import React, { useRef, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
-function SignaturePad({ value, onChange, width = 320, height = 150 }) {
+interface SignaturePadProps {
+  /** PNG data URL of the signature, or '' when empty */
+  value: string;
+  onChange: (dataUrl: string) => void;
+  width?: number;
+  height?: number;
+}
+
+// The canvas is always mounted while the component is, so canvasRef.current is set in handlers and effects.
+function SignaturePad({ value, onChange, width = 320, height = 150 }: SignaturePadProps) {
   const { t } = useTranslation();
-  const canvasRef = useRef(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const drawingRef = useRef(false);
 
-  const getPos = (e) => {
-    const canvas = canvasRef.current;
+  const context = () => canvasRef.current!.getContext('2d')!;
+
+  const getPos = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current!;
     const rect = canvas.getBoundingClientRect();
     return {
       x: (e.clientX - rect.left) * (width / rect.width),
@@ -15,10 +26,10 @@ function SignaturePad({ value, onChange, width = 320, height = 150 }) {
     };
   };
 
-  const redraw = useCallback((dataUrl) => {
+  const redraw = useCallback((dataUrl: string) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d')!;
     ctx.clearRect(0, 0, width, height);
     if (!dataUrl) return;
     const img = new Image();
@@ -27,8 +38,8 @@ function SignaturePad({ value, onChange, width = 320, height = 150 }) {
   }, [width, height]);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext('2d');
+    const canvas = canvasRef.current!;
+    const ctx = canvas.getContext('2d')!;
     const ratio = window.devicePixelRatio || 1;
     canvas.width = width * ratio;
     canvas.height = height * ratio;
@@ -38,12 +49,12 @@ function SignaturePad({ value, onChange, width = 320, height = 150 }) {
     redraw(value);
   }, [width, height, value, redraw]);
 
-  const strokeStart = (e) => {
+  const strokeStart = (e: React.PointerEvent<HTMLCanvasElement>) => {
     e.preventDefault();
     e.stopPropagation();
-    e.target.setPointerCapture && e.target.setPointerCapture(e.pointerId);
+    e.currentTarget.setPointerCapture && e.currentTarget.setPointerCapture(e.pointerId);
     drawingRef.current = true;
-    const ctx = canvasRef.current.getContext('2d');
+    const ctx = context();
     const pos = getPos(e);
     ctx.lineWidth = 2;
     ctx.lineCap = 'round';
@@ -53,26 +64,26 @@ function SignaturePad({ value, onChange, width = 320, height = 150 }) {
     ctx.moveTo(pos.x, pos.y);
   };
 
-  const strokeMove = (e) => {
+  const strokeMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!drawingRef.current) return;
     e.preventDefault();
     e.stopPropagation();
-    const ctx = canvasRef.current.getContext('2d');
+    const ctx = context();
     const pos = getPos(e);
     ctx.lineTo(pos.x, pos.y);
     ctx.stroke();
   };
 
-  const strokeEnd = (e) => {
+  const strokeEnd = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!drawingRef.current) return;
     e.preventDefault();
     e.stopPropagation();
     drawingRef.current = false;
-    onChange(canvasRef.current.toDataURL('image/png'));
+    onChange(canvasRef.current!.toDataURL('image/png'));
   };
 
   const clear = () => {
-    const ctx = canvasRef.current.getContext('2d');
+    const ctx = context();
     ctx.clearRect(0, 0, width, height);
     onChange('');
   };

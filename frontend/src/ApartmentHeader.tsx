@@ -2,9 +2,15 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from './AuthContext';
+import type { Apartment } from './types';
+
+interface ApartmentHeaderProps {
+  apartment: Apartment;
+  backTo?: string;
+}
 
 // The white bar at the top of the apartment pages: back, apartment name, presentation, new inspection.
-function ApartmentHeader({ apartment, backTo = '/' }) {
+function ApartmentHeader({ apartment, backTo = '/' }: ApartmentHeaderProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { user } = useAuth();

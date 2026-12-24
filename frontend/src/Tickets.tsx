@@ -4,6 +4,7 @@ import { useAuth } from './AuthContext';
 import { useSearchParams } from 'react-router-dom';
 import { prepareImage } from './imageUtils';
 import { AuthImageButton } from './authFiles';
+import type { Ticket, TicketStatus } from './types';
 
 const API = import.meta.env.VITE_API_URL || '';
 
@@ -37,12 +38,12 @@ function Tickets() {
   const { user, authHeader, fetchUnreadCount } = useAuth();
   const [searchParams] = useSearchParams();
   const filterApartmentId = searchParams.get('apartmentId');
-  const [tickets, setTickets] = useState([]);
+  const [tickets, setTickets] = useState<Ticket[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ title: '', description: '' });
-  const [selectedFiles, setSelectedFiles] = useState([]);
-  const fileInputRef = useRef(null);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const isAdminOrOwner = user?.role === 'OWNER' || user?.role === 'ADMIN';
   const isTenant = user?.role === 'TENANT';
 
@@ -58,7 +59,7 @@ function Tickets() {
     } else if (isAdminOrOwner) {
       url = `${API}/api/tickets`;
     } else {
-      url = `${API}/api/apartments/${user.apartmentId}/tickets`;
+      url = `${API}/api/apartments/${user?.apartmentId}/tickets`;
     }
 
     const res = await fetch(url, { headers: authHeader() });
@@ -70,17 +71,17 @@ function Tickets() {
     if (isAdminOrOwner) fetchUnreadCount();
   };
 
-  const handleCreateTicket = async (e) => {
+  const handleCreateTicket = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    const res = await fetch(`${API}/api/apartments/${user.apartmentId}/tickets`, {
+    const res = await fetch(`${API}/api/apartments/${user?.apartmentId}/tickets`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...authHeader() },
       body: JSON.stringify(form)
     });
 
     if (res.ok) {
-      const ticket = await res.json();
+      const ticket: Ticket = await res.json();
 
       for (const file of selectedFiles) {
         const formData = new FormData();
@@ -105,7 +106,7 @@ function Tickets() {
     fetchTickets();
   };
 
-  const handlePhotoUpload = async (ticketId, file) => {
+  const handlePhotoUpload = async (ticketId: number, file: File | undefined) => {
     if (!file) return;
     const formData = new FormData();
     let prepared;
@@ -128,7 +129,7 @@ function Tickets() {
     }
   };
 
-  const handleStatusChange = async (ticketId, newStatus) => {
+  const handleStatusChange = async (ticketId: number, newStatus: TicketStatus) => {
     await fetch(`${API}/api/tickets/${ticketId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json', ...authHeader() },
@@ -137,13 +138,13 @@ function Tickets() {
     fetchTickets();
   };
 
-  const canAddPhoto = (ticket) => {
+  const canAddPhoto = (ticket: Ticket) => {
     if (isAdminOrOwner) return true;
-    if (isTenant && ticket.createdBy && ticket.createdBy.id === user.id) return true;
+    if (isTenant && ticket.createdBy && ticket.createdBy.id === user?.id) return true;
     return false;
   };
 
-  const statusColor = (status) => {
+  const statusColor = (status: TicketStatus) => {
     switch (status) {
       case 'NEW': return '#3b82f6';
       case 'IN_PROGRESS': return '#f59e0b';
@@ -153,7 +154,7 @@ function Tickets() {
     }
   };
 
-  const statusLabel = (status) => {
+  const statusLabel = (status: TicketStatus) => {
     switch (status) {
       case 'NEW': return t('tickets.status.NEW');
       case 'IN_PROGRESS': return t('tickets.status.IN_PROGRESS');
@@ -182,9 +183,9 @@ function Tickets() {
       <header>
         <h1>{t('tickets.title')}{filterApartmentId ? ` — ${t('tickets.apartmentLabel')} ${filterApartmentId}` : ''}</h1>
         <div className="header-right">
-          <span className="header-user">{user.username} ({user.role})</span>
+          <span className="header-user">{user?.username} ({user?.role})</span>
           <LanguageSwitcher />
-          {isTenant && user.apartmentId && (
+          {isTenant && user?.apartmentId && (
             <button className="btn-primary" onClick={() => setShowForm(!showForm)}>
               {showForm ? t('cancel') : t('tickets.newTicket')}
             </button>
@@ -219,7 +220,7 @@ function Tickets() {
                 ref={fileInputRef}
                 onChange={(e) => {
                   const remaining = 5 - selectedFiles.length;
-                  const newFiles = [...e.target.files].slice(0, remaining);
+                  const newFiles = Array.from(e.target.files ?? []).slice(0, remaining);
                   setSelectedFiles([...selectedFiles, ...newFiles]);
                 }}
               />
@@ -296,7 +297,7 @@ function Tickets() {
                       type="file"
                       accept="image/*"
                       hidden
-                      onChange={(e) => handlePhotoUpload(ticket.id, e.target.files[0])}
+                      onChange={(e) => handlePhotoUpload(ticket.id, e.target.files?.[0])}
                     />
                   </label>
                 )}

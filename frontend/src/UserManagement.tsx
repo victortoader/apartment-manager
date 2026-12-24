@@ -1,6 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from './AuthContext';
+import type { Apartment, Role, User } from './types';
+
+interface NewUserForm {
+  username: string;
+  password: string;
+  email: string;
+  role: Role;
+}
 
 const API = import.meta.env.VITE_API_URL || '';
 
@@ -32,11 +40,11 @@ function LanguageSwitcher() {
 function UserManagement() {
   const { t } = useTranslation();
   const { user, logout, authHeader } = useAuth();
-  const [users, setUsers] = useState([]);
-  const [apartments, setApartments] = useState([]);
-  const [form, setForm] = useState({ username: '', password: '', email: '', role: 'TENANT' });
+  const [users, setUsers] = useState<User[]>([]);
+  const [apartments, setApartments] = useState<Apartment[]>([]);
+  const [form, setForm] = useState<NewUserForm>({ username: '', password: '', email: '', role: 'TENANT' });
   const [error, setError] = useState('');
-  const [editingEmailId, setEditingEmailId] = useState(null);
+  const [editingEmailId, setEditingEmailId] = useState<number | null>(null);
   const [emailDraft, setEmailDraft] = useState('');
 
   useEffect(() => {
@@ -58,7 +66,7 @@ function UserManagement() {
     }
   };
 
-  const handleCreate = async (e) => {
+  const handleCreate = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError('');
     const res = await fetch(`${API}/api/users`, {
@@ -75,7 +83,7 @@ function UserManagement() {
     }
   };
 
-  const handleAssign = async (userId, apartmentId) => {
+  const handleAssign = async (userId: number, apartmentId: string) => {
     if (!apartmentId) return;
     await fetch(`${API}/api/users/${userId}/apartment`, {
       method: 'PUT',
@@ -85,7 +93,7 @@ function UserManagement() {
     fetchUsers();
   };
 
-  const handleDelete = async (userId) => {
+  const handleDelete = async (userId: number) => {
     if (window.confirm(t('userManagement.deleteConfirm'))) {
       await fetch(`${API}/api/users/${userId}`, {
         method: 'DELETE',
@@ -95,12 +103,12 @@ function UserManagement() {
     }
   };
 
-  const startEmailEdit = (u) => {
+  const startEmailEdit = (u: User) => {
     setEditingEmailId(u.id);
     setEmailDraft(u.email || '');
   };
 
-  const saveEmail = async (userId) => {
+  const saveEmail = async (userId: number) => {
     const res = await fetch(`${API}/api/users/${userId}/email`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json', ...authHeader() },
@@ -115,7 +123,7 @@ function UserManagement() {
     }
   };
 
-  const roleBadge = (role) => {
+  const roleBadge = (role: Role) => {
     const cls = role === 'OWNER' ? 'role-owner' : role === 'ADMIN' ? 'role-admin' : 'role-tenant';
     return <span className={`role-badge ${cls}`}>{role}</span>;
   };
@@ -125,7 +133,7 @@ function UserManagement() {
       <header>
         <h1>{t('userManagement.title')}</h1>
         <div className="header-right">
-          <span className="header-user">{user.username} ({user.role})</span>
+          <span className="header-user">{user?.username} ({user?.role})</span>
           <LanguageSwitcher />
           <a href="/" className="btn-back">{t('header.apartments')}</a>
           <button className="btn-back" onClick={logout}>{t('logout')}</button>
@@ -155,7 +163,7 @@ function UserManagement() {
             onChange={(e) => setForm({ ...form, email: e.target.value })}
             required
           />
-          <select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
+          <select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as Role })}>
             <option value="OWNER">{t('userManagement.owner')}</option>
             <option value="ADMIN">{t('userManagement.admin')}</option>
             <option value="TENANT">{t('userManagement.tenant')}</option>

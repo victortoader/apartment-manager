@@ -4,6 +4,13 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from './AuthContext';
 import SignaturePad from './SignaturePad';
 import { prepareImage } from './imageUtils';
+import type {
+  Apartment, ApartmentDocument, Inspection, InspectionRow, InspectionRowPhoto, InspectionSignature
+} from './types';
+
+type GeneratedProtocol = Pick<ApartmentDocument, 'id' | 'fileName' | 'originalName'>;
+// A removed last signature leaves an empty placeholder ({}), so stored entries can be partial.
+type StoredSignature = Partial<InspectionSignature>;
 
 const API = import.meta.env.VITE_API_URL || '';
 
@@ -28,7 +35,7 @@ function InspectionFormContent() {
   const today = new Date().toISOString().slice(0, 10);
   const now = new Date().toTimeString().slice(0, 5);
 
-  const [inspection, setInspection] = useState({
+  const [inspection, setInspection] = useState<Inspection>({
     documentType: 'Übergabeprotokoll',
     date: today,
     time: now,
@@ -55,18 +62,17 @@ function InspectionFormContent() {
     sections: []
   });
 
-  const [generatedProtocol, setGeneratedProtocol] = useState(null);
+  const [generatedProtocol, setGeneratedProtocol] = useState<GeneratedProtocol | null>(null);
   const [generating, setGenerating] = useState(false);
   const [saving, setSaving] = useState(false);
   const [downloadingPhotos, setDownloadingPhotos] = useState(false);
-  const [editId, setEditId] = useState(null);
+  const [editId, setEditId] = useState<number | null>(null);
   const [confText, setConfText] = useState('');
   const mountedRef = useRef(true);
-  const doSaveRef = useRef(null);
 
   useEffect(() => { return () => { mountedRef.current = false; }; }, []);
 
-  const doSave = useCallback(async () => {
+  const doSave = useCallback(async (): Promise<Inspection | null> => {
     if (!id) return null;
     const body = { ...inspection };
     body.confirmationsJson = JSON.stringify(
@@ -82,8 +88,8 @@ function InspectionFormContent() {
       body: JSON.stringify(body)
     });
     if (res.ok) {
-      const saved = await res.json();
-      if (!editId) setEditId(saved.id);
+      const saved: Inspection = await res.json();
+      if (!editId) setEditId(saved.id ?? null);
       setInspection(prev => ({
         ...prev,
         sections: (prev.sections || []).map((s, si) => {
@@ -104,6 +110,7 @@ function InspectionFormContent() {
     return null;
   }, [id, editId, inspection, confText, authHeader]);
 
+  const doSaveRef = useRef(doSave);
   doSaveRef.current = doSave;
 
   useEffect(() => {
@@ -113,7 +120,7 @@ function InspectionFormContent() {
     if (id && !inspectionId) {
       fetch(`${API}/api/apartments/${id}`, { headers: authHeader() })
         .then(r => r.json())
-        .then(apt => {
+        .then((apt: Apartment) => {
           setInspection(prev => ({
             ...prev,
             property: apt.title || prev.property,
@@ -125,16 +132,16 @@ function InspectionFormContent() {
     }
   }, [id, inspectionId]);
 
-  const loadInspection = async (iid) => {
+  const loadInspection = async (iid: string) => {
     const res = await fetch(`${API}/api/inspections/${iid}`, { headers: authHeader() });
     if (res.ok) {
-      const data = await res.json();
+      const data: Inspection = await res.json();
       setInspection(data);
-      setEditId(data.id);
+      setEditId(data.id ?? null);
       if (data.generatedProtocolId) {
         // The generated PDF is one of the apartment's documents; find it by id.
         fetch(`${API}/api/apartments/${id}/protocols`, { headers: authHeader() })
-          .then(r => r.ok ? r.json() : [])
+          .then((r): Promise<ApartmentDocument[]> => r.ok ? r.json() : Promise.resolve([]))
           .then(protocols => {
             const p = protocols.find(doc => doc.id === data.generatedProtocolId);
             if (p) setGeneratedProtocol({ id: p.id, fileName: p.fileName, originalName: p.originalName });
@@ -144,7 +151,7 @@ function InspectionFormContent() {
     }
   };
 
-  const handleChange = (field, value) => {
+  const handleChange = <K extends keyof Inspection>(field: K, value: Inspection[K]) => {
     setInspection(prev => ({ ...prev, [field]: value }));
   };
 
@@ -155,7 +162,7 @@ function InspectionFormContent() {
     }));
   };
 
-  const updateSection = (idx, field, value) => {
+  const updateSection = (idx: number, field: 'title', value: string) => {
     setInspection(prev => {
       const sections = [...prev.sections];
       sections[idx] = { ...sections[idx], [field]: value };
@@ -163,14 +170,14 @@ function InspectionFormContent() {
     });
   };
 
-  const removeSection = (idx) => {
+  const removeSection = (idx: number) => {
     setInspection(prev => ({
       ...prev,
       sections: prev.sections.filter((_, i) => i !== idx)
     }));
   };
 
-  const addRow = (secIdx) => {
+  const addRow = (secIdx: number) => {
     setInspection(prev => {
       const sections = [...prev.sections];
       sections[secIdx] = { ...sections[secIdx], rows: [...sections[secIdx].rows, { id: null, detail: '', text: '', status: '', costShare: '', photos: [] }] };
@@ -178,7 +185,7 @@ function InspectionFormContent() {
     });
   };
 
-  const updateRow = (secIdx, rowIdx, field, value) => {
+  const updateRow = <K extends keyof InspectionRow>(secIdx: number, rowIdx: number, field: K, value: InspectionRow[K]) => {
     setInspection(prev => {
       const sections = [...prev.sections];
       const rows = [...sections[secIdx].rows];
@@ -188,7 +195,7 @@ function InspectionFormContent() {
     });
   };
 
-  const removeRow = (secIdx, rowIdx) => {
+  const removeRow = (secIdx: number, rowIdx: number) => {
     setInspection(prev => {
       const sections = [...prev.sections];
       sections[secIdx] = { ...sections[secIdx], rows: sections[secIdx].rows.filter((_, i) => i !== rowIdx) };
@@ -196,7 +203,7 @@ function InspectionFormContent() {
     });
   };
 
-  const uploadPhoto = async (secIdx, rowIdx, file) => {
+  const uploadPhoto = async (secIdx: number, rowIdx: number, file: File) => {
     const row = inspection.sections?.[secIdx]?.rows?.[rowIdx];
     if (!row) return;
     let rowId = row.id;
@@ -221,7 +228,7 @@ function InspectionFormContent() {
       body: formData
     });
     if (res.ok) {
-      const photo = await res.json();
+      const photo: InspectionRowPhoto = await res.json();
       setInspection(prev => {
         const sections = [...prev.sections];
         if (sections[secIdx]?.rows?.[rowIdx]) {
@@ -234,7 +241,7 @@ function InspectionFormContent() {
     }
   };
 
-  const removePhoto = async (secIdx, rowIdx, photo) => {
+  const removePhoto = async (secIdx: number, rowIdx: number, photo: InspectionRowPhoto) => {
     if (photo.id) {
       await fetch(`${API}/api/inspections/photos/${photo.id}`, {
         method: 'DELETE',
@@ -263,7 +270,7 @@ function InspectionFormContent() {
     try {
       const saved = await doSaveRef.current();
       if (!saved) { alert(t('inspection.saveFailed')); return; }
-      const labels = {};
+      const labels: Record<string, string> = {};
       for (const k of PDF_LABEL_KEYS) labels[k] = t(`inspection.pdf.${k}`);
       const res = await fetch(`${API}/api/inspections/${editId}/generate`, {
         method: 'POST',
@@ -271,7 +278,7 @@ function InspectionFormContent() {
         body: JSON.stringify(labels)
       });
       if (res.ok) {
-        const protocol = await res.json();
+        const protocol: ApartmentDocument = await res.json();
         setGeneratedProtocol(protocol);
         alert(t('inspection.generated'));
       } else {
@@ -317,7 +324,7 @@ function InspectionFormContent() {
 
   const signaturesComplete = () => {
     try {
-      const sigs = JSON.parse(inspection.signaturesJson || '[]');
+      const sigs: StoredSignature[] = JSON.parse(inspection.signaturesJson || '[]');
       return sigs.length > 0 && sigs.every(s => !!(s.signature && s.signature.startsWith('data:image/')));
     } catch {
       return false;
@@ -418,11 +425,11 @@ function InspectionFormContent() {
                       />
                       <label className="btn-upload small" style={{ fontSize: 11 }}>
                         {t('inspection.photoCamera')}
-                        <input type="file" accept="image/*" capture="environment" hidden onChange={e => { if (e.target.files[0]) uploadPhoto(si, ri, e.target.files[0]); }} />
+                        <input type="file" accept="image/*" capture="environment" hidden onChange={e => { const file = e.target.files?.[0]; if (file) uploadPhoto(si, ri, file); }} />
                       </label>
                       <label className="btn-upload small" style={{ fontSize: 11 }}>
                         {t('inspection.photoGallery')}
-                        <input type="file" accept="image/*" hidden onChange={e => { if (e.target.files[0]) uploadPhoto(si, ri, e.target.files[0]); }} />
+                        <input type="file" accept="image/*" hidden onChange={e => { const file = e.target.files?.[0]; if (file) uploadPhoto(si, ri, file); }} />
                       </label>
                       <button className="btn-delete small" onClick={() => removeRow(si, ri)}>×</button>
                     </div>
@@ -460,7 +467,7 @@ function InspectionFormContent() {
         <section className="insp-section">
           <h2>{t('inspection.signatures')}</h2>
           {(() => {
-            let sigs;
+            let sigs: StoredSignature[];
             try { sigs = JSON.parse(inspection.signaturesJson || '[]'); } catch { sigs = []; }
             if (!sigs.length) sigs = [{ role: 'Moving in tenant', name: '', city: '', signature: '' }];
             return sigs.map((sig, si) => (
@@ -482,7 +489,7 @@ function InspectionFormContent() {
                   const copy = [...sigs]; copy[si] = { ...copy[si], city: e.target.value };
                   handleChange('signaturesJson', JSON.stringify(copy));
                 }} />
-                <SignaturePad value={sig.signature} onChange={dataUrl => {
+                <SignaturePad value={sig.signature ?? ''} onChange={dataUrl => {
                   const copy = [...sigs]; copy[si] = { ...copy[si], signature: dataUrl };
                   handleChange('signaturesJson', JSON.stringify(copy));
                 }} />
@@ -494,7 +501,7 @@ function InspectionFormContent() {
             ));
           })()}
           <button className="btn-upload small" onClick={() => {
-            let sigs;
+            let sigs: StoredSignature[];
             try { sigs = JSON.parse(inspection.signaturesJson || '[]'); } catch { sigs = []; }
             sigs.push({ role: 'Moving in tenant', name: '', city: '', signature: '' });
             handleChange('signaturesJson', JSON.stringify(sigs));

@@ -3,14 +3,19 @@ import heic2any from 'heic2any';
 const MAX_DIMENSION = 1920;
 const JPEG_QUALITY = 0.85;
 
-export function isHeic(file) {
+/** Thrown by prepareImage when an iPhone HEIC/HEIF photo can't be converted in the browser. */
+export class HeicConversionError extends Error {
+  readonly isHeicConversionError = true;
+}
+
+export function isHeic(file: Blob | null | undefined): boolean {
   const type = (file && (file.type || '').toLowerCase()) || '';
   if (type === 'image/heic' || type === 'image/heif') return true;
-  const name = (file && file.name || '').toLowerCase();
+  const name = ((file instanceof File && file.name) || '').toLowerCase();
   return name.endsWith('.heic') || name.endsWith('.heif');
 }
 
-async function loadImage(file) {
+async function loadImage(file: Blob): Promise<ImageBitmap | HTMLImageElement> {
   if ('createImageBitmap' in window) {
     try {
       return await createImageBitmap(file, { imageOrientation: 'from-image' });
@@ -33,10 +38,12 @@ async function loadImage(file) {
   });
 }
 
-export async function prepareImage(file) {
+export async function prepareImage(file: File): Promise<File>;
+export async function prepareImage(file: File | null | undefined): Promise<File | null>;
+export async function prepareImage(file: File | null | undefined): Promise<File | null> {
   if (!file) return null;
 
-  let source = file;
+  let source: Blob = file;
   if (isHeic(file)) {
     try {
       const converted = await heic2any({
@@ -46,16 +53,14 @@ export async function prepareImage(file) {
       });
       source = Array.isArray(converted) ? converted[0] : converted;
     } catch (e) {
-      const err = new Error(`HEIC conversion failed: ${e && e.message ? e.message : e}`);
-      err.isHeicConversionError = true;
-      throw err;
+      throw new HeicConversionError(`HEIC conversion failed: ${e instanceof Error && e.message ? e.message : e}`);
     }
   }
 
   const image = await loadImage(source);
 
-  let width = image.width || image.naturalWidth;
-  let height = image.height || image.naturalHeight;
+  const width = image.width || (image instanceof HTMLImageElement ? image.naturalWidth : 0);
+  const height = image.height || (image instanceof HTMLImageElement ? image.naturalHeight : 0);
 
   if (!width || !height) {
     throw new Error('Could not read image dimensions');
@@ -76,9 +81,12 @@ export async function prepareImage(file) {
   canvas.width = targetWidth;
   canvas.height = targetHeight;
   const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    throw new Error('Could not get a 2D canvas context');
+  }
   ctx.drawImage(image, 0, 0, targetWidth, targetHeight);
 
-  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', JPEG_QUALITY));
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', JPEG_QUALITY));
   if (!blob) {
     throw new Error('Could not encode resized image');
   }

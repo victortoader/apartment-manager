@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from './AuthContext';
 import { matchBillsToProofs } from './billMatching';
 import { summarize } from './billBalance';
+import type { TFunction } from 'i18next';
+import type { BillPayment, ExchangeRatesResponse } from './types';
 
 const API = import.meta.env.VITE_API_URL || '';
 
@@ -20,20 +22,30 @@ const DEFAULT_CURRENCY = 'EUR';
 const OCR_POLL_MS = 2000;
 const OCR_POLL_MAX_MS = 210000;
 
-const BILL_TYPE_TO_KEY = Object.fromEntries(BILL_TYPES.map(bt => [bt.apiValue, bt.key]));
+const BILL_TYPE_TO_KEY: Record<string, string> = Object.fromEntries(BILL_TYPES.map(bt => [bt.apiValue, bt.key]));
 
 // Groups documents by upload month. A proof of payment that matches a bill (same amount and
-// currency, see billMatching.js) is shown together with its bill, in the bill's month, so the
+// currency, see billMatching.ts) is shown together with its bill, in the bill's month, so the
 // pair's balance cancels out. Each item is either { doc } or { bill, proof }; docs lists every
-// document of the month for its totals (see billBalance.js).
-function groupByMonth(bills, t) {
-  const groups = {};
+// document of the month for its totals (see billBalance.ts).
+type MonthItem = { doc: BillPayment } | { bill: BillPayment; proof: BillPayment };
+
+interface MonthGroup {
+  label: string;
+  order: number;
+  items: MonthItem[];
+  docs: BillPayment[];
+}
+
+function groupByMonth(bills: BillPayment[], t: TFunction): MonthGroup[] {
+  const groups: Record<string, MonthGroup> = {};
   const { proofOfBill, billOfProof } = matchBillsToProofs(bills);
   const byId = new Map(bills.map(b => [b.id, b]));
 
   bills.forEach(doc => {
     if (billOfProof.has(doc.id)) return; // rendered together with its bill
-    const proof = proofOfBill.has(doc.id) ? byId.get(proofOfBill.get(doc.id)) : null;
+    const proofId = proofOfBill.get(doc.id);
+    const proof = proofId != null ? byId.get(proofId) : undefined;
 
     const date = new Date(doc.uploadDate);
     const key = `${date.getFullYear()}-${date.getMonth()}`;
@@ -42,7 +54,8 @@ function groupByMonth(bills, t) {
     const label = `${monthName} ${date.getFullYear()}`;
     if (!groups[key]) groups[key] = { label, order, items: [], docs: [] };
     groups[key].items.push(proof ? { bill: doc, proof } : { doc });
-    groups[key].docs.push(...[doc, proof].filter(Boolean));
+    groups[key].docs.push(doc);
+    if (proof) groups[key].docs.push(proof);
   });
 
   return Object.values(groups).sort((a, b) => b.order - a.order); // newest month first
@@ -50,7 +63,12 @@ function groupByMonth(bills, t) {
 
 // showAll: every month (payment history page). Otherwise only the latest month that has documents,
 // with a link to the history.
-function PaidBills({ apartmentId, showAll = false }) {
+interface PaidBillsProps {
+  apartmentId: number | string;
+  showAll?: boolean;
+}
+
+function PaidBills({ apartmentId, showAll = false }: PaidBillsProps) {
   const { t } = useTranslation();
   const { user, authHeader } = useAuth();
   const isTenant = user?.role === 'TENANT';
@@ -58,19 +76,19 @@ function PaidBills({ apartmentId, showAll = false }) {
   const isAdmin = user?.role === 'ADMIN';
   const canUpload = isTenant || isOwner || isAdmin;
   const canDelete = isOwner;
-  const [bills, setBills] = useState([]);
+  const [bills, setBills] = useState<BillPayment[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [showForm, setShowForm] = useState(false);
-  const [editingId, setEditingId] = useState(null);
+  const [editingId, setEditingId] = useState<number | null>(null);
   const [editAmount, setEditAmount] = useState('');
   const [editCurrency, setEditCurrency] = useState('');
   const [editError, setEditError] = useState(false);
   const [ocrPending, setOcrPending] = useState(false);
-  const [rates, setRates] = useState(null); // BNR rates, 1 EUR = rates.rates[currency]
-  const pollDeadlineRef = useRef(null);
+  const [rates, setRates] = useState<ExchangeRatesResponse | null>(null); // BNR rates, 1 EUR = rates.rates[currency]
+  const pollDeadlineRef = useRef<number | null>(null);
 
-  const hasPendingOcr = (list) => list.some(b => b.extractedAmount == null && !b.ocrFailed);
+  const hasPendingOcr = (list: BillPayment[]) => list.some(b => b.extractedAmount == null && !b.ocrFailed);
 
   useEffect(() => { fetchBills(); }, [apartmentId]);
 
@@ -105,7 +123,7 @@ function PaidBills({ apartmentId, showAll = false }) {
     try {
       const res = await fetch(`${API}/api/apartments/${apartmentId}/bills`, { headers: authHeader() });
       if (res.ok) {
-        const data = await res.json();
+        const data: BillPayment[] = await res.json();
         setBills(data);
         setOcrPending(hasPendingOcr(data));
       }
@@ -116,7 +134,7 @@ function PaidBills({ apartmentId, showAll = false }) {
     }
   };
 
-  const handleUpload = async (file) => {
+  const handleUpload = async (file: File | undefined) => {
     if (!file) return;
     setUploading(true);
     const formData = new FormData();
@@ -134,7 +152,7 @@ function PaidBills({ apartmentId, showAll = false }) {
     fetchBills();
   };
 
-  const handleDelete = async (billId) => {
+  const handleDelete = async (billId: number) => {
     if (!window.confirm(t('paidBills.deleteConfirm'))) return;
     await fetch(`${API}/api/bills/${billId}`, {
       method: 'DELETE',
@@ -143,7 +161,7 @@ function PaidBills({ apartmentId, showAll = false }) {
     fetchBills();
   };
 
-  const handleUpdateAmount = async (billId) => {
+  const handleUpdateAmount = async (billId: number) => {
     const amount = editAmount === '' ? null : parseFloat(editAmount);
     const currency = editCurrency || null;
     try {
@@ -157,7 +175,7 @@ function PaidBills({ apartmentId, showAll = false }) {
         return;
       }
       if (res.ok) {
-        const updated = await res.json();
+        const updated: BillPayment = await res.json();
         setBills(prev => prev.map(b => b.id === billId ? { ...b, extractedAmount: updated.extractedAmount, extractedCurrency: updated.extractedCurrency } : b));
       }
     } catch (err) {
@@ -169,7 +187,7 @@ function PaidBills({ apartmentId, showAll = false }) {
   };
 
   // The document type is detected on upload; one click flips a wrong guess and confirms it.
-  const handleToggleType = async (bill) => {
+  const handleToggleType = async (bill: BillPayment) => {
     const documentType = bill.documentType === 'proof' ? 'bill' : 'proof';
     try {
       const res = await fetch(`${API}/api/bills/${bill.id}/type`, {
@@ -178,7 +196,7 @@ function PaidBills({ apartmentId, showAll = false }) {
         body: JSON.stringify({ documentType })
       });
       if (res.ok) {
-        const updated = await res.json();
+        const updated: BillPayment = await res.json();
         setBills(prev => prev.map(b => b.id === bill.id ? { ...b, documentType: updated.documentType, documentTypeUncertain: updated.documentTypeUncertain } : b));
       }
     } catch (err) {
@@ -186,16 +204,17 @@ function PaidBills({ apartmentId, showAll = false }) {
     }
   };
 
-  const startEditAmount = (bill) => {
+  const startEditAmount = (bill: BillPayment) => {
     setEditingId(bill.id);
     setEditError(false);
     setEditAmount(bill.extractedAmount != null ? bill.extractedAmount.toString() : '');
     // A currency the model read but nobody can pick (e.g. HUF) would be refused on save.
-    const pickable = CURRENCIES.includes(bill.extractedCurrency);
-    setEditCurrency(pickable ? bill.extractedCurrency : DEFAULT_CURRENCY);
+    const current = bill.extractedCurrency;
+    const pickable = current != null && CURRENCIES.includes(current);
+    setEditCurrency(pickable ? current : DEFAULT_CURRENCY);
   };
 
-  const openBillFile = async (storedFileName) => {
+  const openBillFile = async (storedFileName: string) => {
     try {
       const res = await fetch(`${API}/api/bills/${storedFileName}`, { headers: authHeader() });
       if (!res.ok) return;
@@ -208,39 +227,39 @@ function PaidBills({ apartmentId, showAll = false }) {
     }
   };
 
-  const getConfidenceColor = (confidence) => {
-    if (confidence >= 0.85) return 'confidence-high';
-    if (confidence >= 0.60) return 'confidence-medium';
+  const getConfidenceColor = (confidence: number | null) => {
+    if (confidence != null && confidence >= 0.85) return 'confidence-high';
+    if (confidence != null && confidence >= 0.60) return 'confidence-medium';
     return 'confidence-low';
   };
 
   const grouped = groupByMonth(bills, t);
 
   // "(+12.34 EUR)" for an amount in another currency, converted at the BNR rate; null when not applicable.
-  const eurAmount = (amount, currency, signed) => {
+  const eurAmount = (amount: number, currency: string, signed: boolean) => {
     const rate = rates?.rates?.[currency];
     if (!currency || currency === 'EUR' || !rate) return null;
     const eur = amount / rate;
     return `(${signed && eur >= 0 ? '+' : ''}${eur.toFixed(2)} EUR)`;
   };
-  const rateTitle = (currency) => {
+  const rateTitle = (currency: string) => {
     const rate = rates?.rates?.[currency];
-    return rate ? t('paidBills.rateTooltip', { rate: rate.toFixed(4), currency, source: rates.source, date: rates.date }) : undefined;
+    return rate ? t('paidBills.rateTooltip', { rate: rate.toFixed(4), currency, source: rates?.source, date: rates?.date }) : undefined;
   };
 
-  const getFileExtension = (name) => {
+  const getFileExtension = (name: string | null) => {
     if (!name) return '';
     const parts = name.split('.');
-    return parts.length > 1 ? parts.pop().toUpperCase() : '';
+    return parts.length > 1 ? (parts.pop() as string).toUpperCase() : '';
   };
 
   const visibleGroups = showAll ? grouped : grouped.slice(0, 1);
   const overall = summarize(bills, rates?.rates);
-  const sign = (value) => (value > 0 ? 'positive' : value < 0 ? 'negative' : 'zero');
-  const convertedTitle = (converted) =>
-    converted ? t('paidBills.convertedTooltip', { source: rates.source, date: rates.date }) : undefined;
+  const sign = (value: number) => (value > 0 ? 'positive' : value < 0 ? 'negative' : 'zero');
+  const convertedTitle = (converted: boolean) =>
+    converted ? t('paidBills.convertedTooltip', { source: rates?.source, date: rates?.date }) : undefined;
 
-  const renderDoc = (bill) => (
+  const renderDoc = (bill: BillPayment) => (
     <li key={bill.id} className="paid-bills-item">
       <button
         type="button"
@@ -253,7 +272,7 @@ function PaidBills({ apartmentId, showAll = false }) {
       </button>
       <span className="paid-bills-format">{getFileExtension(bill.originalFileName)}</span>
       {bill.documentType !== 'proof' && (
-        <span className="paid-bills-type">{t(`paidBills.billTypes.${BILL_TYPE_TO_KEY[bill.billType] || 'other'}`)}</span>
+        <span className="paid-bills-type">{t(`paidBills.billTypes.${(bill.billType && BILL_TYPE_TO_KEY[bill.billType]) || 'other'}`)}</span>
       )}
       <a
         href="#"
@@ -339,7 +358,7 @@ function PaidBills({ apartmentId, showAll = false }) {
                 accept=".pdf,.jpg,.jpeg,.png,.gif,.webp"
                 hidden
                 disabled={uploading}
-                onChange={(e) => handleUpload(e.target.files[0])}
+                onChange={(e) => handleUpload(e.target.files?.[0])}
               />
             </label>
             <button className="btn-cancel small" onClick={() => setShowForm(false)} disabled={uploading}>{t('cancel')}</button>
@@ -367,7 +386,7 @@ function PaidBills({ apartmentId, showAll = false }) {
                 )))(summarize(group.docs, rates?.rates))}
               </div>
               <ul className="paid-bills-list">
-                {group.items.map(item => item.doc ? renderDoc(item.doc) : (
+                {group.items.map(item => 'doc' in item ? renderDoc(item.doc) : (
                   <li key={`pair-${item.bill.id}`} className="paid-bills-pair">
                     <ul className="paid-bills-pair-list">
                       {renderDoc(item.bill)}

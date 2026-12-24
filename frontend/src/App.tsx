@@ -16,7 +16,7 @@ import InspectionForm from './InspectionForm';
 import Login from './Login';
 import './App.css';
 
-function ProtectedRoute({ children }) {
+function ProtectedRoute({ children }: { children: React.ReactElement }) {
   const { t } = useTranslation();
   const { isAuthenticated, loading } = useAuth();
   if (loading) return <div className="app"><p>{t('loading')}</p></div>;

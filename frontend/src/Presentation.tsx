@@ -3,19 +3,21 @@ import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from './AuthContext';
 import './App.css';
+import type { Apartment, ApartmentStatus } from './types';
 
 function Presentation() {
   const { t } = useTranslation();
   const { id } = useParams();
   const { user } = useAuth();
   const isOwner = user && (user.role === 'OWNER' || user.role === 'ADMIN');
-  const [apt, setApt] = useState(null);
+  const [apt, setApt] = useState<Apartment | null>(null);
   const [content, setContent] = useState('');
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
   const [draftPrice, setDraftPrice] = useState('');
   const [draftDescription, setDraftDescription] = useState('');
-  const [draftStatus, setDraftStatus] = useState('');
+  // Set to the apartment's status (or AVAILABLE_IMMEDIATELY) when editing starts.
+  const [draftStatus, setDraftStatus] = useState<ApartmentStatus>('AVAILABLE_IMMEDIATELY');
   const [draftAvailableFrom, setDraftAvailableFrom] = useState('');
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -24,7 +26,7 @@ function Presentation() {
   useEffect(() => {
     fetch(`/api/apartments/${id}/presentation`)
       .then(r => { if (!r.ok) throw new Error(); return r.json(); })
-      .then(data => {
+      .then((data: Apartment) => {
         setApt(data);
         setContent(data.presentation || '');
         setDraft(data.presentation || '');
@@ -61,6 +63,7 @@ function Presentation() {
     }
 
     setContent(draft);
+    if (!apt) return;
     setApt({ ...apt, presentation: draft, price: draftPrice !== '' ? parseFloat(draftPrice) : apt.price, description: draftDescription, status: draftStatus, availableFrom: draftAvailableFrom || null });
     setEditing(false);
     setSaving(false);
@@ -131,7 +134,7 @@ function Presentation() {
               <label className="pres-field-label">{t('presentation.priceLabel')}</label>
               <input type="number" step="0.01" value={draftPrice} onChange={e => setDraftPrice(e.target.value)} disabled={saving} placeholder={t('presentation.pricePlaceholder')} className="pres-price-input" />
               <label className="pres-field-label">{t('presentationList.status')}</label>
-              <select value={draftStatus} onChange={e => setDraftStatus(e.target.value)} className="pres-select" disabled={saving}>
+              <select value={draftStatus} onChange={e => setDraftStatus(e.target.value as ApartmentStatus)} className="pres-select" disabled={saving}>
                 <option value="AVAILABLE_IMMEDIATELY">{t('presentationList.availableNow')}</option>
                 <option value="AVAILABLE_FROM">{t('presentationList.availableFromDate')}</option>
                 <option value="RENTED">{t('presentationList.rented')}</option>
@@ -168,7 +171,7 @@ function Presentation() {
             <p className="pres-empty">{t('presentation.noDetails')}</p>
           )}
           {isOwner && !editing && (
-            <button className="pres-btn outline" onClick={() => { setDraft(content); setDraftPrice(apt.price || ''); setDraftDescription(apt.description || ''); setDraftStatus(apt.status || 'AVAILABLE_IMMEDIATELY'); setDraftAvailableFrom(apt.availableFrom || ''); setEditing(true); }}>{t('presentation.editPresentation')}</button>
+            <button className="pres-btn outline" onClick={() => { setDraft(content); setDraftPrice(apt.price ? String(apt.price) : ''); setDraftDescription(apt.description || ''); setDraftStatus(apt.status || 'AVAILABLE_IMMEDIATELY'); setDraftAvailableFrom(apt.availableFrom || ''); setEditing(true); }}>{t('presentation.editPresentation')}</button>
           )}
           {editing && (
             <div className="pres-editor-btns">

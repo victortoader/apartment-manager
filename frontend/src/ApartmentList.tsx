@@ -1,6 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from './AuthContext';
+import type { Apartment, ApartmentStatus, ApartmentSummary, Ticket } from './types';
+
+interface NewApartmentForm {
+  title: string;
+  location: string;
+  rooms: string;
+  area: string;
+}
+
+interface StatusDraft {
+  status?: ApartmentStatus | null;
+  availableFrom?: string | null;
+}
 
 const API = import.meta.env.VITE_API_URL || '';
 
@@ -32,24 +45,24 @@ function LanguageSwitcher() {
 function ApartmentList() {
   const { t } = useTranslation();
   const { user, logout, authHeader, unreadTickets, fetchUnreadCount } = useAuth();
-  const [apartments, setApartments] = useState([]);
-  const [summaries, setSummaries] = useState([]);
-  const [form, setForm] = useState({
+  const [apartments, setApartments] = useState<Apartment[]>([]);
+  const [summaries, setSummaries] = useState<ApartmentSummary[]>([]);
+  const [form, setForm] = useState<NewApartmentForm>({
     title: '', location: '', rooms: '', area: ''
   });
   const [showForm, setShowForm] = useState(false);
-  const [unreadList, setUnreadList] = useState([]);
+  const [unreadList, setUnreadList] = useState<Ticket[]>([]);
   const [manageMode, setManageMode] = useState(false);
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [passwordInput, setPasswordInput] = useState('');
   const [passwordError, setPasswordError] = useState('');
   const [verifying, setVerifying] = useState(false);
-  const [editingMetadata, setEditingMetadata] = useState(null);
-  const [metadataDraft, setMetadataDraft] = useState([]);
+  const [editingMetadata, setEditingMetadata] = useState<number | null>(null);
+  const [metadataDraft, setMetadataDraft] = useState<string[]>([]);
   const [metadataInput, setMetadataInput] = useState('');
-  const [applicationCounts, setApplicationCounts] = useState({});
-  const [editingStatus, setEditingStatus] = useState(null);
-  const [statusDraft, setStatusDraft] = useState({});
+  const [applicationCounts, setApplicationCounts] = useState<Record<number, number>>({});
+  const [editingStatus, setEditingStatus] = useState<number | null>(null);
+  const [statusDraft, setStatusDraft] = useState<StatusDraft>({});
 
   const isOwner = user?.role === 'OWNER';
   const isAdmin = user?.role === 'ADMIN';
@@ -118,11 +131,11 @@ function ApartmentList() {
     } catch (e) {}
   };
 
-  const handleChange = (e) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const apartment = {
       ...form,
@@ -146,7 +159,7 @@ function ApartmentList() {
     }
   };
 
-  const handleDelete = async (id) => {
+  const handleDelete = async (id: number) => {
     if (window.confirm(t('apartmentList.deleteConfirm'))) {
       await fetch(`${API}/api/apartments/${id}`, {
         method: 'DELETE',
@@ -157,7 +170,7 @@ function ApartmentList() {
     }
   };
 
-  const handleEditMetadata = (apt) => {
+  const handleEditMetadata = (apt: Apartment) => {
     setEditingMetadata(apt.id);
     setMetadataDraft(apt.metadata ? [...apt.metadata] : []);
     setMetadataInput('');
@@ -169,11 +182,11 @@ function ApartmentList() {
     setMetadataInput('');
   };
 
-  const handleRemoveMetadataEntry = (index) => {
+  const handleRemoveMetadataEntry = (index: number) => {
     setMetadataDraft(metadataDraft.filter((_, i) => i !== index));
   };
 
-  const handleSaveMetadata = async (aptId) => {
+  const handleSaveMetadata = async (aptId: number) => {
     const res = await fetch(`${API}/api/apartments/${aptId}/metadata`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json', ...authHeader() },
@@ -185,7 +198,7 @@ function ApartmentList() {
     }
   };
 
-  const handleUpdateStatus = async (aptId) => {
+  const handleUpdateStatus = async (aptId: number) => {
     const res = await fetch(`${API}/api/apartments/${aptId}/details`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json', ...authHeader() },
@@ -219,7 +232,7 @@ function ApartmentList() {
     );
   }
 
-  const summaryMap = {};
+  const summaryMap: Record<number, ApartmentSummary> = {};
   summaries.forEach(s => { summaryMap[s.id] = s; });
 
   return (
@@ -227,7 +240,7 @@ function ApartmentList() {
       <header>
         <h1>{t('appTitle')}</h1>
         <div className="header-right">
-          <span className="header-user">{user.username} ({user.role})</span>
+          <span className="header-user">{user?.username} ({user?.role})</span>
           <LanguageSwitcher />
           {canCreate && manageMode && (
             <button className="btn-primary" onClick={() => setShowForm(!showForm)}>
@@ -311,7 +324,7 @@ function ApartmentList() {
       <div className="apartment-stack">
         {apartments.length === 0 && <p className="empty">{t('apartmentList.noApartments')}</p>}
         {apartments.map(apt => {
-          const s = summaryMap[apt.id] || {};
+          const s: Partial<ApartmentSummary> = summaryMap[apt.id] || {};
           const bills = s.recentBills || [];
           const openTickets = s.openTickets || 0;
 
@@ -341,8 +354,8 @@ function ApartmentList() {
                       {manageMode && editingStatus === apt.id ? (
                         <div className="status-editor">
                           <select
-                            value={statusDraft.status || apt.status}
-                            onChange={e => setStatusDraft({ ...statusDraft, status: e.target.value })}
+                            value={statusDraft.status || apt.status || undefined}
+                            onChange={e => setStatusDraft({ ...statusDraft, status: e.target.value as ApartmentStatus })}
                           >
                             <option value="RENTED">{t('apartmentList.status.RENTED')}</option>
                             <option value="AVAILABLE_IMMEDIATELY">{t('apartmentList.status.AVAILABLE_IMMEDIATELY')}</option>

@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from './AuthContext';
 import { prepareImage } from './imageUtils';
+import type { Apartment } from './types';
 
 const API = import.meta.env.VITE_API_URL || '';
 
@@ -11,8 +12,8 @@ function ManagePhotos() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { authHeader } = useAuth();
-  const [apartment, setApartment] = useState(null);
-  const [uploadError, setUploadError] = useState(null);
+  const [apartment, setApartment] = useState<Apartment | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   useEffect(() => {
     fetchApartment();
@@ -31,8 +32,8 @@ function ManagePhotos() {
     }
   };
 
-  const handlePhotoUpload = async (event) => {
-    const file = event.target.files[0];
+  const handlePhotoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
     event.target.value = '';
     setUploadError(null);
     if (!file) return;
@@ -61,7 +62,7 @@ function ManagePhotos() {
     }
   };
 
-  const handleDeletePhoto = async (fileName) => {
+  const handleDeletePhoto = async (fileName: string) => {
     if (!window.confirm(t('apartmentList.deletePhotoConfirm'))) return;
     try {
       const res = await fetch(`${API}/api/apartments/${id}/photos/${encodeURIComponent(fileName)}`, {
@@ -74,7 +75,7 @@ function ManagePhotos() {
     }
   };
 
-  const handleSetMainPhoto = async (fileName) => {
+  const handleSetMainPhoto = async (fileName: string) => {
     try {
       const res = await fetch(`${API}/api/apartments/${id}/photos/main`, {
         method: 'PUT',

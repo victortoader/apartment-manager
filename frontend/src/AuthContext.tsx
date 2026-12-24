@@ -1,11 +1,39 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import type { AuthUser, Role } from './types';
 
 const API = import.meta.env.VITE_API_URL || '';
-const AuthContext = createContext(null);
 
-export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
-  const [token, setToken] = useState(localStorage.getItem('token'));
+/** Body of POST /api/auth/login. */
+interface LoginResponse {
+  token: string;
+  id: number;
+  username: string;
+  role: Role;
+  apartmentId?: number | null;
+}
+
+export interface AuthHeaders {
+  Authorization: string;
+  [header: string]: string;
+}
+
+export interface AuthContextValue {
+  user: AuthUser | null;
+  token: string | null;
+  login: (username: string, password: string) => Promise<LoginResponse>;
+  logout: () => void;
+  authHeader: () => AuthHeaders;
+  loading: boolean;
+  isAuthenticated: boolean;
+  unreadTickets: number;
+  fetchUnreadCount: () => Promise<void>;
+}
+
+const AuthContext = createContext<AuthContextValue | null>(null);
+
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
   const [loading, setLoading] = useState(true);
   const [unreadTickets, setUnreadTickets] = useState(0);
 
@@ -15,7 +43,7 @@ export function AuthProvider({ children }) {
         headers: { 'Authorization': `Bearer ${token}` }
       })
         .then(res => {
-          if (res.ok) return res.json();
+          if (res.ok) return res.json() as Promise<AuthUser>;
           throw new Error();
         })
         .then(data => setUser(data))
@@ -29,7 +57,7 @@ export function AuthProvider({ children }) {
     }
   }, [token]);
 
-  const login = async (username, password) => {
+  const login = async (username: string, password: string): Promise<LoginResponse> => {
     const res = await fetch(`${API}/api/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -37,11 +65,11 @@ export function AuthProvider({ children }) {
     });
 
     if (!res.ok) {
-      const data = await res.json();
+      const data: { error?: string } = await res.json();
       throw new Error(data.error || 'Login failed');
     }
 
-    const data = await res.json();
+    const data: LoginResponse = await res.json();
     localStorage.setItem('token', data.token);
     setToken(data.token);
     setUser({ id: data.id, username: data.username, role: data.role, apartmentId: data.apartmentId });
@@ -54,7 +82,7 @@ export function AuthProvider({ children }) {
     setUser(null);
   };
 
-  const authHeader = () => ({
+  const authHeader = (): AuthHeaders => ({
     'Authorization': `Bearer ${token}`
   });
 
@@ -67,7 +95,7 @@ export function AuthProvider({ children }) {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (res.ok) {
-        const data = await res.json();
+        const data: { count: number } = await res.json();
         setUnreadTickets(data.count);
       }
     } catch (e) {}
@@ -80,6 +108,8 @@ export function AuthProvider({ children }) {
   );
 }
 
-export function useAuth() {
-  return useContext(AuthContext);
+export function useAuth(): AuthContextValue {
+  const context = useContext(AuthContext);
+  if (!context) throw new Error('useAuth must be used inside <AuthProvider>');
+  return context;
 }

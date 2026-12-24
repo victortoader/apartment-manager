@@ -2,10 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from './AuthContext';
+import type { Apartment, Application } from './types';
 
 const API = import.meta.env.VITE_API_URL || '';
 
-const FORM_LABELS = {
+const FORM_LABELS: Record<string, string> = {
   'Liegenschaft/Ort': 'application.property.location',
   'abaRef.-Nr.': 'application.property.abaRef',
   'Wohnung': 'application.property.apartment',
@@ -96,7 +97,7 @@ const FORM_LABELS = {
   'Unterschrift Co-Mietinteressent/in': 'application.doc.signatureCo',
 };
 
-const SECTIONS = [
+const SECTIONS: { key: string; labelKey: string }[] = [
   { key: 'property', labelKey: 'application.section.property' },
   { key: 'mainApplicant', labelKey: 'application.section.mainApplicant' },
   { key: 'coApplicant', labelKey: 'application.section.coApplicant' },
@@ -110,7 +111,7 @@ const SECTIONS = [
   { key: 'documents', labelKey: 'application.section.documents' },
 ];
 
-const FIELD_NAMES_BY_SECTION = {};
+const FIELD_NAMES_BY_SECTION: Record<string, string[]> = {};
 Object.keys(FORM_LABELS).forEach(key => {
   const section = (() => {
     if (key.startsWith('Co-Mietinteressent/in Referenz')) return 'referencesCo';
@@ -133,12 +134,12 @@ function ApartmentApplications() {
   const { t } = useTranslation();
   const { id } = useParams();
   const { authHeader } = useAuth();
-  const [applications, setApplications] = useState([]);
-  const [apartment, setApartment] = useState(null);
+  const [applications, setApplications] = useState<Application[]>([]);
+  const [apartment, setApartment] = useState<Apartment | null>(null);
   const [loading, setLoading] = useState(true);
-  const [expandedApp, setExpandedApp] = useState(null);
+  const [expandedApp, setExpandedApp] = useState<number | null>(null);
 
-  const downloadFile = async (fileName, originalName) => {
+  const downloadFile = async (fileName: string, originalName: string) => {
     const res = await fetch(`${API}/api/applications/files/${fileName}`, { headers: authHeader() });
     if (!res.ok) return;
     const blob = await res.blob();
@@ -154,8 +155,8 @@ function ApartmentApplications() {
 
   useEffect(() => {
     Promise.all([
-      fetch(`${API}/api/apartments/${id}`, { headers: authHeader() }).then(r => r.ok ? r.json() : null),
-      fetch(`${API}/api/applications?apartmentId=${id}`, { headers: authHeader() }).then(r => r.ok ? r.json() : [])
+      fetch(`${API}/api/apartments/${id}`, { headers: authHeader() }).then((r): Promise<Apartment | null> => r.ok ? r.json() : Promise.resolve(null)),
+      fetch(`${API}/api/applications?apartmentId=${id}`, { headers: authHeader() }).then((r): Promise<Application[]> => r.ok ? r.json() : Promise.resolve([]))
     ]).then(([apt, apps]) => {
       setApartment(apt);
       setApplications(apps);
@@ -163,7 +164,7 @@ function ApartmentApplications() {
     });
   }, [id]);
 
-  const parseFormData = (app) => {
+  const parseFormData = (app: Application): Record<string, string> | null => {
     if (!app.formData) return null;
     try { return JSON.parse(app.formData); } catch { return null; }
   };

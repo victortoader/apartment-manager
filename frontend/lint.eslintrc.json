@@ -2,7 +2,7 @@
   "extends": ["react-app"],
   "overrides": [
     {
-      "files": ["src/**/*.test.js", "src/**/*.test.jsx"],
+      "files": ["src/**/*.test.ts", "src/**/*.test.tsx"],
       "globals": {
         "describe": "readonly",
         "test": "readonly",
