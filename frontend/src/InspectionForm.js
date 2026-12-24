@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from './AuthContext';
 import SignaturePad from './SignaturePad';
@@ -14,14 +14,16 @@ const PDF_LABEL_KEYS = [
 ];
 
 function InspectionForm() {
+  const { user } = useAuth();
+  const canInspect = user?.role === 'OWNER' || user?.role === 'ADMIN';
+  return canInspect ? <InspectionFormContent /> : <Navigate to="/" replace />;
+}
+
+function InspectionFormContent() {
   const { t } = useTranslation();
   const { id, inspectionId } = useParams();
   const navigate = useNavigate();
-  const { user, authHeader } = useAuth();
-
-  const isOwner = user?.role === 'OWNER';
-  const isAdmin = user?.role === 'ADMIN';
-  if (!isOwner && !isAdmin) { navigate('/'); return null; }
+  const { authHeader } = useAuth();
 
   const today = new Date().toISOString().slice(0, 10);
   const now = new Date().toTimeString().slice(0, 5);

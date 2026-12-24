@@ -7,7 +7,33 @@ Frontend-specific context. Project-wide context (tech stack, roles, key files, i
 - Create React App (`react-scripts` 5.0.1), plain JavaScript. `typescript` is a devDependency but unused (no `.ts`/`.tsx`, no `tsconfig.json`).
 - No state library: React Context (`AuthContext`) + `useState`.
 - One global stylesheet, `src/App.css` (~3700 lines, no CSS modules).
-- Scripts: `start`, `build`, `test` (Jest, `src/*.test.js`), `test:e2e` (Playwright, `playwright.config.cjs`), `screenshots` (regenerates `docs/screenshots/` for the README from a seeded app, with fake bills). No lint script.
+- Scripts: `start`, `build`, `test` (Jest, `src/*.test.js`), `test:e2e` (Playwright, `playwright.config.cjs`), `screenshots` (regenerates `docs/screenshots/` for the README from a seeded app, with fake bills), `lint` (see Conventions).
+
+## Conventions
+
+Rules for every new or changed line of frontend code. The rest of this file describes the code as it is; where existing code breaks a rule below, the rule wins for what you write.
+
+**Done means** `npm run lint` and `npm test` pass (from `frontend/`) and the files you touched have zero lint warnings. The existing warnings (mostly `react-hooks/exhaustive-deps`) are old debt: clear the ones in any effect you change.
+
+`npm run lint` uses `lint.eslintrc.json` (`react-app` + hooks rules). `npm run build` runs CRA's own, looser lint, and CI builds with `CI=true`, which fails on any warning. So the config stays out of `package.json` until the warnings reach zero; then move it to `eslintConfig` so the build enforces it too.
+
+- **Hooks** run unconditionally at the top of the component, same order every render. A role or permission guard is a wrapper component that renders `<Navigate to="/" replace />` or the real component (see `InspectionForm`).
+- **Effects** only sync with the outside world (fetch, timers, subscriptions, DOM). Values computable from props or state are computed during render (`useMemo` if expensive); interaction logic lives in event handlers. Dependency arrays are complete: when a function dependency changes every render, move it inside the effect or wrap it in `useCallback`.
+- **Fetching**: build URLs from the `API` constant and send `authHeader()` from `useAuth()`. Independent requests run in parallel (`Promise.all`). A fetch in an effect aborts in the cleanup (`AbortController`), checks `res.ok` before reading the body, and gives the component a loading and an error state.
+- **Business logic** (amounts, currencies, matching, dates) goes in a pure module with a Jest test beside it, like `billMatching.js` and `billBalance.js`; components call it.
+- **Components** are defined at module level, one concern each; split a file past ~300 lines by section. Search `src/` for an existing component before writing one, and put shared UI in its own file (`LanguageSwitcher`, quirk 3, is the known copy to extract when you touch it).
+- **Lists** use a stable id as `key`.
+- **Conditional JSX** uses `cond ? <X /> : null` when `cond` can be a number, so `0` never renders.
+- **Navigation** to in-app routes uses `<Link>` or `useNavigate()`.
+- **Text** shown to users goes through `t()` (see i18n).
+- **Styling** uses classes in `App.css` with the component's prefix (see CSS conventions); inline `style` only for values computed at runtime.
+- **Accessibility**: anything clickable is a `<button>` or `<Link>`, every input has a `<label>`, every `<img>` has an `alt` describing its content.
+- **User content** renders as JSX text, which React escapes. `dangerouslySetInnerHTML` stays out of this codebase.
+- **Heavy optional code** (HEIC conversion, signature pad, inspection form) loads on demand with `import()` / `React.lazy`.
+
+### Vendored React rule sets
+
+`.claude/skills/react-best-practices/` (performance, 70 rules) and `.claude/skills/composition-patterns/` (component APIs) are Vercel's agent skills (MIT), copied from `vercel-labs/agent-skills` at commit `18e8440`. When writing or reviewing a component, read the matching `rules/<id>.md` files. They target Next.js too, and this is a client-only React 18 app, so skip the `server-*`, `react19-*`, `async-api-routes`, `async-suspense-boundaries` and hydration rules. Read `next/dynamic` as `React.lazy`, and `client-swr-dedup` as "deduplicate requests" (there is no SWR). On conflict, the Conventions above win. To update, copy `SKILL.md`, `REFERENCE.md`, `metadata.json` and `rules/` from a newer commit, review the diff, and update the commit here.
 
 ## Source layout
 
