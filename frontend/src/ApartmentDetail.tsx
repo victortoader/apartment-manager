@@ -5,6 +5,7 @@ import { useAuth } from './AuthContext';
 import PaidBills from './PaidBills';
 import ApartmentHeader from './ApartmentHeader';
 import { downloadAuthFile } from './authFiles';
+import type { Apartment, ApartmentDocument, Application, Contact, Note } from './types';
 
 const API = import.meta.env.VITE_API_URL || '';
 
@@ -13,27 +14,27 @@ function ApartmentDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user, authHeader } = useAuth();
-  const [apartment, setApartment] = useState(null);
-  const [protocols, setProtocols] = useState([]);
-  const [contacts, setContacts] = useState([]);
-  const [notes, setNotes] = useState([]);
+  const [apartment, setApartment] = useState<Apartment | null>(null);
+  const [protocols, setProtocols] = useState<ApartmentDocument[]>([]);
+  const [contacts, setContacts] = useState<Contact[]>([]);
+  const [notes, setNotes] = useState<Note[]>([]);
   const [uploading, setUploading] = useState(false);
   const [selectedDocType, setSelectedDocType] = useState('HANDOVER_PROTOCOL');
   const [ticketForm, setTicketForm] = useState({ title: '', description: '' });
   const [showTicketForm, setShowTicketForm] = useState(false);
   const [showContactForm, setShowContactForm] = useState(false);
   const [contactForm, setContactForm] = useState({ name: '', value: '' });
-  const [editingContact, setEditingContact] = useState(null);
+  const [editingContact, setEditingContact] = useState<Contact | null>(null);
   const [showNoteForm, setShowNoteForm] = useState(false);
   const [noteForm, setNoteForm] = useState('');
-  const [editingNote, setEditingNote] = useState(null);
+  const [editingNote, setEditingNote] = useState<Note | null>(null);
 
   const canDelete = user?.role === 'OWNER';
   const canUpload = user?.role === 'OWNER' || user?.role === 'ADMIN';
   const canSeeNotes = user?.role === 'OWNER' || user?.role === 'ADMIN';
   const canSeeApplications = user?.role === 'OWNER' || user?.role === 'ADMIN';
 
-  const [applications, setApplications] = useState([]);
+  const [applications, setApplications] = useState<Application[]>([]);
 
   useEffect(() => {
     fetchApartment();
@@ -73,7 +74,7 @@ function ApartmentDetail() {
     }
   };
 
-  const handleContactSubmit = async (e) => {
+  const handleContactSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (editingContact) {
       await fetch(`${API}/api/contacts/${editingContact.id}`, {
@@ -94,13 +95,13 @@ function ApartmentDetail() {
     fetchContacts();
   };
 
-  const handleEditContact = (contact) => {
+  const handleEditContact = (contact: Contact) => {
     setContactForm({ name: contact.name, value: contact.value });
     setEditingContact(contact);
     setShowContactForm(true);
   };
 
-  const handleDeleteContact = async (contactId) => {
+  const handleDeleteContact = async (contactId: number) => {
     if (window.confirm(t('detail.deleteContactConfirm'))) {
       await fetch(`${API}/api/contacts/${contactId}`, {
         method: 'DELETE',
@@ -117,7 +118,7 @@ function ApartmentDetail() {
     }
   };
 
-  const handleNoteSubmit = async (e) => {
+  const handleNoteSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (editingNote) {
       await fetch(`${API}/api/notes/${editingNote.id}`, {
@@ -138,7 +139,7 @@ function ApartmentDetail() {
     fetchNotes();
   };
 
-  const handleDeleteNote = async (noteId) => {
+  const handleDeleteNote = async (noteId: number) => {
     if (window.confirm(t('detail.deleteNoteConfirm'))) {
       await fetch(`${API}/api/notes/${noteId}`, {
         method: 'DELETE',
@@ -148,7 +149,7 @@ function ApartmentDetail() {
     }
   };
 
-  const downloadFile = async (fileName, originalName) => {
+  const downloadFile = async (fileName: string, originalName: string) => {
     const res = await fetch(`${API}/api/applications/files/${fileName}`, { headers: authHeader() });
     if (!res.ok) return;
     const blob = await res.blob();
@@ -162,7 +163,8 @@ function ApartmentDetail() {
     URL.revokeObjectURL(url);
   };
 
-  const handleProtocolUpload = async (file) => {
+  const handleProtocolUpload = async (file: File | undefined) => {
+    if (!file) return;
     setUploading(true);
     const formData = new FormData();
     formData.append('file', file);
@@ -177,7 +179,7 @@ function ApartmentDetail() {
     fetchProtocols();
   };
 
-  const handleDeleteProtocol = async (protocolId) => {
+  const handleDeleteProtocol = async (protocolId: number) => {
     if (window.confirm(t('detail.deleteProtocolConfirm'))) {
       await fetch(`${API}/api/apartments/protocols/${protocolId}`, {
         method: 'DELETE',
@@ -187,7 +189,7 @@ function ApartmentDetail() {
     }
   };
 
-  const handleTicketSubmit = async (e) => {
+  const handleTicketSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     await fetch(`${API}/api/apartments/${id}/tickets`, {
       method: 'POST',
@@ -200,21 +202,21 @@ function ApartmentDetail() {
 
   if (!apartment) return <div className="app"><p>{t('loading')}</p></div>;
 
-  const getProtocolIcon = (contentType) => {
+  const getProtocolIcon = (contentType: string | null) => {
     if (contentType?.includes('pdf')) return 'PDF';
     if (contentType?.includes('word') || contentType?.includes('doc')) return 'DOC';
     if (contentType?.includes('image')) return 'IMG';
     return 'FILE';
   };
 
-  const formatDocType = (docType) => {
-    const types = {
+  const formatDocType = (docType: ApartmentDocument['documentType']) => {
+    const types: Record<string, string> = {
       'HANDOVER_PROTOCOL': t('detail.handoverProtocol'),
       'BILLS': t('detail.bills'),
       'PHOTOS': t('detail.photos'),
       'OTHER': t('detail.other')
     };
-    return types[docType] || docType;
+    return (docType && types[docType]) || docType;
   };
 
   return (
@@ -252,7 +254,7 @@ function ApartmentDetail() {
             )}
           </div>
 
-          <PaidBills apartmentId={id} />
+          <PaidBills apartmentId={id as string} />
         </div>
 
         <div className="detail-protocols">
@@ -276,7 +278,7 @@ function ApartmentDetail() {
                     type="file"
                     accept=".pdf,.doc,.docx,.jpeg,.jpg,.png"
                     hidden
-                    onChange={(e) => handleProtocolUpload(e.target.files[0])}
+                    onChange={(e) => handleProtocolUpload(e.target.files?.[0])}
                     disabled={uploading}
                   />
                 </label>

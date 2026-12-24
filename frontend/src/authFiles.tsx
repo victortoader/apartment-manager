@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 // browser doesn't send the Authorization header. These helpers fetch the file with the
 // header and hand the page a temporary blob: URL instead.
 
-export async function fetchFileUrl(url, headers) {
+export async function fetchFileUrl(url: string, headers: HeadersInit): Promise<string | null> {
   const res = await fetch(url, { headers });
   if (!res.ok) return null;
   return URL.createObjectURL(await res.blob());
@@ -12,7 +12,7 @@ export async function fetchFileUrl(url, headers) {
 
 // Saves a protected file under fileName. The blob URL is released a little later, so the
 // browser has time to start the download.
-export async function downloadAuthFile(url, headers, fileName) {
+export async function downloadAuthFile(url: string, headers: HeadersInit, fileName?: string | null): Promise<void> {
   try {
     const blobUrl = await fetchFileUrl(url, headers);
     if (!blobUrl) return;
@@ -30,14 +30,14 @@ export async function downloadAuthFile(url, headers, fileName) {
 
 // Loads a protected file once per src and returns its blob URL (null until loaded).
 // The URL is released when the component unmounts or src changes.
-function useAuthFileUrl(src, headers) {
-  const [blobUrl, setBlobUrl] = useState(null);
+function useAuthFileUrl(src: string, headers: HeadersInit): string | null {
+  const [blobUrl, setBlobUrl] = useState<string | null>(null);
   const headersRef = useRef(headers);
   headersRef.current = headers;
 
   useEffect(() => {
     let active = true;
-    let created = null;
+    let created: string | null = null;
     setBlobUrl(null);
     fetchFileUrl(src, headersRef.current)
       .then((u) => {
@@ -58,17 +58,31 @@ function useAuthFileUrl(src, headers) {
   return blobUrl;
 }
 
+type AuthImageProps = Omit<React.ImgHTMLAttributes<HTMLImageElement>, 'src'> & {
+  src: string;
+  headers: HeadersInit;
+  alt: string;
+};
+
 // <img> for a protected image.
-export function AuthImage({ src, headers, alt, ...props }) {
+export function AuthImage({ src, headers, alt, ...props }: AuthImageProps) {
   const blobUrl = useAuthFileUrl(src, headers);
   if (!blobUrl) return <span className={props.className} aria-label={alt} />;
   return <img src={blobUrl} alt={alt} {...props} />;
 }
 
+interface AuthImageButtonProps {
+  src: string;
+  headers: HeadersInit;
+  alt: string;
+  className?: string;
+  buttonClassName?: string;
+}
+
 // Protected image thumbnail that opens the full image in a new tab when clicked. It opens the
 // already-loaded blob URL inside the click handler, so popup blockers allow it and the image
 // isn't downloaded twice.
-export function AuthImageButton({ src, headers, alt, className, buttonClassName }) {
+export function AuthImageButton({ src, headers, alt, className, buttonClassName }: AuthImageButtonProps) {
   const blobUrl = useAuthFileUrl(src, headers);
   return (
     <button

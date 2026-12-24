@@ -1,10 +1,19 @@
 // Month and overall totals of billing documents: amounts in different currencies are never added as they are.
-import { summarize } from './billBalance';
+import { summarize, type BalanceDoc, type CurrencyTotal } from './billBalance';
+import type { ExchangeRates } from './types';
 
-const bill = (extractedAmount, extractedCurrency) => ({ documentType: 'bill', extractedAmount, extractedCurrency });
-const proof = (extractedAmount, extractedCurrency) => ({ documentType: 'proof', extractedAmount, extractedCurrency });
+interface Case {
+  name: string;
+  rates: ExchangeRates;
+  docs: BalanceDoc[];
+  converted: boolean;
+  totals: CurrencyTotal[];
+}
 
-const cases = [
+const bill = (extractedAmount: number | null, extractedCurrency: string | null): BalanceDoc => ({ documentType: 'bill', extractedAmount, extractedCurrency });
+const proof = (extractedAmount: number | null, extractedCurrency: string | null): BalanceDoc => ({ documentType: 'proof', extractedAmount, extractedCurrency });
+
+const cases: Case[] = [
   {
     name: 'one currency stays in that currency',
     rates: { RON: 5 },
@@ -38,7 +47,7 @@ const cases = [
   },
 ];
 
-test.each(cases.map((c) => [c.name, c]))('%s', (_, { docs, rates, converted, totals }) => {
+test.each(cases.map((c): [string, Case] => [c.name, c]))('%s', (_, { docs, rates, converted, totals }) => {
   const result = summarize(docs, rates);
   expect(result.converted).toBe(converted);
   expect(result.totals).toHaveLength(totals.length);

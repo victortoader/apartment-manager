@@ -52,7 +52,7 @@ The script (`frontend/scripts/capture-screenshots.cjs`) logs in as the seeded `o
 ## Tech Stack
 
 - **Backend:** Spring Boot 4.1.0, Java 21, Gradle
-- **Frontend:** React 18, Vite 8, React Router
+- **Frontend:** React 18, TypeScript, Vite 8, React Router
 - **Database:** H2 (local dev) / PostgreSQL 16 (Docker/production)
 - **Auth:** JWT (jjwt 0.12.x), BCrypt, Spring Security 7.1
 - **Bill extraction:** Amazon Bedrock Nova 2 Lite (reads the amount from uploaded bills and proofs of payment). PDFBox 3.0.3 for inspection PDFs
@@ -383,15 +383,15 @@ demo/
 │   └── Dockerfile
 ├── frontend/
 │   ├── src/
-│   │   ├── App.jsx             # Routes
-│   │   ├── AuthContext.jsx     # Auth state + JWT
-│   │   ├── ApartmentList.jsx   # Apartment dashboard
-│   │   ├── ApartmentDetail.jsx # Single apartment view
-│   │   ├── Tickets.jsx         # Ticket management
-│   │   ├── Presentation.jsx    # Public presentation page
-│   │   ├── PaidBills.jsx       # Bill upload/view
-│   │   ├── UserManagement.jsx  # User admin (owner)
-│   │   └── AuditLog.jsx        # Audit log (owner)
+│   │   ├── App.tsx             # Routes
+│   │   ├── AuthContext.tsx     # Auth state + JWT
+│   │   ├── ApartmentList.tsx   # Apartment dashboard
+│   │   ├── ApartmentDetail.tsx # Single apartment view
+│   │   ├── Tickets.tsx         # Ticket management
+│   │   ├── Presentation.tsx    # Public presentation page
+│   │   ├── PaidBills.tsx       # Bill upload/view
+│   │   ├── UserManagement.tsx  # User admin (owner)
+│   │   └── AuditLog.tsx        # Audit log (owner)
 │   └── Dockerfile
 ├── scripts/
 │   └── deploy.sh       # EC2 deployment script (fetches secrets from SSM)

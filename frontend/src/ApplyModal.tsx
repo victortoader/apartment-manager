@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { Apartment } from './types';
 
 const API = import.meta.env.VITE_API_URL || '';
 
@@ -10,7 +11,17 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ALLOWED_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
 const MAX_FILES = 5;
 
-const SECTIONS = [
+type FieldType = 'number' | 'date' | 'tel' | 'email' | 'textarea' | 'checkbox';
+
+interface FormField {
+  section: string;
+  /** The German field name the backend and the application PDF use. */
+  name: string;
+  labelKey: string;
+  type?: FieldType;
+}
+
+const SECTIONS: { key: string; labelKey: string }[] = [
   { key: 'property', labelKey: 'application.section.property' },
   { key: 'mainApplicant', labelKey: 'application.section.mainApplicant' },
   { key: 'coApplicant', labelKey: 'application.section.coApplicant' },
@@ -24,7 +35,7 @@ const SECTIONS = [
   { key: 'documents', labelKey: 'application.section.documents' },
 ];
 
-const FIELDS = [
+const FIELDS: FormField[] = [
   { section: 'property', name: 'Liegenschaft/Ort', labelKey: 'application.property.location' },
   { section: 'property', name: 'abaRef.-Nr.', labelKey: 'application.property.abaRef' },
   { section: 'property', name: 'Wohnung', labelKey: 'application.property.apartment' },
@@ -113,24 +124,30 @@ const FIELDS = [
   { section: 'documents', name: 'Datum', labelKey: 'application.doc.date', type: 'date' },
 ];
 
-function ApplyModal({ apartment, onClose, onSuccess }) {
+interface ApplyModalProps {
+  apartment: Pick<Apartment, 'id' | 'title'>;
+  onClose: () => void;
+  onSuccess: () => void;
+}
+
+function ApplyModal({ apartment, onClose, onSuccess }: ApplyModalProps) {
   const { t } = useTranslation();
-  const [formValues, setFormValues] = useState({});
-  const [files, setFiles] = useState([]);
+  const [formValues, setFormValues] = useState<Record<string, string>>({});
+  const [files, setFiles] = useState<File[]>([]);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
-  const [openSections, setOpenSections] = useState({});
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
 
-  const toggleSection = (key) => {
+  const toggleSection = (key: string) => {
     setOpenSections(prev => ({ ...prev, [key]: !prev[key] }));
   };
 
-  const handleChange = (name, value) => {
+  const handleChange = (name: string, value: string) => {
     setFormValues(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (files.length === 0) {
       setError(t('application.requiredFile'));
@@ -144,7 +161,7 @@ function ApplyModal({ apartment, onClose, onSuccess }) {
       setError(t('application.tooManyFiles', { max: MAX_FILES }));
       return;
     }
-    const valueOf = (name) => (formValues[name] || '').trim();
+    const valueOf = (name: string) => (formValues[name] || '').trim();
     const applicantName = [valueOf('Mietinteressent/in Vorname'), valueOf('Mietinteressent/in Familienname')].filter(Boolean).join(' ');
     if (!applicantName) {
       setError(t('application.requiredName'));
@@ -158,7 +175,7 @@ function ApplyModal({ apartment, onClose, onSuccess }) {
     setUploading(true);
     setError('');
     const formData = new FormData();
-    formData.append('apartmentId', apartment.id);
+    formData.append('apartmentId', String(apartment.id));
     formData.append('applicantName', applicantName);
     formData.append('applicantEmail', applicantEmail);
     formData.append('applicantPhone', valueOf('Mietinteressent/in Mobiltelefon') || valueOf('Mietinteressent/in Telefon Privat'));
@@ -182,7 +199,7 @@ function ApplyModal({ apartment, onClose, onSuccess }) {
     setUploading(false);
   };
 
-  const fieldsBySection = {};
+  const fieldsBySection: Record<string, FormField[]> = {};
   FIELDS.forEach(f => {
     if (!fieldsBySection[f.section]) fieldsBySection[f.section] = [];
     fieldsBySection[f.section].push(f);
@@ -248,7 +265,7 @@ function ApplyModal({ apartment, onClose, onSuccess }) {
                   <label className="btn-upload large">
                     {files.length > 0 ? t('presentationList.addMoreFiles') : t('presentationList.chooseFile')}
                     <input type="file" hidden accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" onChange={e => {
-                      const picked = Array.from(e.target.files);
+                      const picked = Array.from(e.target.files ?? []);
                       const allowed = picked.filter(f => ALLOWED_TYPES.includes(f.type));
                       const room = MAX_FILES - files.length;
                       if (allowed.length < picked.length) {

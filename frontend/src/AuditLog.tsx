@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from './AuthContext';
+import type { AuditLogEntry, JavaDateTime, User } from './types';
 
 const API = import.meta.env.VITE_API_URL || '';
 
@@ -32,9 +33,9 @@ function LanguageSwitcher() {
 function AuditLog() {
   const { t } = useTranslation();
   const { user, logout, authHeader } = useAuth();
-  const [logs, setLogs] = useState([]);
+  const [logs, setLogs] = useState<AuditLogEntry[]>([]);
   const [filter, setFilter] = useState('');
-  const [allUsers, setAllUsers] = useState([]);
+  const [allUsers, setAllUsers] = useState<User[]>([]);
   const [autoRefresh, setAutoRefresh] = useState(true);
 
   const fetchLogs = useCallback(async () => {
@@ -65,7 +66,7 @@ function AuditLog() {
     return () => clearInterval(interval);
   }, [autoRefresh, fetchLogs]);
 
-  const formatTimestamp = (ts) => {
+  const formatTimestamp = (ts: JavaDateTime | null) => {
     if (!ts) return '';
     try {
       const d = Array.isArray(ts)
@@ -77,13 +78,13 @@ function AuditLog() {
     }
   };
 
-  const roleBadge = (role) => {
+  const roleBadge = (role: string | null) => {
     if (!role) return <span className="role-badge role-tenant">{t('auditLog.unknown')}</span>;
     const cls = role === 'OWNER' ? 'role-owner' : role === 'ADMIN' ? 'role-admin' : 'role-tenant';
     return <span className={`role-badge ${cls}`}>{role}</span>;
   };
 
-  const actionBadge = (action) => {
+  const actionBadge = (action: string | null) => {
     if (!action) return <span className="action-badge">{action}</span>;
     let cls = 'action-other';
     if (action.startsWith('LOGIN')) cls = 'action-login';
@@ -95,14 +96,14 @@ function AuditLog() {
     return <span className={`action-badge ${cls}`}>{action.replace(/_/g, ' ')}</span>;
   };
 
-  const uniqueUsernames = [...new Set(logs.map(l => l.username).filter(Boolean))];
+  const uniqueUsernames = [...new Set(logs.map(l => l.username).filter((u): u is string => Boolean(u)))];
 
   return (
     <div className="app">
       <header>
         <h1>{t('auditLog.title')}</h1>
         <div className="header-right">
-          <span className="header-user">{user.username} ({user.role})</span>
+          <span className="header-user">{user?.username} ({user?.role})</span>
           <LanguageSwitcher />
           <a href="/" className="btn-back">{t('header.apartments')}</a>
           <button className="btn-back" onClick={logout}>{t('logout')}</button>
@@ -153,7 +154,7 @@ function AuditLog() {
           <tbody>
             {logs.length === 0 && (
               <tr>
-                <td colSpan="5" className="audit-empty">{t('auditLog.noLogs')}</td>
+                <td colSpan={5} className="audit-empty">{t('auditLog.noLogs')}</td>
               </tr>
             )}
             {logs.map(log => (
