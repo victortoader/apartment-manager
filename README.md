@@ -52,7 +52,7 @@ The script (`frontend/scripts/capture-screenshots.cjs`) logs in as the seeded `o
 ## Tech Stack
 
 - **Backend:** Spring Boot 4.1.0, Java 21, Gradle
-- **Frontend:** React 18, React Router
+- **Frontend:** React 18, Vite 8, React Router
 - **Database:** H2 (local dev) / PostgreSQL 16 (Docker/production)
 - **Auth:** JWT (jjwt 0.12.x), BCrypt, Spring Security 7.1
 - **Bill extraction:** Amazon Bedrock Nova 2 Lite (reads the amount from uploaded bills and proofs of payment). PDFBox 3.0.3 for inspection PDFs
@@ -79,7 +79,7 @@ The script (`frontend/scripts/capture-screenshots.cjs`) logs in as the seeded `o
 ## Prerequisites
 
 - Java 21+
-- Node.js 20+
+- Node.js 20.19+ or 22.12+ (required by Vite 8)
 - Docker + Docker Compose (for PostgreSQL / production)
 - AWS CLI configured (for EC2 deployment)
 
@@ -383,15 +383,15 @@ demo/
 │   └── Dockerfile
 ├── frontend/
 │   ├── src/
-│   │   ├── App.js              # Routes
-│   │   ├── AuthContext.js      # Auth state + JWT
-│   │   ├── ApartmentList.js    # Apartment dashboard
-│   │   ├── ApartmentDetail.js  # Single apartment view
-│   │   ├── Tickets.js          # Ticket management
-│   │   ├── Presentation.js     # Public presentation page
-│   │   ├── PaidBills.js        # Bill upload/view
-│   │   ├── UserManagement.js   # User admin (owner)
-│   │   └── AuditLog.js         # Audit log (owner)
+│   │   ├── App.jsx             # Routes
+│   │   ├── AuthContext.jsx     # Auth state + JWT
+│   │   ├── ApartmentList.jsx   # Apartment dashboard
+│   │   ├── ApartmentDetail.jsx # Single apartment view
+│   │   ├── Tickets.jsx         # Ticket management
+│   │   ├── Presentation.jsx    # Public presentation page
+│   │   ├── PaidBills.jsx       # Bill upload/view
+│   │   ├── UserManagement.jsx  # User admin (owner)
+│   │   └── AuditLog.jsx        # Audit log (owner)
 │   └── Dockerfile
 ├── scripts/
 │   └── deploy.sh       # EC2 deployment script (fetches secrets from SSM)

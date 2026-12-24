@@ -5,7 +5,7 @@ import { useAuth } from './AuthContext';
 import { matchBillsToProofs } from './billMatching';
 import { summarize } from './billBalance';
 
-const API = process.env.REACT_APP_API_URL || '';
+const API = import.meta.env.VITE_API_URL || '';
 
 const BILL_TYPES = [
   { key: 'maintenance', apiValue: 'Monthly Maintenance Fee' },

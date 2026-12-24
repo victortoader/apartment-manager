@@ -5,7 +5,7 @@ import { useAuth } from './AuthContext';
 import ApartmentHeader from './ApartmentHeader';
 import PaidBills from './PaidBills';
 
-const API = process.env.REACT_APP_API_URL || '';
+const API = import.meta.env.VITE_API_URL || '';
 
 // Every month of bills and proofs of payment of one apartment. The apartment page shows only the latest month.
 function PaymentHistory() {

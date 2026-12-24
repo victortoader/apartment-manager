@@ -5,7 +5,7 @@ import { useSearchParams } from 'react-router-dom';
 import { prepareImage } from './imageUtils';
 import { AuthImageButton } from './authFiles';
 
-const API = process.env.REACT_APP_API_URL || '';
+const API = import.meta.env.VITE_API_URL || '';
 
 const LANGUAGES = [
   { code: 'en', label: 'EN' },

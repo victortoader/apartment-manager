@@ -4,10 +4,10 @@ Frontend-specific context. Project-wide context (tech stack, roles, key files, i
 
 ## Stack notes
 
-- Create React App (`react-scripts` 5.0.1), plain JavaScript. `typescript` is a devDependency but unused (no `.ts`/`.tsx`, no `tsconfig.json`).
+- Vite 8 (`vite.config.mjs`, `@vitejs/plugin-react`), plain JavaScript, no TypeScript. Files that contain JSX end in `.jsx`; plain modules stay `.js`. `index.html` sits at the `frontend/` root (Vite's entry point) and `npm run build` writes to `build/`.
 - No state library: React Context (`AuthContext`) + `useState`.
 - One global stylesheet, `src/App.css` (~3700 lines, no CSS modules).
-- Scripts: `start`, `build`, `test` (Jest, `src/*.test.js`), `test:e2e` (Playwright, `playwright.config.cjs`), `screenshots` (regenerates `docs/screenshots/` for the README from a seeded app, with fake bills), `lint` (see Conventions).
+- Scripts: `start` (Vite dev server, port 3000), `build`, `preview`, `test` (Vitest, `src/*.test.js`, Jest-style globals), `test:e2e` (Playwright, `playwright.config.cjs`), `screenshots` (regenerates `docs/screenshots/` for the README from a seeded app, with fake bills), `lint` (see Conventions).
 
 ## Conventions
 
@@ -15,12 +15,12 @@ Rules for every new or changed line of frontend code. The rest of this file desc
 
 **Done means** `npm run lint` and `npm test` pass (from `frontend/`) and the files you touched have zero lint warnings. The existing warnings (mostly `react-hooks/exhaustive-deps`) are old debt: clear the ones in any effect you change.
 
-`npm run lint` uses `lint.eslintrc.json` (`react-app` + hooks rules). `npm run build` runs CRA's own, looser lint, and CI builds with `CI=true`, which fails on any warning. So the config stays out of `package.json` until the warnings reach zero; then move it to `eslintConfig` so the build enforces it too.
+`npm run lint` uses `lint.eslintrc.json` (ESLint 8, `eslint-config-react-app` + hooks rules, Vitest globals in test files). `npm run build` does not lint, so `npm run lint` is the only lint gate. Once the existing warnings reach zero, add it to CI with `--max-warnings 0`.
 
 - **Hooks** run unconditionally at the top of the component, same order every render. A role or permission guard is a wrapper component that renders `<Navigate to="/" replace />` or the real component (see `InspectionForm`).
 - **Effects** only sync with the outside world (fetch, timers, subscriptions, DOM). Values computable from props or state are computed during render (`useMemo` if expensive); interaction logic lives in event handlers. Dependency arrays are complete: when a function dependency changes every render, move it inside the effect or wrap it in `useCallback`.
 - **Fetching**: build URLs from the `API` constant and send `authHeader()` from `useAuth()`. Independent requests run in parallel (`Promise.all`). A fetch in an effect aborts in the cleanup (`AbortController`), checks `res.ok` before reading the body, and gives the component a loading and an error state.
-- **Business logic** (amounts, currencies, matching, dates) goes in a pure module with a Jest test beside it, like `billMatching.js` and `billBalance.js`; components call it.
+- **Business logic** (amounts, currencies, matching, dates) goes in a pure module with a Vitest test beside it, like `billMatching.js` and `billBalance.js`; components call it.
 - **Components** are defined at module level, one concern each; split a file past ~300 lines by section. Search `src/` for an existing component before writing one, and put shared UI in its own file (`LanguageSwitcher`, quirk 3, is the known copy to extract when you touch it).
 - **Lists** use a stable id as `key`.
 - **Conditional JSX** uses `cond ? <X /> : null` when `cond` can be a number, so `0` never renders.
@@ -39,28 +39,28 @@ Rules for every new or changed line of frontend code. The rest of this file desc
 
 ```
 frontend/src/
-├── App.js                   # Routes + ProtectedRoute + AuthProvider
-├── AuthContext.js           # user, token, login/logout, authHeader(), unread ticket count
-├── authFiles.js             # Loading files that need a login (see "Protected files")
+├── App.jsx                  # Routes + ProtectedRoute + AuthProvider
+├── AuthContext.jsx          # user, token, login/logout, authHeader(), unread ticket count
+├── authFiles.jsx            # Loading files that need a login (see "Protected files")
 ├── imageUtils.js            # prepareImage(): client-side downscale + HEIC conversion
-├── Login.js
-├── ApartmentList.js         # Dashboard: apartment rows, summary, manage mode, metadata
-├── ApartmentDetail.js       # One apartment: apartment documents, notes, contacts, billing documents, tickets
-├── ApartmentHeader.js       # White header bar of the apartment pages (back, title, presentation, new inspection)
-├── PaymentHistory.js        # /apartments/:id/payments, every month of billing documents
-├── PaidBills.js             # Billing documents, embedded in ApartmentDetail (latest month) and PaymentHistory (all)
+├── Login.jsx
+├── ApartmentList.jsx        # Dashboard: apartment rows, summary, manage mode, metadata
+├── ApartmentDetail.jsx      # One apartment: apartment documents, notes, contacts, billing documents, tickets
+├── ApartmentHeader.jsx      # White header bar of the apartment pages (back, title, presentation, new inspection)
+├── PaymentHistory.jsx       # /apartments/:id/payments, every month of billing documents
+├── PaidBills.jsx            # Billing documents, embedded in ApartmentDetail (latest month) and PaymentHistory (all)
 ├── billMatching.js          # Pairs a bill with the proof of the same amount (pure function)
 ├── billBalance.js           # Month and overall totals, converting mixed currencies (pure function)
-├── ManagePhotos.js          # Apartment photo upload/delete/set main
-├── Tickets.js
-├── InspectionForm.js        # Handover inspection (OWNER/ADMIN), uses SignaturePad
-├── SignaturePad.js          # Canvas signature input
-├── ApartmentApplications.js # Applications for one apartment (OWNER/ADMIN)
-├── UserManagement.js
-├── AuditLog.js
-├── PresentationList.js      # Public list of apartments, opens ApplyModal
-├── Presentation.js          # Public page for one apartment
-├── ApplyModal.js            # Public application form
+├── ManagePhotos.jsx         # Apartment photo upload/delete/set main
+├── Tickets.jsx
+├── InspectionForm.jsx       # Handover inspection (OWNER/ADMIN), uses SignaturePad
+├── SignaturePad.jsx         # Canvas signature input
+├── ApartmentApplications.jsx # Applications for one apartment (OWNER/ADMIN)
+├── UserManagement.jsx
+├── AuditLog.jsx
+├── PresentationList.jsx     # Public list of apartments, opens ApplyModal
+├── Presentation.jsx         # Public page for one apartment
+├── ApplyModal.jsx           # Public application form
 ├── i18n.js
 └── locales/                 # en, de, it, fr, ro
 ```
@@ -93,14 +93,14 @@ There are no role-based route guards. `ProtectedRoute` only checks login (shows 
 
 ## API calls
 
-- Most components define `const API = process.env.REACT_APP_API_URL || '';` and call `fetch(`${API}/api/...`, { headers: authHeader() })`.
+- Most components define `const API = import.meta.env.VITE_API_URL || '';` and call `fetch(`${API}/api/...`, { headers: authHeader() })`.
 - JSON bodies add `'Content-Type': 'application/json'`. File uploads send `FormData` with only `authHeader()` (the browser sets the multipart boundary).
-- Dev: `package.json` `"proxy": "http://localhost:8080"`. Production: nginx routes `/api/` to the backend.
+- Dev: `vite.config.mjs` proxies `/api` to `http://localhost:8080`. Production: nginx routes `/api/` to the backend.
 - After a mutation, components re-fetch the list rather than updating optimistically.
 
 ## Protected files
 
-Only apartment photos are public (`/api/apartments/photos/...`), so a plain `<img src>` works only for them. Every other file (billing documents, apartment documents, ticket photos, applicant documents) needs the `Authorization` header, which `<img src>` and `<a href>` don't send. Use `authFiles.js`:
+Only apartment photos are public (`/api/apartments/photos/...`), so a plain `<img src>` works only for them. Every other file (billing documents, apartment documents, ticket photos, applicant documents) needs the `Authorization` header, which `<img src>` and `<a href>` don't send. Use `authFiles.jsx`:
 
 - `downloadAuthFile(url, headers, fileName)` to save a file (e.g. apartment documents in `ApartmentDetail`).
 - `AuthImage` / `AuthImageButton` for protected images (ticket photos in `Tickets`).
@@ -150,7 +150,7 @@ These only hide controls; the backend enforces access (see `backend/AGENTS.md`).
 
 ## Known quirks
 
-1. `Presentation.js` doesn't use the `API` constant (bare `/api/...` URLs) and reads the token from `localStorage` instead of `authHeader()`.
+1. `Presentation.jsx` doesn't use the `API` constant (bare `/api/...` URLs) and reads the token from `localStorage` instead of `authHeader()`.
 2. Navigation is mixed: `ApartmentList` and several links use `window.location.href` / `<a href>` (full reload); `ApartmentDetail` uses `useNavigate()`; `Presentation` uses `<Link>`.
 3. `LANGUAGES` and `LanguageSwitcher` are copy-pasted in `ApartmentList`, `Tickets`, `UserManagement`, `AuditLog`, `Login` and `PresentationList`.
 4. `AuditLog` fetches `allUsers` but the filter dropdown uses usernames found in the loaded logs.
