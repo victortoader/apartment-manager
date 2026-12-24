@@ -7,7 +7,7 @@ Full-stack apartment management portal with JWT-based role-based access control.
 ## Tech Stack
 
 - **Backend:** Java 21, Spring Boot 4.1.0, Gradle, Spring Security 7.1
-- **Frontend:** React 18, React Router, 5 languages (EN/DE/FR/IT/RO)
+- **Frontend:** React 18, Vite 8, React Router, 5 languages (EN/DE/FR/IT/RO)
 - **Database:** H2 (local dev) / PostgreSQL 16 (Docker/production)
 - **Auth:** JWT (jjwt 0.12.6), BCrypt, stateless sessions
 - **Bill extraction:** Amazon Bedrock Nova 2 Lite via the Converse API (AWS SDK v2), async. Sends the PDF/image and reads back the document type (bill or proof), plus the amount due (bill) or amount paid (proof). Config: `app.bedrock.*` (`BEDROCK_ENABLED`, `BEDROCK_MODEL_ID` = EU inference profile `eu.amazon.nova-2-lite-v1:0` so documents are processed inside the EU, `BEDROCK_REGION`, default: the AWS profile region); credentials from the default AWS chain (EC2 instance role needs `bedrock:InvokeModel`). Files over 4.5 MB fail extraction (`ocrFailed`). PDFBox 3.0.3 is still used for inspection PDFs
@@ -67,9 +67,9 @@ Backend internals (auth flow, authorization patterns, full API surface, file sto
 
 Before writing or reviewing frontend code, read the Conventions in `frontend/AGENTS.md` (React rules, lint gate, vendored Vercel rule sets).
 
-- `frontend/src/PaidBills.js` - Bill upload/view with document type selector, bill/proof labels (red/blue), per-month balance, summary section
-- `frontend/src/ApartmentDetail.js` - Single apartment view, PaidBills in left column, Contacts in right column
-- `frontend/src/ApartmentList.js` - Apartment dashboard with summary cards
+- `frontend/src/PaidBills.jsx` - Bill upload/view with document type selector, bill/proof labels (red/blue), per-month balance, summary section
+- `frontend/src/ApartmentDetail.jsx` - Single apartment view, PaidBills in left column, Contacts in right column
+- `frontend/src/ApartmentList.jsx` - Apartment dashboard with summary cards
 - `frontend/src/locales/en.json` (and de/it/fr/ro) - All i18n keys
 
 ## Key Patterns
@@ -78,7 +78,7 @@ Before writing or reviewing frontend code, read the Conventions in `frontend/AGE
 - OCR runs async on upload via `CompletableFuture.orTimeout(3, MINUTES)`; on failure → `ocrFailed=true`
 - OWNER and ADMIN can see and edit OCR-extracted amounts on any billing document; a TENANT only on billing documents of their assigned apartment
 - Document types: "bill" (red label) and "proof" (blue label). Nova detects it on upload (also for documents fetched by email); there is no selector. A document starts as an unconfirmed "bill" (`documentTypeUncertain=true`) and takes the detected type when extraction finishes, staying flagged (dashed label with "?") when the model is unsure (type unknown or confidence < 0.7). Clicking the label calls `PUT /bills/{id}/type`, flips it and confirms it; re-analysis then no longer changes the type. An explicit `documentType` upload param is still honored and counts as confirmed
-- File access: only apartment photos are public. Every other file needs a login, a TENANT reaches only files of their assigned apartment (ticket photos only on tickets they created in that apartment; no applicant documents), and denials return 403. Each route serves only its own kind of file. The frontend loads protected files through `frontend/src/authFiles.js`. Details are in `backend/AGENTS.md`.
+- File access: only apartment photos are public. Every other file needs a login, a TENANT reaches only files of their assigned apartment (ticket photos only on tickets they created in that apartment; no applicant documents), and denials return 403. Each route serves only its own kind of file. The frontend loads protected files through `frontend/src/authFiles.jsx`. Details are in `backend/AGENTS.md`.
 - A bill and a proof of payment with the same amount and currency are matched in the UI (`frontend/src/billMatching.js`, computed client-side, not stored) and shown together in a green box with a "Paid" badge, in the bill's month. Equal amounts pair by closest upload time; each document is in at most one pair
 - Balances in another currency also show their value in EUR in parentheses, at the official BNR (National Bank of Romania) reference rate. `ExchangeRateService` reads `https://curs.bnr.ro/nbrfxrates.xml` (the old www.bnr.ro address redirects to the home page), caches it for 4 hours and keeps the last rates if a refresh fails; `GET /api/exchange-rates` serves it. Config: `app.exchange-rates.enabled` (`EXCHANGE_RATES_ENABLED`), off in tests
 - The apartment page shows only the newest month of billing documents with a link to `/apartments/:id/payments`, the payment history page (same header bar via `ApartmentHeader`, every month). The summary below covers all months

@@ -88,7 +88,7 @@ module.exports = defineConfig({
   webServer: [
     backendWebServer(),
     {
-      command: 'npx react-scripts start',
+      command: 'npx vite',
       port: 3000,
       reuseExistingServer: !process.env.CI,
       timeout: 120000,

@@ -5,7 +5,7 @@ import { useAuth } from './AuthContext';
 import SignaturePad from './SignaturePad';
 import { prepareImage } from './imageUtils';
 
-const API = process.env.REACT_APP_API_URL || '';
+const API = import.meta.env.VITE_API_URL || '';
 
 const PDF_LABEL_KEYS = [
   'datePrefix', 'outTenant', 'inTenant', 'firstName', 'name', 'address', 'postalCode', 'city', 'phone',

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from './AuthContext';
 import { prepareImage } from './imageUtils';
 
-const API = process.env.REACT_APP_API_URL || '';
+const API = import.meta.env.VITE_API_URL || '';
 
 function ManagePhotos() {
   const { t } = useTranslation();
