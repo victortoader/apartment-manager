@@ -6,6 +6,10 @@ const API = process.env.REACT_APP_API_URL || '';
 // The same check as the backend (ApplicationController): something@domain.tld, no spaces.
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// The same limits as the backend (ApplicationController): PDF, JPEG or PNG, at most 5 files.
+const ALLOWED_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
+const MAX_FILES = 5;
+
 const SECTIONS = [
   { key: 'property', labelKey: 'application.section.property' },
   { key: 'mainApplicant', labelKey: 'application.section.mainApplicant' },
@@ -132,9 +136,12 @@ function ApplyModal({ apartment, onClose, onSuccess }) {
       setError(t('application.requiredFile'));
       return;
     }
-    const nonPdf = files.find(f => f.type !== 'application/pdf');
-    if (nonPdf) {
-      setError(t('application.pdfOnly'));
+    if (files.some(f => !ALLOWED_TYPES.includes(f.type))) {
+      setError(t('application.fileTypes'));
+      return;
+    }
+    if (files.length > MAX_FILES) {
+      setError(t('application.tooManyFiles', { max: MAX_FILES }));
       return;
     }
     const valueOf = (name) => (formValues[name] || '').trim();
@@ -237,10 +244,25 @@ function ApplyModal({ apartment, onClose, onSuccess }) {
                     {files.map((f, i) => <li key={i}>{f.name}</li>)}
                   </ul>
                 )}
-                <label className="btn-upload large">
-                  {files.length > 0 ? t('presentationList.addMoreFiles') : t('presentationList.chooseFile')}
-                  <input type="file" hidden accept=".pdf" onChange={e => { const pdfs = Array.from(e.target.files).filter(f => f.type === 'application/pdf'); if (pdfs.length < e.target.files.length) { setError(t('application.pdfOnly')); } else { setError(''); } setFiles(prev => [...prev, ...pdfs]); }} />
-                </label>
+                {files.length < MAX_FILES && (
+                  <label className="btn-upload large">
+                    {files.length > 0 ? t('presentationList.addMoreFiles') : t('presentationList.chooseFile')}
+                    <input type="file" hidden accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" onChange={e => {
+                      const picked = Array.from(e.target.files);
+                      const allowed = picked.filter(f => ALLOWED_TYPES.includes(f.type));
+                      const room = MAX_FILES - files.length;
+                      if (allowed.length < picked.length) {
+                        setError(t('application.fileTypes'));
+                      } else if (allowed.length > room) {
+                        setError(t('application.tooManyFiles', { max: MAX_FILES }));
+                      } else {
+                        setError('');
+                      }
+                      setFiles(prev => [...prev, ...allowed].slice(0, MAX_FILES));
+                      e.target.value = '';
+                    }} />
+                  </label>
+                )}
               </div>
 
               <div className="modal-actions">

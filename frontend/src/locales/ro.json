@@ -366,7 +366,8 @@
     "invalidEmail": "Introduceți o adresă de e-mail validă",
     "yes": "Da",
     "requiredFile": "Vă rugăm să încărcați un document",
-    "pdfOnly": "Doar fișierele PDF sunt permise",
+    "fileTypes": "Doar fișierele PDF, JPEG sau PNG sunt permise",
+    "tooManyFiles": "Puteți încărca cel mult {{max}} documente",
     "noFormData": "Nu există date de formular disponibile",
     "section": {
       "property": "Detalii proprietate",

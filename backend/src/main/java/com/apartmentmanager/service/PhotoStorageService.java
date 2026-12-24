@@ -17,16 +17,20 @@ public class PhotoStorageService {
     private String uploadDir;
 
     public String store(MultipartFile file) throws IOException {
-        Path uploadPath = Paths.get(uploadDir).toAbsolutePath().normalize();
-        Files.createDirectories(uploadPath);
-
         String originalName = file.getOriginalFilename();
         String ext = "";
         if (originalName != null && originalName.contains(".")) {
             ext = originalName.substring(originalName.lastIndexOf("."));
         }
+        return store(file, ext);
+    }
 
-        String fileName = UUID.randomUUID() + ext;
+    /** Stores the file as {@code UUID + extension}; the extension (e.g. ".pdf") is the caller's, not the uploader's. */
+    public String store(MultipartFile file, String extension) throws IOException {
+        Path uploadPath = Paths.get(uploadDir).toAbsolutePath().normalize();
+        Files.createDirectories(uploadPath);
+
+        String fileName = UUID.randomUUID() + extension;
         Path targetPath = uploadPath.resolve(fileName);
         Files.copy(file.getInputStream(), targetPath);
 
@@ -39,6 +43,24 @@ public class PhotoStorageService {
             throw new IOException("Uploaded file is not a supported image format");
         }
         return store(file);
+    }
+
+    /**
+     * The extension for a PDF, JPEG or PNG, read from the file's first bytes (not its name),
+     * or {@code null} for anything else.
+     */
+    public static String documentExtension(MultipartFile file) {
+        byte[] header;
+        try (var in = file.getInputStream()) {
+            header = in.readNBytes(8);
+        } catch (IOException e) {
+            return null;
+        }
+        if (header.length >= 4 && header[0] == '%' && header[1] == 'P' && header[2] == 'D' && header[3] == 'F') return ".pdf";
+        if (header.length >= 3 && header[0] == (byte) 0xFF && header[1] == (byte) 0xD8 && header[2] == (byte) 0xFF) return ".jpg";
+        if (header.length >= 8 && header[0] == (byte) 0x89 && header[1] == 'P' && header[2] == 'N' && header[3] == 'G'
+                && header[4] == '\r' && header[5] == '\n' && header[6] == 0x1A && header[7] == '\n') return ".png";
+        return null;
     }
 
     public Path load(String fileName) {

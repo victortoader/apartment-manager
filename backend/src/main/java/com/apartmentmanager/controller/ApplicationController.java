@@ -28,6 +28,9 @@ public class ApplicationController {
     /** A plausible e-mail address: something@domain.tld, no spaces. */
     private static final java.util.regex.Pattern EMAIL = java.util.regex.Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
 
+    /** The most applicant documents one application may carry; the endpoint is public. */
+    static final int MAX_FILES = 5;
+
     private final ApplicationRepository applicationRepository;
     private final ApartmentService apartmentService;
     private final PhotoStorageService photoStorageService;
@@ -52,15 +55,23 @@ public class ApplicationController {
         if (files.length == 0 || java.util.Arrays.stream(files).anyMatch(MultipartFile::isEmpty)) {
             return refused("At least one file is required, and no file may be empty");
         }
-        if (!java.util.Arrays.stream(files).allMatch(ApplicationController::isPdf)) {
-            return refused("Only PDF files are allowed");
+        if (files.length > MAX_FILES) {
+            return refused("At most " + MAX_FILES + " files are allowed");
         }
+        // The type comes from the content, and so does the stored extension, which decides how the file is served.
+        String[] extensions = new String[files.length];
+        for (int i = 0; i < files.length; i++) {
+            extensions[i] = PhotoStorageService.documentExtension(files[i]);
+            if (extensions[i] == null) {
+                return refused("Only PDF, JPEG or PNG files are allowed");
+            }
+        }
+        Apartment apartment = apartmentService.findById(apartmentId);
+        List<String> storedNames = new java.util.ArrayList<>();
         try {
-            Apartment apartment = apartmentService.findById(apartmentId);
-            String[] storedNames = new String[files.length];
             String[] originalNames = new String[files.length];
             for (int i = 0; i < files.length; i++) {
-                storedNames[i] = photoStorageService.store(files[i]);
+                storedNames.add(photoStorageService.store(files[i], extensions[i]));
                 originalNames[i] = files[i].getOriginalFilename();
             }
             Application application = new Application(apartment, name, email,
@@ -68,21 +79,22 @@ public class ApplicationController {
             applicationRepository.save(application);
             return ResponseEntity.ok(Map.of("success", true, "id", application.getId()));
         } catch (IOException e) {
+            deleteQuietly(storedNames);
             return ResponseEntity.badRequest().body(Map.of("success", false, "error", "File upload failed"));
+        } catch (RuntimeException e) {
+            deleteQuietly(storedNames);
+            throw e;
         }
     }
 
-    /** Both the name and the content must say PDF: the name decides how the file is served later. */
-    private static boolean isPdf(MultipartFile file) {
-        String name = file.getOriginalFilename();
-        int dot = name == null ? -1 : name.lastIndexOf('.');
-        if (dot < 0 || !"pdf".equals(name.substring(dot + 1).toLowerCase(java.util.Locale.ROOT))) {
-            return false;
-        }
-        try (var in = file.getInputStream()) {
-            return "%PDF".equals(new String(in.readNBytes(4), java.nio.charset.StandardCharsets.US_ASCII));
-        } catch (IOException e) {
-            return false;
+    /** Removes the files a failed upload already stored, so they don't stay behind without an application. */
+    private void deleteQuietly(List<String> storedNames) {
+        for (String storedName : storedNames) {
+            try {
+                photoStorageService.delete(storedName);
+            } catch (RuntimeException ignored) {
+                // best effort: the upload already failed, report that failure
+            }
         }
     }
 

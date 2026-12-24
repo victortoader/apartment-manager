@@ -366,7 +366,8 @@
     "invalidEmail": "Bitte geben Sie eine gültige E-Mail-Adresse an",
     "yes": "Ja",
     "requiredFile": "Bitte laden Sie ein Dokument hoch",
-    "pdfOnly": "Nur PDF-Dateien sind erlaubt",
+    "fileTypes": "Nur PDF-, JPEG- oder PNG-Dateien sind erlaubt",
+    "tooManyFiles": "Sie können höchstens {{max}} Dokumente hochladen",
     "noFormData": "Keine Formulardaten verfügbar",
     "section": {
       "property": "Angaben zur Liegenschaft",

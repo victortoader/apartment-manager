@@ -118,6 +118,12 @@ Read by `scripts/deploy.sh` / `deploy-test.sh`; when missing the app defaults ap
 
 The backend runs in Docker, so the EC2 instance metadata hop limit must be 2 (set in `terraform/main.tf`), otherwise the container cannot read the instance role's credentials.
 
+### Behind nginx (CORS, client IP, rate limit)
+
+- `CORS_ALLOWED_ORIGINS` (`app.cors.allowed-origins`): origins allowed to call the API cross-origin. Default `http://localhost:3000` (local dev); docker-compose sets it to `APP_BASE_URL`. Production needs no entry, because nginx serves frontend and API on one origin.
+- `server.forward-headers-strategy=native`: the backend takes the client IP (audit log) from nginx's `X-Forwarded-For` and the scheme from `X-Forwarded-Proto`, trusting them only from private/loopback addresses. This relies on the backend port not being published (docker-compose `expose`, not `ports`).
+- nginx limits `POST /api/applications` (the public application form) to 5 a minute per client IP, burst 5, 429 above. The zone is defined at the top of `nginx/default.conf` and `nginx/default.local.conf` (the HTTP-only config `deploy-test.sh` uses).
+
 ## Running locally
 
 `scripts/start-local.sh` starts backend + frontend (flags `--postgres`, `--fresh`, `--profile`, `-h`). Details in `backend/AGENTS.md`, "Running locally".
