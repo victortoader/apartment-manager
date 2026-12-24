@@ -133,6 +133,8 @@ The backend runs in Docker, so the EC2 instance metadata hop limit must be 2 (se
 - **CI/CD:** GitHub Actions on push to `main`
 - **deploy.sh:** Fetches secrets from SSM, writes `.env`, runs `docker compose up -d --build`, truncates `users` table, restarts backend
 - **User reset:** Every deployment truncates the users table and re-creates default users with current `DEFAULT_PASSWORD`
+- **nginx:** `nginx/default.conf` (production, TLS) and `nginx/default.local.conf` (plain HTTP: local, and the test environment, where `deploy-test.sh` and `terraform/user_data.sh` copy it over `default.conf`) both set the security headers and the Content-Security-Policy (currently `-Report-Only`). The app loads nothing from other hosts; a new external host (font, map, CDN, iframe) must be added to the CSP in both files. `add_header` inside a `location` drops the server-level headers, so don't add one there. TLS 1.2/1.3 and HSTS are only in `default.conf`
+- **Postgres port:** `db` publishes 5432 on `127.0.0.1` only (for `start-local.sh --postgres`); the backend uses `db:5432` on the Docker network. Never publish it on all interfaces. Scripts reach the database through `docker compose exec db ...`
 
 ## API Endpoints
 

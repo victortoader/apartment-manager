@@ -5,8 +5,11 @@ services:
       POSTGRES_DB: apartment-management-db
       POSTGRES_USER: ${DB_USERNAME}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
+    # Loopback only: the backend uses db:5432 on the Docker network. The host port is
+    # for scripts/start-local.sh --postgres (backend on the host, localhost:5432) and
+    # must never be reachable from outside the machine.
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     restart: always
