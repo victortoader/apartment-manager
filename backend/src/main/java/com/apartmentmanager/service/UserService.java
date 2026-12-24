@@ -31,7 +31,7 @@ public class UserService {
     }
 
     private static String requireDefaultPassword() {
-        return com.apartmentmanager.util.DefaultPassword.require();
+        return com.apartmentmanager.util.RequiredEnv.require("DEFAULT_PASSWORD");
     }
 
     public List<User> findAll() {

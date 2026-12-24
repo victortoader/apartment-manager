@@ -191,7 +191,7 @@ public class SeedDataService {
     }
 
     private static String requireDefaultPassword() {
-        return com.apartmentmanager.util.DefaultPassword.require();
+        return com.apartmentmanager.util.RequiredEnv.require("DEFAULT_PASSWORD");
     }
 
     private byte[] createGradientImage(int color1, int color2) {

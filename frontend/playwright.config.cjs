@@ -1,4 +1,5 @@
 // @ts-check
+const crypto = require('crypto');
 const fs = require('fs');
 const { defineConfig, devices } = require('@playwright/test');
 const path = require('path');
@@ -30,13 +31,20 @@ function resolveDefaultPassword() {
 
 resolveDefaultPassword();
 
+// The backend refuses to start without JWT_SECRET. Set on process.env (not only the webServer env)
+// so the worker processes, which load this config again, inherit the same value.
+if (!process.env.JWT_SECRET) {
+  process.env.JWT_SECRET = crypto.randomBytes(32).toString('base64');
+}
+
 // When Gradle drives the suite it passes the packaged jar; running the suite directly
 // still falls back to booting the backend through Gradle.
 function backendWebServer() {
   const jar = process.env.E2E_BACKEND_JAR;
   // The e2e suite must never call AWS: bill extraction is disabled for the backend it boots.
+  // The tests rely on the demo data (Sunny Studio, Garden Flat, City Loft, ...), so seeding is on.
   const common = {
-    env: { ...process.env, BEDROCK_ENABLED: 'false' },
+    env: { ...process.env, BEDROCK_ENABLED: 'false', APP_SEED_ENABLED: 'true' },
     url: 'http://localhost:8080/api/auth/login',
     reuseExistingServer: !process.env.CI,
     timeout: 300000,

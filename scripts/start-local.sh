@@ -195,6 +195,18 @@ wait_for_backend() {
 }
 
 load_env
+
+# The backend refuses to start without JWT_SECRET. Without one in the shell or .env, use a
+# random key for this run only: logins then last until the backend restarts.
+if [ -z "${JWT_SECRET:-}" ]; then
+  JWT_SECRET="$(head -c 32 /dev/urandom | base64 | tr -d '\r\n')"
+  export JWT_SECRET
+  echo "JWT_SECRET not set; using a random one for this run (add JWT_SECRET to .env to keep logins across restarts)."
+fi
+
+# Local dev gets the demo data (apartments, tickets, tenant2, ...); APP_SEED_ENABLED=false in .env turns it off.
+export APP_SEED_ENABLED="${APP_SEED_ENABLED:-true}"
+
 unset JAVA_TOOL_OPTIONS
 mkdir -p backend/uploads
 

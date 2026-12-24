@@ -306,7 +306,7 @@ Generate a JWT secret: `openssl rand -base64 48`
 
 ### Local Development (H2)
 
-No environment variables needed. Defaults are in `application.properties`.
+`DEFAULT_PASSWORD` and `JWT_SECRET` are required (environment or root `.env`); the backend refuses to start without them. `scripts/start-local.sh` uses a random `JWT_SECRET` for the run when none is set, and turns the demo seed data on.
 
 ### Local Development (PostgreSQL)
 
@@ -315,9 +315,10 @@ Set these in a `.env` file in the project root (gitignored):
 | Variable | Example | Description |
 |----------|---------|-------------|
 | `DB_USERNAME` | `apartment_user` | PostgreSQL username |
-| `DB_PASSWORD` | `changeme` | PostgreSQL password |
-| `JWT_SECRET` | base64 string | JWT signing secret (min 32 bytes decoded) |
+| `DB_PASSWORD` | *(required)* | PostgreSQL password; the `postgres` profile fails fast if unset |
+| `JWT_SECRET` | *(required)* | JWT signing secret, Base64 of at least 32 bytes (`openssl rand -base64 32`); app fails fast if unset |
 | `DEFAULT_PASSWORD` | *(required)* | Password for default users (owner, admin, tenant); app fails fast if unset |
+| `APP_SEED_ENABLED` | `false` | Demo seed data (apartments, tickets, contacts, notes, `tenant2`). Off by default and in Docker Compose; `start-local.sh` and the e2e suite turn it on |
 | `EMAIL_FETCH_ENABLED` | `false` | Enable Gmail IMAP bill fetching |
 | `EMAIL_FETCH_ADDRESS` | `your@gmail.com` | Gmail address to fetch from |
 | `EMAIL_FETCH_PASSWORD` | `abcdefghijklmnop` | Gmail App Password |

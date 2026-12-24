@@ -29,9 +29,13 @@ Full-stack apartment management portal with JWT-based role-based access control.
 | owner | from `DEFAULT_PASSWORD` env var | OWNER |
 | admin | from `DEFAULT_PASSWORD` env var | ADMIN |
 | tenant | from `DEFAULT_PASSWORD` env var | TENANT |
-| tenant2 | from `DEFAULT_PASSWORD` env var | TENANT (created by the demo seed data, only when `app.seed.enabled=true`) |
+| tenant2 | from `DEFAULT_PASSWORD` env var | TENANT (created by the demo seed data, only when `APP_SEED_ENABLED=true`) |
 
 **IMPORTANT:** Passwords are NOT hardcoded in source. They come from the `DEFAULT_PASSWORD` environment variable (with a local-dev fallback to the root `.env` file). The application fails fast at startup if neither is set. Never commit hardcoded passwords.
+
+The same holds for secrets: `JWT_SECRET` (Base64, at least 32 bytes) is read the same way (env var, else root `.env`) and the app refuses to start without it; under the `postgres` profile it also refuses to start without `DB_PASSWORD`. There are no fallback values in the repo.
+
+Demo seed data (`APP_SEED_ENABLED`, default `false`) is off in production and Docker Compose; `scripts/start-local.sh` and the e2e suite turn it on.
 
 Backend internals (auth flow, authorization patterns, full API surface, file storage, test setup, conventions, quirks) are in `backend/AGENTS.md`.
 
@@ -48,7 +52,7 @@ Backend internals (auth flow, authorization patterns, full API surface, file sto
 - `backend/src/main/java/com/apartmentmanager/service/ExchangeRateService.java` - BNR daily rates as "1 EUR = x currency", cached
 - `backend/src/main/java/com/apartmentmanager/service/EmailFetchService.java` - IMAP polling for Gmail, downloads attachments, saves as bills to first apartment
 - `backend/src/main/java/com/apartmentmanager/service/UserService.java` - User CRUD, `@PostConstruct` creates default users only when DB is empty
-- `backend/src/main/java/com/apartmentmanager/service/SeedDataService.java` - Seeds demo apartments, tenant2, tickets, contacts and notes (only when `app.seed.enabled=true`)
+- `backend/src/main/java/com/apartmentmanager/service/SeedDataService.java` - Seeds demo apartments, tenant2, tickets, contacts and notes (only when `app.seed.enabled=true`, set by `APP_SEED_ENABLED`, default `false`)
 - `backend/src/main/java/com/apartmentmanager/service/AuditService.java` - Audit logging
 
 ### Controllers
@@ -141,6 +145,7 @@ The full endpoint list with who can call each one is in `backend/AGENTS.md` ("AP
 - E2E tests (`frontend/`) never hardcode the password; they require `DEFAULT_PASSWORD` env var and fail fast if unset. Run: `DEFAULT_PASSWORD=... npm run test:e2e` (from `frontend/`)
 - `./gradlew build` / `./gradlew check` also run the e2e suite (root `check` depends on `e2e`); `./gradlew e2e` runs it alone
 - The Gradle `e2e` task boots the packaged backend from `backend/build/libs/*.jar` (via `frontend/scripts/start-backend.cjs`, using the Java 21 toolchain) so the suite never spawns a nested Gradle build
+- The e2e tests rely on the demo seed data (Sunny Studio, Garden Flat, City Loft, ...). `frontend/playwright.config.cjs` starts the backend with `APP_SEED_ENABLED=true` and, when `JWT_SECRET` is unset, a random one for the run (also on CI)
 - Skip e2e with `./gradlew build -PskipE2e` (or `-x e2e`); `-PskipE2e=false` forces it on. Put `skipE2e=true` in `~/.gradle/gradle.properties` to keep IDE builds fast
 - E2E tests run on CI via `.github/workflows/deploy.yaml` (needs the `DEFAULT_PASSWORD` repository secret). CI runs `npm run test:e2e` directly, not `./gradlew e2e`, because the runner needs `playwright install --with-deps`
 
