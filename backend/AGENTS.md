@@ -135,7 +135,7 @@ Mutating endpoints are annotated with `@Audited(action = "...", message = "...")
 | `--fresh` | With `--postgres` only: `docker compose down -v` first, wiping the local database |
 | `--profile` | Java Flight Recorder on the app JVM (`bootRun -Pjfr`); `backend-recording.jfr` is saved in the repo root on stop |
 
-Backend only (needs `DEFAULT_PASSWORD` and `JWT_SECRET` in the environment or `.env`; add `APP_SEED_ENABLED=true` for demo data): `./gradlew :backend:bootRun` (H2), or with `--args='--spring.profiles.active=postgres'` after `docker compose up db`. `docker compose up --build` runs the full stack behind nginx (:80/:443).
+Backend only (needs `DEFAULT_PASSWORD` and `JWT_SECRET` in the environment or `.env`; add `APP_SEED_ENABLED=true` for demo data): `./gradlew :backend:bootRun` (H2), or with `--args='--spring.profiles.active=postgres'` after `docker compose up db` (it publishes Postgres on `127.0.0.1:5432` only). `docker compose up --build` runs the full stack behind nginx (:80/:443).
 
 ## Testing
 
