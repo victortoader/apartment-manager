@@ -205,7 +205,8 @@
     "invalidEmail": "Please enter a valid email address",
     "yes": "Yes",
     "requiredFile": "Please upload a document",
-    "pdfOnly": "Only PDF files are allowed",
+    "fileTypes": "Only PDF, JPEG or PNG files are allowed",
+    "tooManyFiles": "You can upload at most {{max}} documents",
     "noFormData": "No form data available",
     "section": {
       "property": "Property Details",

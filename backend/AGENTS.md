@@ -22,6 +22,7 @@ backend/src/main/java/com/apartmentmanager/
 3. `JwtAuthFilter` lets `OPTIONS` through, validates the token with `JwtUtil` and sets authority `ROLE_<role>`. A missing or invalid token on a protected route gets 403 from Spring.
 4. `JwtUtil`: HMAC key from `JWT_SECRET` (Base64, at least 32 bytes), claims `sub` = username and `role`, expiry `app.jwt.expiration-ms` (24h). The key is read with `RequiredEnv.require("JWT_SECRET")` (env var, else the root `.env`; startup fails without it). There is no fallback in `application.properties`; the property `app.jwt.secret` overrides it and only the test `application.properties` sets it. A key that is not Base64 or shorter than 32 bytes also stops startup with a message naming `JWT_SECRET`.
 5. Responses carry Spring Security's default headers, including `X-Frame-Options: DENY` (the frontend frames nothing; protected files open as `blob:` URLs). There is no H2 console.
+6. CORS (`SecurityConfig.corsConfigurationSource`): only the origins in `app.cors.allowed-origins` (env `CORS_ALLOWED_ORIGINS`, comma-separated; default `http://localhost:3000` for the React dev server) may call the API cross-origin, without credentials. Any other origin gets 403 and no `Access-Control-Allow-Origin`. Behind nginx the frontend is same-origin and needs no entry; docker-compose sets the list to `APP_BASE_URL`.
 
 ## Authorization: two patterns
 
@@ -78,7 +79,7 @@ Paths are under `/api`. "Tenant check" = pattern 2 above.
 | Notes | all `/apartments/{id}/notes`, `/notes/{id}` | OWNER/ADMIN |
 | Inspections | all `/inspections/**` and `/apartments/{id}/inspections` | OWNER/ADMIN (`DELETE /inspections/{id}` OWNER) |
 | | `GET /inspections/{id}/photos` (all photos as a zip) | OWNER/ADMIN. There is no single inspection photo download route |
-| Applications | `POST /applications` | **Public** |
+| Applications | `POST /applications` (1-5 PDF, JPEG or PNG files; nginx limits POSTs to 5 a minute per client IP, 429 above) | **Public** |
 | | `GET /applications`, `/applications/counts` | OWNER/ADMIN |
 | | `GET /applications/files/{fileName}` | OWNER/ADMIN |
 | Users | `GET`/`POST /users`, `DELETE /users/{id}`, `PUT /users/{id}/apartment` (body `{ apartmentId }`), `PUT /users/{id}/email` (body `{ email }`) | OWNER |
@@ -98,12 +99,12 @@ Paths are under `/api`. "Tenant check" = pattern 2 above.
 - Exceptions to the `Map` request-body pattern (root `AGENTS.md`, Key Patterns): `ApartmentController.create` (`@Valid @RequestBody Apartment`), `updateMetadata` (`List<String>`), presentation update (raw `String`), file uploads (`@RequestParam("file") MultipartFile`).
 - Validation is manual and inline, e.g. `return ResponseEntity.badRequest().body(Map.of("error", "Title is required"));`.
 - Refused values give 400 `{ error }`: an unknown `documentType` or `billType` on bill upload; a negative or non-number amount or an unknown currency on `PUT /bills/{id}/amount`; an unknown ticket status; a negative price/rooms/area, an unknown apartment status or `AVAILABLE_FROM` without a date (`ApartmentConstraints`); an apartment document that is not pdf, doc, docx, jpg, jpeg or png; an unknown inspection row status; a blank username/password or unknown role on `POST /users`; assigning an apartment to a non-tenant. Services throw `InvalidInputException` for these.
-- `POST /applications` (public) checks everything before storing: a non-blank name, a plausible e-mail address, at least one non-empty file, and every file a PDF by name and content (`%PDF`). Name and e-mail are stored trimmed.
+- `POST /applications` (public) checks everything before storing: a non-blank name, a plausible e-mail address, one to five non-empty files (`ApplicationController.MAX_FILES`), and every file a PDF, JPEG or PNG by its first bytes (`PhotoStorageService.documentExtension`), whatever its name. The stored extension comes from that detected type. If storing fails part-way, the files already stored are deleted again. Name and e-mail are stored trimmed.
 - An amount entered by a person sets `amountConfirmed`; extraction and re-analysis then keep amount and currency. Extraction re-reads the row before saving, so a correction or delete made meanwhile is not overwritten.
 
 ## Audit logging
 
-Mutating endpoints are annotated with `@Audited(action = "...", message = "...")`. `AuditAspect` writes the entry; the message can reference path variables and body fields (e.g. `{body['name']}`, `#{id}`). Only `AuthController` (login, failed login) calls `AuditService.log` directly and records the IP address; aspect entries have no IP.
+Mutating endpoints are annotated with `@Audited(action = "...", message = "...")`. `AuditAspect` writes the entry; the message can reference path variables and body fields (e.g. `{body['name']}`, `#{id}`). Only `AuthController` (login, failed login) calls `AuditService.log` directly and records the IP address; aspect entries have no IP. The IP is the client address nginx passes in `X-Forwarded-For`: `server.forward-headers-strategy=native` makes Tomcat's `RemoteIpValve` replace `getRemoteAddr()` with it, trusting the header only from private and loopback addresses (Spring Boot's default internal proxies, which include the Docker network). The valve also takes the scheme from `X-Forwarded-Proto`, so behind nginx the browser's requests are same-origin. Tested against the real embedded Tomcat in `ClientIpAuditTest` (MockMvc bypasses the valve).
 
 ## Database
 
@@ -114,7 +115,7 @@ Mutating endpoints are annotated with `@Audited(action = "...", message = "...")
 
 ## File storage
 
-- Every stored file (apartment photos, apartment documents, ticket and inspection photos, applicant documents, billing documents) goes into one shared `uploads/` folder, named `UUID + original extension`. Max upload 10MB. Docker mounts it as a named volume.
+- Every stored file (apartment photos, apartment documents, ticket and inspection photos, applicant documents, billing documents) goes into one shared `uploads/` folder, named `UUID + original extension` (applicant documents: `UUID + extension of the detected type`). Max upload 10MB. Docker mounts it as a named volume.
 - `PhotoStorageService` reads the Spring property `app.upload.dir`. `BillPaymentService` and `SeedDataService` read the JVM system property `app.upload.dir` instead, so in tests billing documents land in `./uploads`, not the test temp folder.
 - Every file route serves only its own kind of file. It first looks the name up in that kind's records (e.g. `ApartmentService.isApartmentPhoto`, `BillPaymentService.findByStoredFileName`, `TicketService.findByPhotoPath`) and returns 404 for a name of another kind, before running any access check.
 - Names are resolved with `PhotoStorageService.resolveInside`, which refuses any name that escapes the uploads folder. A new file route must do both: check the kind, then call `resolveInside`.
