@@ -82,6 +82,26 @@ class SecurityTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void responsesForbidFraming() throws Exception {
+        mockMvc.perform(get("/api/apartments").header("Authorization", bearer("owner")))
+                .andExpect(status().isOk())
+                .andExpect(header().string("X-Frame-Options", "DENY"));
+    }
+
+    @Test
+    void publicResponsesForbidFramingToo() throws Exception {
+        mockMvc.perform(get("/api/apartments/presentation-list"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("X-Frame-Options", "DENY"));
+    }
+
+    @Test
+    void h2Console_isNotPublic() throws Exception {
+        mockMvc.perform(get("/h2-console/"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void updateBillAmount_requiresAuth() throws Exception {
         mockMvc.perform(put("/api/bills/1/amount")
                         .contentType(MediaType.APPLICATION_JSON)
